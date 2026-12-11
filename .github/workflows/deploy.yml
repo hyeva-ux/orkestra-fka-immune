@@ -29,5 +29,6 @@ jobs:
           FAL="$(printf %s "$FAL_KEY" | tr -d '[:space:]')"
           modal secret create immune-keys FEATHERLESS_API_KEY="${KEY:-missing}" FIRECRAWL_API_KEY="${FC:-missing}" FAL_KEY="${FAL:-missing}" --force > /dev/null
           echo "model key present: $([ -n "$KEY" ] && echo yes || echo no), firecrawl: $([ -n "$FC" ] && echo yes || echo no), fal: $([ -n "$FAL" ] && echo yes || echo no)"
+          modal deploy deploy/modal_docs.py
           modal deploy deploy/modal_payments.py
           modal deploy deploy/modal_app.py

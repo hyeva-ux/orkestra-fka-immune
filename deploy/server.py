@@ -222,6 +222,14 @@ def _run_orchestra(procedure: dict, live: bool):
         board["running"] = False
 
 
+def _rules_url(url) -> str | None:
+    """A link to written rules, if the person gave one. Only ordinary web links are accepted."""
+    url = str(url or "").strip()
+    if url.startswith("https://") or (os.getenv("IMMUNE_ALLOW_LOCAL") and url.startswith("http://127.0.0.1")):
+        return url[:400]
+    return None
+
+
 @web.post("/api/run")
 def api_run(body: dict | None = None):
     with lock:
@@ -229,7 +237,7 @@ def api_run(body: dict | None = None):
             return {"ok": False, "error": "A run is already going."}
         learned = flow["learned"] or json.loads((ROOT / "procedures" / "learned_pay_claim.json").read_text())
         job = str(learned.get("job") or "the job").strip().rstrip(".")
-        procedure = {"rules_url": DESK_URL + "/handbook",
+        procedure = {"rules_url": _rules_url((body or {}).get("rules_url")),
                      "job": job[0].upper() + job[1:], "company": "insurance_claims", "record": "ClaimPayment",
                      "date": "issued_date", "steps": learned.get("steps", [])}
         live = bool(_key()) and not (body or {}).get("scripted")

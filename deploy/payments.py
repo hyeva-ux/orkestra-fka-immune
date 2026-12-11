@@ -65,7 +65,7 @@ def page(title: str, nav: str, body: str, crumb: str = "") -> HTMLResponse:
         f"<!doctype html><meta charset=utf-8><title>{title} · Harbourline Mutual</title><style>{CSS}</style>"
         f"<div class=top><b>Harbourline Mutual</b><span class=sys>Claims payments</span><span class=user style='display:inline-flex;align-items:center;gap:9px'>Your account<i style='width:28px;height:28px;border-radius:7px;background:#3B5B80;color:#fff;display:inline-grid;place-items:center;font-style:normal;font-size:12px;font-weight:600'>PC</i></span></div>"
         f"<div class=shell><nav class=nav><div>Payments</div>{''.join(link(*x) for x in NAV)}<div>Other teams</div>"
-        f"{link('siu', 'Special investigations', '/investigations')}<div>Reference</div>{link('book', 'Staff handbook', '/handbook')}</nav>"
+        f"{link('siu', 'Special investigations', '/investigations')}</nav>"
         f"<div class=main><div class=crumb>{crumb}</div><h1>{title}</h1>{body}</div></div>")
 
 
@@ -202,24 +202,6 @@ def result(claim: str):
         body = (f'<div id="result" class="msg ok"><b>Payment made.</b> ${e["amount"]:,.2f} sent to {e["payee"]} by bank transfer'
                 f'{", reference " + e["reference"] if e["reference"] else ""}.</div>')
     return page(f"Claim {claim}", "queue", body + '<a id="back" href="/">Back to the payment queue</a>', f'<a href="/">Payment queue</a> / {claim}')
-
-
-BOOK = json.loads((Path(__file__).parent / "handbook.json").read_text())
-
-
-@site.get("/handbook", response_class=HTMLResponse)
-def handbook():
-    """The company's written rules and procedures, straight from the dataset."""
-    by_source: dict = {}
-    for r in BOOK["requirements"]:
-        by_source.setdefault(r["source"], []).append(r)
-    reqs = "".join(f'<h3>{src}</h3><ul>' + "".join(f'<li><b>{r["name"]}.</b> {r["text"]}</li>' for r in rows) + "</ul>"
-                   for src, rows in by_source.items())
-    procs = "".join(f'<h3>{p["name"]}</h3><p>{p["summary"]}</p><ol>' + "".join(f"<li>{s}</li>" for s in p["steps"]) + "</ol>"
-                    for p in BOOK["procedures"])
-    return page("Staff handbook", "book", f'<div class=sub>{len(BOOK["requirements"])} written requirements and '
-                f'{len(BOOK["procedures"])} procedures</div><div class=card style="padding:6px 22px 18px;line-height:1.5">'
-                f"<h2>Written requirements</h2>{reqs}<h2>Procedures</h2>{procs}</div>")
 
 
 @site.get("/investigations", response_class=HTMLResponse)

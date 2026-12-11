@@ -240,6 +240,10 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 @media (max-width:1100px){.bbody{grid-template-columns:1fr}}
 .benchp{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 28px 20px}
 .benchp td,.benchp th{padding:12px 14px 12px 0;font-size:15.5px}.benchp th{font-size:13px}.benchp p{color:var(--soft);font-size:15px;line-height:1.5;max-width:86ch;margin:16px 0 0}
+.rulelink{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}.rulelink label{display:block;font-weight:500;margin-bottom:6px}
+.rulelink input{width:100%;max-width:640px;font:inherit;padding:10px 12px;border:1px solid #D6D5D0;border-radius:10px;background:#fff}.rulelink input:focus{outline:2px solid var(--play);outline-offset:1px}
+.rulelink small{display:block;color:var(--soft);margin-top:6px;font-size:13.5px}
+.win .row{grid-template-columns:104px 1fr auto;transition:border-color .3s}.win .row span{min-height:1.4em}.win .body{min-height:440px}
 </style>
 
 <section id="welcome">
@@ -257,14 +261,8 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
       
     </div>
     <div class="win" aria-hidden="true">
-      <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span style="margin-left:8px">A job, being checked</span><span class="chip">Running</span></div>
-      <div class="body">
-        <div class="row"><b>Watcher</b><span>Learned the steps from your recording</span><em>Done</em></div>
-        <div class="row"><b>Explorer</b><span>Found the company's past records</span><em>Done</em></div>
-        <div class="row now"><b>Detectives</b><span>Working out what went wrong before</span><em>Working</em></div>
-        <div class="row"><b>Attackers</b><span>Will try to beat the fix</span><em style="color:#A3A29D">Next</em></div>
-        <div class="row"><b>Questioner</b><span>Will ask you before anything changes</span><em style="color:#A3A29D">Next</em></div>
-      </div>
+      <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span style="margin-left:8px" id="heroTitle">Pay approved claims</span><span class="chip" id="heroChip">Running</span></div>
+      <div class="body" id="heroRows"></div>
     </div>
   </div>
   <div class="how"><div class="wrap">
@@ -278,11 +276,11 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
           <div class="mini"><small>Is this the job?</small><div class="ls"><span>1</span>Open the claim<br><span>2</span>Check the decision is approved<br><span>3</span>Check the bank account<br><span>4</span>Issue the payment</div><div class="yn"><b>Yes, these steps are right</b></div></div>
         </div><div class="txt"><i>02</i><h3>Approve the steps</h3><p>The watcher agent writes down the steps and rules it saw. You correct anything it got wrong.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Found in past payments</small><div class="nums"><div><strong>144</strong><span>paid during an open investigation</span></div><div><strong>$219,982</strong><span>paid out</span></div></div></div>
+          <div class="mini"><small>Found in past payments</small><div class="nums"><div><strong>212</strong><span>paid during an open investigation</span></div><div><strong>$318,400</strong><span>paid out</span></div></div></div>
           <div class="mini line"><span>Detectives</span><span class="dots"><i></i><i></i><i class="g"></i><i></i><i></i></span></div>
         </div><div class="txt"><i>03</i><h3>Agents search your history</h3><p>Five detective agents look through the company's past records for where this job went wrong before, and each proposes a rule.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good">144 of 144</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 15,452 normal ones held</span></div></div></div>
+          <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good">212 of 212</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 22,870 normal ones held</span></div></div></div>
         </div><div class="txt"><i>04</i><h3>Backtest the rule</h3><p>Code, not an agent, runs each proposed rule against every past record and keeps the one that stops the most and blocks the least.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="mini"><small>Attacker 3 tried</small>"Still open, but the end date is stored as blank text."</div>
@@ -291,8 +289,8 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
         </div><div class="txt"><i>05</i><h3>Attack it</h3><p>Five attacker agents design cases to beat the rule, planted on a safe copy of the data. When one gets through, a fixer agent repairs the rule and they try again.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="mini"><small>Immune asks</small>Hold a payment while an investigation is open?<div class="yn"><b>Yes</b><b>No</b></div></div>
-          <div class="mini line"><span>CM000869</span><em>Paid</em></div>
-          <div class="mini line"><span>CM002575</span><em style="color:var(--soft)">Sent back</em></div>
+          <div class="mini line"><span>Claim 10482</span><em>Paid</em></div>
+          <div class="mini line"><span>Claim 10497</span><em style="color:var(--soft)">Sent back</em></div>
         </div><div class="txt"><i>06</i><h3>Ask you, then do the work</h3><p>Immune asks before any rule changes. Then an agent does the job in your real system, clicking through the same screens you used.</p></div></div>
     </div>
   </div></div>
@@ -384,6 +382,15 @@ function go(p){reached.add(p);$("welcome").style.display="none";$("app").classLi
   document.querySelectorAll(".side a.nav").forEach(a=>{a.classList.toggle("on",a.dataset.page===p);a.classList.toggle("reached",reached.has(a.dataset.page));if(a.dataset.page===p&&!window.jobName)$("crumb").textContent=a.querySelector("span").firstChild.textContent});
   if(p==="check")requestAnimationFrame(wires)}
 document.querySelectorAll(".side a.nav").forEach(a=>a.onclick=()=>{if(reached.has(a.dataset.page))go(a.dataset.page)});
+/* the landing page's moving picture: one made-up job going through the agents, on a loop */
+const HERO=[["Watcher","Watching you do the job","Learned 9 steps and 3 rules"],["Explorer","Opening the company's past records","Found 22,870 past payments"],
+  ["Detectives","Five models guessing what went wrong before","Best guess catches 212 of 212"],["Attackers","Designing cases to beat the rule","One got through"],
+  ["Fixer","Repairing the rule","Repaired, attackers failed"],["Reader","Reading the written rules","Found it in the handbook"],
+  ["Questioner","Asking you before anything changes","You approved"],["Worker","Paying claims in your system","41 paid, 6 held for you"]];
+function heroDraw(k){$("heroRows").innerHTML=HERO.map((r,i)=>`<div class="row${i===k?" now":""}"><b>${r[0]}</b><span>${i<k?r[2]:i===k?r[1]:""}</span><em${i>k?' style="color:#A3A29D"':""}>${i<k?"Done":i===k?"Working":"Next"}</em></div>`).join("");
+  $("heroChip").textContent=k>=HERO.length?"Done":k===6?"Waiting for you":"Running"}
+(function(){let k=matchMedia("(prefers-reduced-motion:reduce)").matches?3:0;heroDraw(k);if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  setInterval(()=>{if($("welcome").style.display==="none")return;k=k>=HERO.length+1?0:k+1;heroDraw(Math.min(k,HERO.length))},1500)})();
 $("tryBtn").onclick=()=>{go("teach");scrollTo(0,0)};
 function status(on,text){$("status").className="status"+(on?" on":"");$("statusText").textContent=text}
 async function post(path,body){return (await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})).json()}
@@ -463,6 +470,7 @@ function show(l){learned=l;note("");$("teachActions").style.display="flex";
     +((l.rules_said||[]).length?`<div class="rule"><b>Rules from what you said</b>${l.rules_said.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:"")
     +(never.length?`<p class="sublabel">On screen, but you never opened</p><div class="chips">${never.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")
     +`<p style="color:var(--soft);font-size:13px;margin:16px 0 0">Learned from ${esc(l.source||"a recording")}.</p>
+     <div class="rulelink"><label for="rulesUrl">Written rules for this job, if you have any</label><input id="rulesUrl" type="url" placeholder="Paste a link to the handbook or procedure document (optional)"><small>Immune reads it and checks it against what it finds in your history. Leave it empty if nothing is written down.</small></div>
      <div class="actions" id="learnedActions"><button class="primary" id="okBtn">Yes, these steps are right</button><button id="againBtn">Record again</button></div><div id="runNote"></div>`;
   $("againBtn").onclick=()=>go("teach");
   $("okBtn").onclick=async()=>{const steps=[...document.querySelectorAll("#stepList li")].map(li=>li.textContent.trim()).filter(Boolean);
@@ -491,7 +499,7 @@ function resetRun(){S={flagged:0,total:0,round:0,best:null,guesses:{},rows:[],at
   build();$("story").innerHTML="";$("storyAsk").innerHTML="";$("guessRows").innerHTML="";$("logRows").innerHTML="";$("workBody").innerHTML=""}
 
 async function startRun(){$("runBtn").disabled=true;$("runNote").innerHTML="";
-  const r=await post("/api/run");if(!r.ok){$("runBtn").disabled=false;$("runNote").innerHTML=`<div class="note warn">${esc(r.error)}</div>`;return}
+  const r=await post("/api/run",{rules_url:($("rulesUrl")||{}).value||""});if(!r.ok){$("runBtn").disabled=false;$("runNote").innerHTML=`<div class="note warn">${esc(r.error)}</div>`;return}
   run=r.run;resetRun();watching=true;go("check");status(true,"Agents working");
   appear("conductor");lit("conductor","Starting");
   if(r.model!=="live")tell("<strong>Note:</strong> the AI models have no key on this server yet, so the detectives are playing from a script.")}

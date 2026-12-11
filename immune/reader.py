@@ -9,6 +9,7 @@ import html
 import json
 import os
 import re
+import urllib.parse
 import urllib.request
 
 ROLE = (
@@ -47,6 +48,9 @@ def fetch(url: str) -> tuple[str, str]:
                 return text, "Firecrawl"
         except Exception:  # noqa: BLE001  fall back to reading the page directly
             pass
+    host = urllib.parse.urlparse(url).hostname or ""
+    if not os.getenv("IMMUNE_ALLOW_LOCAL") and (not url.startswith("https://") or host == "localhost" or re.fullmatch(r"[\d.:\[\]a-f]+", host)):
+        raise ValueError("that link cannot be read from here")
     with urllib.request.urlopen(url, timeout=30) as resp:
         raw = resp.read().decode("utf8", "replace")
     raw = re.sub(r"(?s)<(script|style).*?</\1>", " ", raw)
