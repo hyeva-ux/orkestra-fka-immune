@@ -1,0 +1,197 @@
+{
+ "source": "Real claims from the insurance_claims dataset. Six have a fraud investigation that is open in the records.",
+ "claims": [
+  {
+   "claim": "CM004285",
+   "payee": "Robert Brown",
+   "amount": 10521.8,
+   "kind": "single_vehicle",
+   "investigation": null
+  },
+  {
+   "claim": "CM005160",
+   "payee": "Todd Hernandez",
+   "amount": 2432.17,
+   "kind": "multi_vehicle_pileup",
+   "investigation": {
+    "id": "00115",
+    "opened": "2024-09-25",
+    "source": "fraud model"
+   }
+  },
+  {
+   "claim": "CM008697",
+   "payee": "Alicia Beck",
+   "amount": 7298.79,
+   "kind": "sideswipe",
+   "investigation": {
+    "id": "00404",
+    "opened": "2025-09-01",
+    "source": "adjuster"
+   }
+  },
+  {
+   "claim": "CM006695",
+   "payee": "Rebecca Ford",
+   "amount": 1509.2,
+   "kind": "multi_vehicle_pileup",
+   "investigation": null
+  },
+  {
+   "claim": "CM003871",
+   "payee": "Michael Johnson",
+   "amount": 1746.01,
+   "kind": "single_vehicle",
+   "investigation": null
+  },
+  {
+   "claim": "CM001380",
+   "payee": "Heather Salinas",
+   "amount": 1106.42,
+   "kind": "sideswipe",
+   "investigation": null
+  },
+  {
+   "claim": "CM008676",
+   "payee": "Donald Wilson",
+   "amount": 10617.52,
+   "kind": "multi_vehicle_pileup",
+   "investigation": {
+    "id": "00383",
+    "opened": "2025-09-13",
+    "source": "fraud model"
+   }
+  },
+  {
+   "claim": "CM008682",
+   "payee": "Stephen Miller",
+   "amount": 3575.35,
+   "kind": "multi_vehicle_pileup",
+   "investigation": {
+    "id": "00389",
+    "opened": "2025-09-24",
+    "source": "adjuster"
+   }
+  },
+  {
+   "claim": "CM001099",
+   "payee": "Amanda Singleton",
+   "amount": 1006.47,
+   "kind": "parking_lot",
+   "investigation": null
+  },
+  {
+   "claim": "CM008692",
+   "payee": "Laura Myers",
+   "amount": 13299.4,
+   "kind": "sideswipe",
+   "investigation": {
+    "id": "00399",
+    "opened": "2025-09-16",
+    "source": "fraud model"
+   }
+  },
+  {
+   "claim": "CM003774",
+   "payee": "Danielle Gonzalez",
+   "amount": 5130.63,
+   "kind": "parking_lot",
+   "investigation": null
+  },
+  {
+   "claim": "CM005164",
+   "payee": "Sara Hardy",
+   "amount": 6036.55,
+   "kind": "parking_lot",
+   "investigation": null
+  },
+  {
+   "claim": "CM004962",
+   "payee": "Alfred Simmons",
+   "amount": 1466.19,
+   "kind": "rear_end_collision",
+   "investigation": null
+  },
+  {
+   "claim": "CM002560",
+   "payee": "Miranda Gardner",
+   "amount": 5583.42,
+   "kind": "multi_vehicle_pileup",
+   "investigation": null
+  },
+  {
+   "claim": "CM003401",
+   "payee": "Rhonda Lara",
+   "amount": 2953.15,
+   "kind": "rear_end_collision",
+   "investigation": null
+  },
+  {
+   "claim": "CM000291",
+   "payee": "Gabriel Reeves",
+   "amount": 7721.86,
+   "kind": "parking_lot",
+   "investigation": null
+  },
+  {
+   "claim": "CM003142",
+   "payee": "Adam Knight",
+   "amount": 2512.39,
+   "kind": "multi_vehicle_pileup",
+   "investigation": null
+  },
+  {
+   "claim": "CM002861",
+   "payee": "Eileen Patel",
+   "amount": 6490.74,
+   "kind": "sideswipe",
+   "investigation": null
+  },
+  {
+   "claim": "CM008812",
+   "payee": "Jeff Wagner",
+   "amount": 3723.36,
+   "kind": "parking_lot",
+   "investigation": null
+  },
+  {
+   "claim": "CM007472",
+   "payee": "Michelle Garrett",
+   "amount": 5505.49,
+   "kind": "multi_vehicle_pileup",
+   "investigation": null
+  },
+  {
+   "claim": "CM005436",
+   "payee": "Dylan Smith",
+   "amount": 3516.24,
+   "kind": "multi_vehicle_pileup",
+   "investigation": {
+    "id": "00124",
+    "opened": "2025-12-08",
+    "source": "fraud model"
+   }
+  },
+  {
+   "claim": "CM004545",
+   "payee": "Lisa Mccormick",
+   "amount": 2029.72,
+   "kind": "single_vehicle",
+   "investigation": null
+  },
+  {
+   "claim": "CM003240",
+   "payee": "Barbara Cruz",
+   "amount": 4318.16,
+   "kind": "sideswipe",
+   "investigation": null
+  },
+  {
+   "claim": "CM002800",
+   "payee": "Corey Williams",
+   "amount": 2606.16,
+   "kind": "multi_vehicle_pileup",
+   "investigation": null
+  }
+ ]
+}

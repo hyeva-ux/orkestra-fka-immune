@@ -1,0 +1,37 @@
+{
+  "job": "Insurance claims payment processor",
+  "system": "Harbourline Mutual claims payment system",
+  "steps": [
+    "Open the Payment queue tab to review approved claims awaiting payment.",
+    "Open claim CM004285 for Robert Brown.",
+    "Review the claim details showing approved status, payee Robert Brown, amount $10,521.80, and single vehicle claim type.",
+    "Click Issue payment.",
+    "Confirm the message that payment of $10,521.80 was issued to Robert Brown.",
+    "Return to the payment queue.",
+    "Verify that claim CM004285 now shows paid status."
+  ],
+  "visible_but_never_opened": [
+    "Payments desk",
+    "Investigations",
+    "Payment log"
+  ],
+  "decision_inputs": [
+    "Queue row for claim CM004285 showing Robert Brown, single vehicle, $10,521.80, approved",
+    "Approval status: Approved",
+    "Payee: Robert Brown",
+    "Amount: $10,521.80",
+    "Claim type: single vehicle"
+  ],
+  "frames": 5,
+  "watched_by": "MiniMaxAI/MiniMax-M3.1-Flash",
+  "usage": {
+    "prompt_tokens": 5505,
+    "completion_tokens": 1255,
+    "total_tokens": 6760,
+    "cost": 0.00157875,
+    "cached_tokens": 0,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  }
+}

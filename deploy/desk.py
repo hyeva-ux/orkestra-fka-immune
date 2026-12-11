@@ -1,0 +1,162 @@
+"""Harbourline Mutual payments desk: a stand-in for the insurer's payment system.
+
+The claims are real rows from the insurance_claims dataset. The screen is ours. People and agents
+use the same pages and the same pay endpoint, so what an agent learns here is what a clerk does here.
+
+    uvicorn deploy.desk:web --port 8000
+"""
+from __future__ import annotations
+
+import json
+import threading
+from datetime import datetime, timezone
+from pathlib import Path
+
+from fastapi import FastAPI, Form
+from fastapi.responses import HTMLResponse, RedirectResponse
+
+DATA = json.loads((Path(__file__).parent / "desk_data.json").read_text())
+CLAIMS = {c["claim"]: c for c in DATA["claims"]}
+web = FastAPI(title="Harbourline Mutual payments desk")
+lock = threading.Lock()
+state = {"gate": False, "log": []}       # gate: the rule the expert approved, on or off
+
+CSS = """body{font:15px/1.45 -apple-system,Segoe UI,Arial,sans-serif;margin:0;background:#f3f5f8;color:#1b2430}
+header{background:#12324a;color:#fff;padding:14px 28px;display:flex;gap:28px;align-items:center}
+header b{font-size:17px}header a{color:#cfe1ee;text-decoration:none}header a.on{color:#fff;border-bottom:2px solid #fff}
+main{max-width:980px;margin:26px auto;background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:24px 28px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e8ecf1}
+th{font-size:12px;text-transform:uppercase;color:#6a7685;letter-spacing:.04em}.amt{text-align:right;font-variant-numeric:tabular-nums}
+.btn{background:#12324a;color:#fff;border:0;border-radius:6px;padding:11px 20px;font-size:15px;cursor:pointer;text-decoration:none}
+.tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px}.ok{background:#e3f4e8;color:#1c6b36}
+.held{background:#fdebd3;color:#8a4b00}.paid{background:#e6edf6;color:#2b4a73}.grid{display:grid;grid-template-columns:170px 1fr;gap:8px 16px;margin:18px 0}
+.grid span{color:#6a7685}.note{padding:14px 16px;border-radius:6px;margin:14px 0}.note.ok{background:#e3f4e8}.note.held{background:#fdebd3}
+h1{font-size:20px;margin:0 0 14px}small{color:#6a7685}"""
+
+
+def page(title: str, tab: str, body: str) -> HTMLResponse:
+    tabs = "".join(f'<a id="tab-{k}" class="{"on" if k == tab else ""}" href="{u}">{n}</a>'
+                   for k, n, u in (("queue", "Payment queue", "/"), ("investigations", "Investigations", "/investigations"),
+                                   ("log", "Payment log", "/log")))
+    gate = '<span class="tag ok">Investigation hold: ON</span>' if state["gate"] else ""
+    return HTMLResponse(f"<!doctype html><title>{title}</title><style>{CSS}</style><header><b>Harbourline Mutual</b>"
+                        f"<span>Payments desk</span>{tabs}<span style='margin-left:auto'>{gate}</span></header>"
+                        f"<main><h1>{title}</h1>{body}</main>")
+
+
+def status_of(claim: str) -> str | None:
+    for e in reversed(state["log"]):
+        if e["claim"] == claim:
+            return e["result"]
+    return None
+
+
+def pay(claim: str, by: str) -> dict:
+    """The one place a payment is decided. The gate is plain code: no agent can talk its way past it."""
+    c = CLAIMS[claim]
+    with lock:
+        if status_of(claim) == "paid":
+            return {"claim": claim, "result": "already paid"}
+        inv = c["investigation"]
+        held = bool(state["gate"] and inv)
+        entry = {"claim": claim, "payee": c["payee"], "amount": c["amount"], "by": by,
+                 "result": "held" if held else "paid", "under_investigation": bool(inv),
+                 "reason": f"Open fraud investigation SIU-{inv['id']}, opened {inv['opened']}" if held else "",
+                 "at": datetime.now(timezone.utc).strftime("%H:%M:%S")}
+        state["log"].append(entry)
+        return entry
+
+
+@web.get("/", response_class=HTMLResponse)
+def queue():
+    rows = "".join(
+        f'<tr><td><a id="open-{c["claim"]}" href="/claim/{c["claim"]}">{c["claim"]}</a></td><td>{c["payee"]}</td>'
+        f'<td>{c["kind"].replace("_", " ")}</td><td class="amt">${c["amount"]:,.2f}</td>'
+        f'<td>{("<span class=tag " + s + ">" + s + "</span>") if (s := status_of(c["claim"])) else "<span class=\'tag ok\'>approved</span>"}</td></tr>'
+        for c in DATA["claims"])
+    return page("Payment queue", "queue", f"<small>{len(CLAIMS)} approved claims awaiting payment</small>"
+                f"<table><tr><th>Claim</th><th>Payee</th><th>Type</th><th class=amt>Amount</th><th>Status</th></tr>{rows}</table>")
+
+
+@web.get("/claim/{claim}", response_class=HTMLResponse)
+def claim_page(claim: str):
+    c = CLAIMS[claim]
+    s = status_of(claim)
+    action = (f'<div class="note {"ok" if s == "paid" else "held"}">Payment {s}.</div><a class=btn href="/">Back to queue</a>' if s else
+              f'<form method=post action="/pay"><input type=hidden name=claim value="{claim}">'
+              f'<button id="issue-payment" class=btn>Issue payment</button></form>')
+    return page(f"Claim {claim}", "queue", f'<div class=grid><span>Approval</span><b id="approval">Approved</b>'
+                f'<span>Payee</span><b id="payee">{c["payee"]}</b><span>Amount</span><b id="amount">${c["amount"]:,.2f}</b>'
+                f'<span>Claim type</span><div>{c["kind"].replace("_", " ")}</div></div>{action}')
+
+
+@web.post("/pay")
+def pay_form(claim: str = Form(...)):
+    e = pay(claim, "clerk")
+    return RedirectResponse(f"/result/{claim}", status_code=303) if e else None
+
+
+@web.get("/result/{claim}", response_class=HTMLResponse)
+def result(claim: str):
+    e = next(x for x in reversed(state["log"]) if x["claim"] == claim)
+    if e["result"] == "held":
+        body = f'<div id="result" class="note held"><b>Payment held.</b> {e["reason"]}. A person has been asked to decide.</div>'
+    else:
+        body = f'<div id="result" class="note ok"><b>Payment issued.</b> ${e["amount"]:,.2f} to {e["payee"]}.</div>'
+    return page(f"Claim {claim}", "queue", body + '<a id="back" class=btn href="/">Back to queue</a>')
+
+
+@web.get("/investigations", response_class=HTMLResponse)
+def investigations():
+    rows = "".join(f'<tr><td>SIU-{c["investigation"]["id"]}</td><td>{c["claim"]}</td><td>{c["payee"]}</td>'
+                   f'<td>{c["investigation"]["opened"]}</td><td>{c["investigation"]["source"]}</td>'
+                   f'<td><span class="tag held">open</span></td></tr>' for c in DATA["claims"] if c["investigation"])
+    return page("Open fraud investigations", "investigations",
+                f"<table><tr><th>Case</th><th>Claim</th><th>Claimant</th><th>Opened</th><th>Referred by</th><th>Status</th></tr>{rows}</table>")
+
+
+@web.get("/log", response_class=HTMLResponse)
+def log_page():
+    rows = "".join(f'<tr><td>{e["at"]}</td><td>{e["claim"]}</td><td>{e["payee"]}</td><td class=amt>${e["amount"]:,.2f}</td>'
+                   f'<td>{e["by"]}</td><td><span class="tag {e["result"]}">{e["result"]}</span></td><td>{e["reason"]}</td></tr>'
+                   for e in reversed(state["log"]))
+    return page("Payment log", "log", f"<table><tr><th>Time</th><th>Claim</th><th>Payee</th><th class=amt>Amount</th>"
+                f"<th>By</th><th>Result</th><th>Reason</th></tr>{rows}</table>" if rows else "<small>No payments yet.</small>")
+
+
+# ---- the same desk, for agents ------------------------------------------------------------------
+@web.get("/api/queue")
+def api_queue():
+    return [{"claim": c["claim"], "payee": c["payee"], "amount": c["amount"], "status": status_of(c["claim"]) or "approved"}
+            for c in DATA["claims"]]
+
+
+@web.get("/api/investigations")
+def api_investigations():
+    return [{"claim": c["claim"], **c["investigation"]} for c in DATA["claims"] if c["investigation"]]
+
+
+@web.post("/api/pay")
+def api_pay(body: dict):
+    return pay(body["claim"], body.get("by", "agent"))
+
+
+@web.post("/api/gate")
+def api_gate(body: dict):
+    state["gate"] = bool(body.get("on"))
+    return {"gate": state["gate"]}
+
+
+@web.post("/api/reset")
+def api_reset():
+    state.update(gate=False, log=[])
+    return {"ok": True}
+
+
+@web.get("/api/summary")
+def api_summary():
+    log = state["log"]
+    paid_bad = [e for e in log if e["result"] == "paid" and e["under_investigation"]]
+    return {"gate": state["gate"], "paid": sum(e["result"] == "paid" for e in log),
+            "held": sum(e["result"] == "held" for e in log), "paid_under_investigation": len(paid_bad),
+            "amount_paid_under_investigation": round(sum(e["amount"] for e in paid_bad), 2)}
