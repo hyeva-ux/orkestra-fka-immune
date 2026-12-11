@@ -219,6 +219,10 @@ h1.t{font-size:clamp(26px,2.6vw,36px)}
 .node.done{opacity:.8}
 .node.active{opacity:1;border-color:var(--play);border-width:2px;background:var(--playbg);box-shadow:0 0 0 5px #DCE8FD,0 10px 24px rgba(36,86,230,.18);scale:1.06;z-index:2}
 .node.active b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--play);margin-left:7px;vertical-align:middle;animation:pulse 1s ease-in-out infinite}
+.why{border:1px solid #C9D8F2;border-radius:12px;padding:14px 16px;background:#F8FAFF}
+.why b{color:#2A4A8F;font-weight:500;font-size:14.5px}
+.why p{margin:10px 0 0;font-size:14.5px;line-height:1.45}
+.why p span{display:block;color:var(--soft);font-size:12.5px}
 </style>
 
 <section id="welcome">
@@ -487,7 +491,7 @@ function apply(e){
       S.roundLi=tell(`<strong>Conductor</strong> asked five detectives the same question: what do the ${S.flagged} flagged records have in common?`+(S.round>1?` This is round ${S.round}, and they can see each other's scores.`:""),"Waiting for their guesses.")}
     else if(/^No better guess/.test(e.text)){lit("conductor","Stopped the search");tell(`<strong>Conductor</strong> stopped the search: no detective improved on the best guess for two rounds.`)}
     else if(/^No duel/.test(e.text)){lit("conductor","Sent it to you");tell(`<strong>Conductor</strong> skipped the attack stage, because the rule also holds normal records. It goes to you with the trade-off shown.`)}}
-  if(e.kind==="history"){S.total=e.total;S.flagged=e.flagged;lit("explorer",`Found ${e.total.toLocaleString()}`,true);wire("explorer","records");
+  if(e.kind==="history"){S.total=e.total;S.flagged=e.flagged;S.amount=e.amount;lit("explorer",`Found ${e.total.toLocaleString()}`,true);wire("explorer","records");
     tell(`<strong>Explorer</strong> found ${e.total.toLocaleString()} past records in the company's systems. The company later flagged ${e.flagged} of them as a problem.`)}
   if(e.kind==="selftest"){lit("scoring","Checked the job as taught");wire("scoring","records");
     tell(`<strong>Scoring code</strong> checked the job as you taught it: an agent that copies it would repeat all ${S.flagged} flagged records.`)}
@@ -513,7 +517,13 @@ function apply(e){
 }
 function guesses(){$("guessRows").innerHTML=S.rows.map(g=>`<tr><td>${g.round}</td><td>Detective ${g.d}</td><td>${esc(cap(g.why))}${g.condition?`<div style="color:var(--soft);font-size:13px">Tested as: ${esc(g.condition)}</div>`:""}</td><td class="num">${g.stopped===null?"":g.stopped+" of "+S.flagged}</td><td class="num">${g.stopped===null?"":g.wrong.toLocaleString()}</td></tr>`).join("")}
 function decision(){const b=S.bt||{};
-  const ask=`<h2 style="margin-top:0">${esc(S.rule&&/^Hold /.test(S.rule)?"Should I h"+S.rule.slice(1).replace(/\.$/,"")+"?":"Should I change how I do this job?")}</h2>
+  const never=((learned&&learned.visible_but_never_opened)||[]).filter(x=>/investig|fraud|siu/i.test(x));
+  const cond=S.rule&&/^Hold .* when /.test(S.rule)?S.rule.replace(/^Hold .*? when /,"").replace(/\.$/,""):"";
+  const why=`<div class="why"><b>Why I am asking</b>
+    <p><span>What you taught me</span>${esc(((learned&&learned.rules_said)||[])[0]||"Pay the claim once the steps are done.")}${never.length?` You never opened ${esc(never.join(" or "))}.`:""}</p>
+    <p><span>What your history shows</span>${S.flagged??"Some"} past payments${S.amount?`, worth $${Math.round(S.amount).toLocaleString()},`:""} were later flagged by the company.${cond?` In every one, ${esc(cond)}.`:""} Doing the job exactly as taught would repeat them.</p>
+    <p><span>What I suggest</span>One extra check before paying. Everything else stays as you taught it.</p></div>`;
+  const ask=why+`<h2 style="margin-top:14px">${esc(S.rule&&/^Hold /.test(S.rule)?"Should I h"+S.rule.slice(1).replace(/\.$/,"")+"?":"Should I change how I do this job?")}</h2>
    <div class="pair"><div><strong class="${b.stopped===b.flagged?"good":""}">${b.stopped??"?"} of ${b.flagged??"?"}</strong><span>flagged records it would have held</span></div>
    <div><strong class="${b.wrong==="0"?"good":"bad"}">${b.wrong??"?"}</strong><span>of ${b.normal??"?"} normal ones wrongly held</span></div></div>`;
   const state=answerState?`<div class="banner ${answerState==="yes"?"yes":"no"}">${answerState==="yes"?"Approved. The rule is on.":"Rejected. The job stays as you taught it."}</div>`:"";
