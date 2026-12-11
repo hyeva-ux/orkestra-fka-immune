@@ -49,7 +49,8 @@ def page(title: str, tab: str, body: str) -> HTMLResponse:
                                    ("log", "Payment log", "/log")))
     gate = '<span class="tag ok">Investigation hold: ON</span>' if state["gate"] else ""
     return HTMLResponse(f"<!doctype html><title>{title}</title><style>{CSS}</style><header><b>Harbourline Mutual</b>"
-                        f"<span>Payments desk</span>{tabs}<span style='margin-left:auto'>{gate}</span></header>"
+                        f"<span>Payments desk</span>{tabs}<span style='margin-left:auto;display:flex;gap:14px;align-items:center'>{gate}"
+                        f"<a id='to-immune' href='/dashboard' style='color:#fff;border:1px solid #6d8aa3;border-radius:6px;padding:5px 11px'>Back to Immune</a></span></header>"
                         f"<main><h1>{title}</h1>{body}</main>")
 
 
@@ -109,9 +110,11 @@ def pay_form(claim: str = Form(...)):
 def result(claim: str):
     e = next(x for x in reversed(state["log"]) if x["claim"] == claim)
     if e["result"] == "held":
-        body = f'<div id="result" class="note held"><b>Payment held.</b> {e["reason"]}. A person has been asked to decide.</div>'
+        body = (f'<div id="result" class="note held" style="font-size:18px;padding:20px"><b>Payment held.</b> '
+                f'{e["reason"]}. A person has been asked to decide.</div>')
     else:
-        body = f'<div id="result" class="note ok"><b>Payment issued.</b> ${e["amount"]:,.2f} to {e["payee"]}.</div>'
+        body = (f'<div id="result" class="note ok" style="font-size:18px;padding:20px"><b>Payment made.</b> '
+                f'${e["amount"]:,.2f} sent to {e["payee"]}.</div>')
     return page(f"Claim {claim}", "queue", body + '<a id="back" class=btn href="/">Back to queue</a>')
 
 
@@ -211,6 +214,23 @@ def api_board_post(body: dict):
 @web.get("/api/board")
 def api_board(since: int = 0):
     return {"run": board["run"], "running": board["running"], "entries": board["entries"][since:], "answer": state["answer"]}
+
+
+@web.post("/api/work")
+def api_work(body: dict):
+    """Run the whole queue. as=copy is a dry run of an agent that repeats what it was shown (nothing is paid).
+    as=immune pays for real through the same gate as the clerk's button."""
+    if body.get("as") == "copy":
+        bad = [c for c in DATA["claims"] if c["investigation"]]
+        return {"as": "copy", "paid": len(CLAIMS), "held": 0, "paid_under_investigation": len(bad),
+                "amount_paid_under_investigation": round(sum(c["amount"] for c in bad), 2), "held_claims": []}
+    results = [pay(c["claim"], "Immune worker") for c in DATA["claims"]]
+    held = [r for r in results if r["result"] == "held"]
+    bad_paid = [r for r in results if r["result"] == "paid" and r.get("under_investigation")]
+    return {"as": "immune", "paid": sum(r["result"] in ("paid", "already paid") for r in results), "held": len(held),
+            "paid_under_investigation": len(bad_paid), "rule_on": state["gate"],
+            "amount_paid_under_investigation": round(sum(r["amount"] for r in bad_paid), 2),
+            "held_claims": [{"claim": r["claim"], "payee": r["payee"], "amount": r["amount"], "reason": r["reason"]} for r in held]}
 
 
 @web.get("/api/summary")

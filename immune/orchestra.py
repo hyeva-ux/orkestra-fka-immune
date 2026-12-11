@@ -69,6 +69,9 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
     # -- learn ---------------------------------------------------------------------------------------
     steps = procedure["steps"]          # typed by hand until the recording step exists
     say("watcher", "steps", f"Learned '{procedure['job']}' as {len(steps)} steps.", steps=steps)
+    if hasattr(model, "models"):
+        say("conductor", "seats", "Five detectives, each on a different model.",
+            models=[m.model.split("/")[-1] for m in model.models])
     say("conductor", "decision", "Before doing this job, test it on the company's history.")
 
     # -- history -------------------------------------------------------------------------------------
@@ -116,7 +119,8 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
                 say(who, "rejected", f"Guess rejected: {exc}")
                 continue
             scored.append(c)
-            say(who, "guess", f"{guess.get('why', 'guess')}: {c.words()}")
+            say(who, "guess", f"{guess.get('why', 'guess')}: {c.words()}", why=str(guess.get("why", "")).strip().rstrip("."),
+                condition=c.spoken())
             say("code", "score", f"stops {c.stopped} of {len(flagged)}, wrongly holds {c.wrongly_blocked}",
                 stopped=c.stopped, missed=c.missed, wrongly_blocked=c.wrongly_blocked, by=who)
         if any(c.clean for c in scored):

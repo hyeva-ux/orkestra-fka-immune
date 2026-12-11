@@ -1,83 +1,208 @@
-<!doctype html><meta charset="utf-8"><title>Immune — live</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immune</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0c1117;--p:#141b24;--l:#232e3b;--t:#e6edf3;--m:#8b98a8;--g:#3fb950;--r:#f85149;--a:#d29922;--b:#58a6ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 -apple-system,Segoe UI,Arial,sans-serif}
-header{display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid var(--l)}
-header b{font-size:18px;letter-spacing:.02em}header .sub{color:var(--m)}header .sp{margin-left:auto;display:flex;gap:10px;align-items:center}
-button,a.btn{background:#1f2937;color:var(--t);border:1px solid var(--l);border-radius:6px;padding:7px 13px;font-size:13px;cursor:pointer;text-decoration:none}
-button.yes{background:#1a4d2a;border-color:#2c6e3d}button.no{background:#4d1f1f;border-color:#6e2c2c}
-.live{font-size:11px;padding:3px 8px;border-radius:10px;background:#1a4d2a;color:#8be29b}.live.off{background:#2a2f38;color:var(--m)}
-main{display:grid;grid-template-columns:300px 1fr 340px;gap:14px;padding:14px 22px}
-.card{background:var(--p);border:1px solid var(--l);border-radius:8px;padding:14px}
-h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--m);margin:0 0 10px}
-ol{margin:0;padding-left:18px}li{margin:3px 0}.big{font-size:26px;font-weight:600}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.kpis small{color:var(--m);display:block}.det{border:1px solid var(--l);border-radius:8px;padding:10px 12px;margin-bottom:8px;transition:border-color .3s}
-.det.best{border-color:var(--g)}.det .who{display:flex;justify-content:space-between;color:var(--m);font-size:12px}
-.det .guess{margin:4px 0 8px;min-height:20px}.bar{height:8px;background:#1d2631;border-radius:4px;overflow:hidden;margin:3px 0}
-.bar i{display:block;height:100%;width:0;transition:width .5s}.bar .c{background:var(--g)}.bar .w{background:var(--r)}
-.nums{display:flex;justify-content:space-between;font-size:12px;color:var(--m)}.chip{font-size:11px;padding:1px 7px;border-radius:9px;background:#2a2f38;color:var(--m)}
-.dots{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.dot{width:14px;height:14px;border-radius:50%;background:var(--g)}.dot.bad{background:var(--r)}
-.q{font-size:15px;line-height:1.5}.muted{color:var(--m)}#log{font:12px/1.5 ui-monospace,Menlo,monospace;max-height:230px;overflow:auto;color:#b6c2cf}
-#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#log span{color:var(--b)}.wide{grid-column:1/-1}
-.ok{color:var(--g)}.warn{color:var(--a)}.status{font-weight:600;margin-top:8px}
+:root{
+  --paper:#F5F6F8; --sheet:#FFFFFF; --ink:#14171F; --soft:#667085; --line:#DDE2EA;
+  --play:#2F4BFF; --good:#0E8F5A; --bad:#D6453D; --wait:#B7791F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,a.link{font:inherit;font-weight:500;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer;text-decoration:none}
+button:hover,a.link:hover{border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--play);outline-offset:2px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.quiet{color:var(--soft)}
+
+.top{display:flex;align-items:center;gap:16px;padding:16px 28px}
+.top h1{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0}
+.top .job{color:var(--soft)}
+.top .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.state{display:flex;align-items:center;gap:7px;color:var(--soft);font-size:13px;margin-right:6px}
+.state i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.state.on i{background:var(--play);animation:pulse 1.1s ease-in-out infinite}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:20px;padding:4px 28px 20px;align-items:start}
+
+/* the score: one line per player, one bar per movement */
+.score{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:6px 0 10px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:132px;grid-auto-columns:minmax(84px,1fr);grid-template-rows:34px repeat(3,34px) repeat(5,46px) repeat(4,34px);width:100%}
+.bar{grid-row:1;align-self:end;padding:0 0 6px 10px;font-size:12px;color:var(--soft);white-space:nowrap}
+.bar.cur{color:var(--play);font-weight:600}
+.who{grid-column:1;position:sticky;left:0;z-index:2;background-color:var(--sheet);display:flex;flex-direction:column;justify-content:center;padding-left:20px;font-size:13px;font-weight:500;border-right:1px solid var(--line)}
+.who span{background:var(--sheet);padding-right:8px;width:max-content;line-height:1.15}
+.who small{display:block;font-weight:400;color:var(--soft);font-size:11px}
+.cell{border-right:1px solid #EEF1F5;display:flex;align-items:center;gap:4px;padding:0 8px;background:linear-gradient(var(--line),var(--line)) no-repeat 0 50%/100% 1px;min-width:0}
+.cell.sep,.who.sep{border-top:1px dashed var(--line)}
+.note{width:12px;height:12px;border-radius:50%;background:var(--ink);flex:none}
+.note.sq{border-radius:3px}
+.note.cond{width:8px;height:8px;background:var(--soft);transform:rotate(45deg);border-radius:1px}
+.note.think{background:var(--sheet);border:2px solid var(--play);animation:pulse 1s ease-in-out infinite}
+.note.skip{background:var(--sheet);border:2px solid var(--line)}
+.note.atk{width:9px;height:9px;background:var(--good)}
+.note.atk.won{background:var(--bad)}
+.guess{flex:1;min-width:0;cursor:pointer;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:5px 6px 4px;line-height:1;overflow:hidden}
+.guess:hover{border-color:var(--ink)}
+.guess.best{border-color:var(--good);box-shadow:0 0 0 2px rgba(14,143,90,.18)}
+.guess u{display:block;height:4px;border-radius:2px;background:#EEF1F5;margin-bottom:2px;overflow:hidden;text-decoration:none}
+.guess u b{display:block;height:100%}
+.guess u.c b{background:var(--good)}
+.guess u.w b{background:var(--bad)}
+.guess em{font-style:normal;font-size:11px;color:var(--soft);white-space:nowrap;display:block;margin-top:3px}
+.tag{font-size:11px;color:var(--soft);background:var(--sheet);padding:0 4px;white-space:nowrap}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.note.think,.state.on i{animation:none}}
+
+/* the one thing to read right now */
+.now{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:22px 24px;min-height:300px}
+.now .label{font-size:13px;color:var(--play);font-weight:600;margin-bottom:8px}
+.now h2{font-size:23px;line-height:1.25;font-weight:600;letter-spacing:-.01em;margin:0 0 10px}
+.now p{margin:0 0 10px;color:var(--soft)}
+.now ol{margin:0;padding-left:20px}
+.now ol li{margin:4px 0}
+.pair{display:flex;gap:28px;margin:14px 0 6px}
+.pair div strong{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.pair div span{font-size:13px;color:var(--soft)}
+.good{color:var(--good)} .bad{color:var(--bad)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.best{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.best .label{color:var(--good)}
+.best div{font-weight:500}
+.best small{color:var(--soft)}
+
+.facts{display:flex;gap:28px;align-items:baseline;padding:0 28px 14px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+.facts strong{color:var(--ink);font-weight:600}
+details{margin:0 28px 28px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+summary{cursor:pointer;color:var(--soft);font-size:14px}
+#log{margin-top:10px;font-size:13px;max-height:260px;overflow:auto}
+#log div{padding:3px 0;border-top:1px solid #F0F2F5;display:grid;grid-template-columns:54px 110px 1fr;gap:10px}
+#log div span:first-child{color:var(--soft)} #log div span:nth-child(2){font-weight:500}
+@media (max-width:980px){.stage{grid-template-columns:1fr}}
 </style>
-<header><b>Immune</b><span class="sub" id="job">waiting for a run</span>
-<span class="sp"><span id="live" class="live off">idle</span><button onclick="replay()">Replay last run</button><a class="btn" href="/" target="_blank">Open payments desk</a></span></header>
-<main>
-<div>
- <div class="card"><h2>1 · Learned by watching</h2><ol id="steps"><li class="muted">nothing yet</li></ol></div>
- <div class="card" style="margin-top:14px"><h2>2 · Tested on the company's history</h2>
-  <div class="kpis"><div><span class="big" id="total">–</span><small>past records</small></div><div><span class="big" id="flagged">–</span><small>later flagged</small></div></div>
-  <div class="muted" id="selftest" style="margin-top:8px"></div></div>
- <div class="card" style="margin-top:14px"><h2>Conductor</h2><div id="conductor" class="muted">–</div></div>
+
+<div class="top">
+  <h1>Immune</h1><span class="job" id="job">No run yet</span>
+  <div class="right">
+    <span class="state" id="state"><i></i><span id="stateText">Idle</span></span>
+    <button id="replayBtn">Replay last run</button>
+    <a class="link" href="/">Payments desk</a>
+  </div>
 </div>
-<div class="card"><h2>3 · Detectives — what do the flagged records have in common? <span id="round" class="chip"></span></h2><div id="dets"></div></div>
-<div>
- <div class="card"><h2>4 · Rule proposed by the fixer</h2><div id="rule" class="muted">–</div></div>
- <div class="card" style="margin-top:14px"><h2>5 · Duel — attackers against the rule</h2><div id="duel" class="muted">–</div><div class="dots" id="dots"></div></div>
- <div class="card" style="margin-top:14px"><h2>6 · Backtest on all of history</h2><div id="bt" class="muted">–</div></div>
- <div class="card" style="margin-top:14px"><h2>7 · Question for the expert</h2><div class="q muted" id="q">–</div>
-  <div id="decide" style="display:none;margin-top:12px"><button class="yes" onclick="answer('yes')">Approve: hold these</button> <button class="no" onclick="answer('no')">Reject: keep as taught</button></div>
-  <div class="status" id="decision"></div></div>
+
+<div class="facts" id="facts"></div>
+
+<div class="stage">
+  <div class="score"><div class="grid" id="grid"></div></div>
+  <div class="now" id="now"><div class="label">Waiting</div><h2>No run has been played yet.</h2><p>When the agents start, each one gets a line on the left and this panel shows the one thing worth reading.</p></div>
 </div>
-<div class="card wide"><h2>Board — everything every agent said, in order</h2><div id="log"></div></div>
-</main>
+
+<details><summary>Everything every agent said, in order</summary><div id="log"></div></details>
+
 <script>
-const $=id=>document.getElementById(id);let seen=0,run=null,replaying=false,S;
-function reset(){S={dets:{},flagged:0,best:null,attacks:0,wins:0};seen=0;
- $('steps').innerHTML='<li class="muted">nothing yet</li>';['total','flagged'].forEach(i=>$(i).textContent='–');
- ['selftest','dots','log','decision'].forEach(i=>$(i).innerHTML='');['conductor','rule','duel','bt','q'].forEach(i=>{$(i).textContent='–';$(i).classList.add('muted')});
- $('dets').innerHTML='';$('decide').style.display='none';$('round').textContent='';
- for(let i=1;i<=5;i++){const d=document.createElement('div');d.className='det';d.id='d'+i;
-  d.innerHTML=`<div class="who"><span>Detective ${i}</span><span class="chip" id="d${i}s">waiting</span></div><div class="guess" id="d${i}g"></div>
-  <div class="bar"><i class="c" id="d${i}c"></i></div><div class="nums"><span id="d${i}cn">flagged caught</span></div>
-  <div class="bar"><i class="w" id="d${i}w"></i></div><div class="nums"><span id="d${i}wn">normal wrongly held</span></div>`;$('dets').appendChild(d)}}
-function set(id,t){$(id).textContent=t;$(id).classList.remove('muted')}
-function apply(e){const n=(e.agent.match(/detective (\d)/)||[])[1];
- const l=document.createElement('div');l.innerHTML=`${e.t.toFixed(1).padStart(6)}s  <span>${e.agent}</span>  ${e.text.replace(/</g,'&lt;')}`;$('log').appendChild(l);$('log').scrollTop=1e9;
- if(e.kind=='steps'){$('steps').innerHTML=e.steps.map(s=>`<li>${s}</li>`).join('');$('job').textContent=e.text.replace(/^Learned /,'Job: ').replace(/ as \d+ steps\.$/,'')}
- if(e.kind=='history'){$('total').textContent=e.total.toLocaleString();$('flagged').textContent=e.flagged;S.flagged=e.flagged;S.total=e.total}
- if(e.kind=='selftest')set('selftest',e.text)
- if(e.agent=='conductor'){set('conductor',e.text);const r=e.text.match(/^Round (\d+)/);if(r)$('round').textContent='round '+r[1]}
- if(n&&e.kind=='guess'){$(`d${n}g`).textContent=e.text;$(`d${n}s`).textContent='guessed'}
- if(n&&['late','rejected','repeat'].includes(e.kind))$(`d${n}s`).textContent={late:'still thinking',rejected:'rejected',repeat:'repeat, skipped'}[e.kind]
- if(e.kind=='score'){const k=(e.by.match(/\d/)||[])[0];const c=e.stopped/S.flagged*100,w=Math.min(100,e.wrongly_blocked/Math.max(S.flagged*4,1)*100);
-  $(`d${k}c`).style.width=c+'%';$(`d${k}w`).style.width=w+'%';$(`d${k}cn`).textContent=`flagged caught: ${e.stopped} of ${S.flagged}`;
-  $(`d${k}wn`).textContent=`normal wrongly held: ${e.wrongly_blocked.toLocaleString()}`;
-  const f=e.stopped?2*e.stopped/(2*e.stopped+e.missed+e.wrongly_blocked):0;if(!S.best||f>S.best.f){S.best={f,k};document.querySelectorAll('.det').forEach(x=>x.classList.remove('best'));$('d'+k).classList.add('best')}}
- if(e.kind=='rule')set('rule',e.text)
- if(e.kind=='attack'){const d=document.createElement('span');d.className='dot'+(e.won?' bad':'');d.title=e.text;$('dots').appendChild(d);S.attacks++;S.wins+=e.won?1:0;set('duel',`${S.attacks} attack batches · attackers got through ${S.wins} times`)}
- if(e.agent=='conductor'&&/^No duel/.test(e.text))set('duel',e.text)
- if(e.kind=='backtest')set('bt',e.text.replace(/^[a-z0-9_]+: /,''))
- if(e.kind=='question'){set('q',e.text);$('decide').style.display='block'}}
-async function poll(){if(replaying)return;try{const r=await (await fetch('/api/board?since='+seen)).json();
-  if(r.run!==run){run=r.run;reset();return}
-  r.entries.forEach(apply);seen+=r.entries.length;$('live').textContent=r.running?'live':'idle';$('live').className='live'+(r.running?'':' off');
-  if(r.answer){$('decision').innerHTML=r.answer.decision=='yes'?'<span class="ok">Approved. Rule is ON.</span>':'<span class="warn">Rejected. Job stays as taught.</span>';}}catch(x){}}
-async function answer(d){const r=await (await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision:d,by:'expert, on the dashboard'})})).json();
- $('decision').innerHTML=r.rule_on?'<span class="ok">Approved. Rule is ON. Try paying a claim under investigation on the desk.</span>':'<span class="warn">Rejected. Job stays as taught.</span>'}
-async function replay(){const r=await (await fetch('/api/board?since=0')).json();if(!r.entries.length)return;replaying=true;reset();$('live').textContent='replay';$('live').className='live';
- const t0=performance.now();for(const e of r.entries){const wait=e.t*1000-(performance.now()-t0);if(wait>0)await new Promise(z=>setTimeout(z,Math.min(wait,4000)));apply(e)}
- seen=r.entries.length;replaying=false}
-reset();setInterval(poll,700);poll();
+const ROWS=[["conductor","Conductor"],["watcher","Watcher"],["explorer","Explorer"],["d1","Detective 1"],["d2","Detective 2"],["d3","Detective 3"],["d4","Detective 4"],["d5","Detective 5"],["fixer","Fixer"],["attackers","Attackers"],["code","Scoring (code)"],["questioner","Questioner"]];
+const SEP=new Set(["d1","fixer","code"]);
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let S, seen=0, run=null, replaying=false, serverAnswer=null;
+
+function reset(){
+  S={bars:[],bar:{},flagged:0,total:0,best:null,guesses:{},duel:0,atk:0,won:0,question:null,rule:null,bt:null,models:[]};
+  $("grid").innerHTML='<div class="who" style="grid-row:1;border-right:0"></div>'+ROWS.map(([k,n],i)=>`<div class="who${SEP.has(k)?" sep":""}" style="grid-row:${i+2}"><span>${n}<small id="m-${k}"></small></span></div>`).join("");
+  $("log").innerHTML="";$("facts").innerHTML="";$("job").textContent="No run yet";
+}
+function bar(name){
+  if(S.bar[name]!==undefined)return S.bar[name];
+  const col=S.bars.push(name)+1;S.bar[name]=col;
+  document.querySelectorAll(".bar.cur").forEach(b=>b.classList.remove("cur"));
+  const h=document.createElement("div");h.className="bar cur";h.style.gridColumn=col;h.textContent=name;$("grid").appendChild(h);
+  ROWS.forEach(([k],i)=>{const c=document.createElement("div");c.className="cell"+(SEP.has(k)?" sep":"");c.id=`c-${k}-${col}`;c.style.gridColumn=col;c.style.gridRow=i+2;$("grid").appendChild(c)});
+  const sc=$("grid").parentElement;sc.scrollLeft=sc.scrollWidth;
+  return col;
+}
+const cell=(row,name)=>$(`c-${row}-${bar(name)}`);
+function mark(row,name,cls,title){const n=document.createElement("span");n.className="note "+cls;n.title=title||"";cell(row,name).appendChild(n);return n}
+function now(label,html){$("now").innerHTML=`<div class="label">${label}</div>${html}`+bestHtml()}
+function bestHtml(){if(!S.best||S.question)return"";const b=S.best;return `<div class="best"><div class="label">Best guess so far, by ${b.who}</div><div>${esc(cap(b.why||b.condition))}</div><small>${b.stopped} of ${S.flagged} flagged caught, ${b.wrong.toLocaleString()} normal wrongly held</small></div>`}
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function showGuess(g){now(`${g.who}${g.model?" on "+g.model:""}`,`<h2>${esc(cap(g.why||"Guess"))}</h2><p>Tested as: ${esc(g.condition||"")}</p>
+  <div class="pair"><div><strong class="${g.stopped===S.flagged?"good":""}">${g.stopped} of ${S.flagged}</strong><span>flagged records caught</span></div>
+  <div><strong class="${g.wrong?"bad":"good"}">${g.wrong.toLocaleString()}</strong><span>normal records wrongly held</span></div></div>`)}
+function facts(){$("facts").innerHTML=S.total?`<span><strong>${S.total.toLocaleString()}</strong> past records</span><span><strong>${S.flagged}</strong> later flagged by the company</span>`+(S.atk?`<span><strong>${S.atk}</strong> attack batches, <strong>${S.won}</strong> got through</span>`:""):""}
+
+function apply(e){
+  const row=document.createElement("div");row.innerHTML=`<span>${e.t.toFixed(1)}s</span><span>${esc(e.agent)}</span><span>${esc(e.text)}</span>`;$("log").appendChild(row);
+  const d=(e.agent.match(/^detective (\d)/)||[])[1], dk=d&&"d"+d;
+  if(e.kind==="seats"){S.models=e.models;e.models.forEach((m,i)=>{const el=$("m-d"+(i+1));if(el)el.textContent=m});return}
+  if(e.kind==="steps"){$("job").textContent=e.text.replace(/^Learned '?/,"").replace(/'? as \d+ steps\.$/,"");mark("watcher","Learn","",e.text);
+    now("Watcher learned the job",`<h2>${e.steps.length} steps, as the expert did them</h2><ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`)}
+  if(e.kind==="history"){S.total=e.total;S.flagged=e.flagged;facts();mark("explorer","History","",e.text)}
+  if(e.kind==="selftest"){mark("code","History","sq",e.text);
+    now("Tested on the company's history",`<h2>Done exactly as taught, this job repeats all ${S.flagged} records the company later flagged.</h2><p>${S.total.toLocaleString()} past records checked. The detectives now look for what those ${S.flagged} have in common.</p>`)}
+  if(e.agent==="conductor"&&e.kind==="decision"){
+    const r=e.text.match(/^Round (\d+)/), du=e.text.match(/^Duel round (\d+)/);
+    if(r){const name="Round "+r[1];mark("conductor",name,"cond",e.text);for(let i=1;i<=5;i++){const c=cell("d"+i,name);if(!c.children.length){const n=document.createElement("span");n.className="note think";n.title="thinking";c.appendChild(n)}}}
+    else if(du){mark("conductor","Duel "+du[1],"cond",e.text)}
+    else if(/^No duel/.test(e.text)){mark("conductor","Rule","cond",e.text);S.noDuel=e.text}
+    else if(/^(Waiting|No clean answer)/.test(e.text)){mark("conductor","Ask","cond",e.text)}
+    else if(S.bars.length){mark("conductor",S.bars[S.bars.length-1],"cond",e.text)}
+    else mark("conductor","Learn","cond",e.text)}
+  if(dk&&["guess","late","rejected","repeat"].includes(e.kind)){
+    const name=S.bars.filter(b=>b.startsWith("Round")).pop()||"Round 1", c=cell(dk,name);
+    if(e.kind==="guess"){S.guesses[dk]={who:"Detective "+d,model:S.models[d-1],why:e.why,condition:e.condition,cellId:c.id}}
+    else{c.innerHTML=`<span class="note skip"></span><span class="tag">${{late:"still thinking",rejected:"not allowed",repeat:"repeat"}[e.kind]}</span>`;c.title=e.text;
+      if(e.kind==="late"){c.firstChild.className="note think"}}}
+  if(e.kind==="score"){
+    const k="d"+(e.by.match(/\d/)||[])[0], g=S.guesses[k]; if(!g)return;
+    Object.assign(g,{stopped:e.stopped,missed:e.missed,wrong:e.wrongly_blocked});
+    const f=e.stopped?2*e.stopped/(2*e.stopped+e.missed+e.wrongly_blocked):0, snap={...g,f};
+    const c=$(g.cellId), el=document.createElement("div");el.className="guess";el.tabIndex=0;
+    el.innerHTML=`<u class="c"><b style="width:${e.stopped/S.flagged*100}%"></b></u><u class="w"><b style="width:${Math.min(100,e.wrongly_blocked/(S.flagged*4)*100)}%"></b></u><em>${e.stopped} / ${e.wrongly_blocked.toLocaleString()}</em>`;
+    el.title=`${g.why}\n${e.stopped} of ${S.flagged} caught, ${e.wrongly_blocked} wrongly held`;el.onclick=()=>showGuess(snap);c.innerHTML="";c.appendChild(el);
+    if(!S.best||f>S.best.f){S.best=snap;document.querySelectorAll(".guess.best").forEach(x=>x.classList.remove("best"));el.classList.add("best")}
+    if(!S.question)showGuess(snap)}
+  if(e.kind==="rule"&&e.code){S.rule=e.text;mark("fixer","Rule","sq",e.text);now("Fixer wrote the rule",`<h2>${esc(e.text)}</h2><p>${S.noDuel?"":"Attackers now try to beat it on a safe copy of the records."}</p>`)}
+  if(e.kind==="attack"){S.atk++;if(e.won)S.won++;const name="Duel "+((S.bars.filter(b=>b.startsWith("Duel")).length)||1);
+    const open=S.bars.filter(b=>b.startsWith("Duel")).pop(), full=open&&$(`c-attackers-${S.bar[open]}`).children.length>=5;
+    mark("attackers",(!open||full)?"Duel "+(S.bars.filter(b=>b.startsWith("Duel")).length+1):open,"atk"+(e.won?" won":""),e.text);facts();
+    now("Attackers against the rule",`<h2>${S.atk} attack batches so far. The rule ${S.won?"was beaten "+S.won+" times":"has held every time"}.</h2><p>Each batch plants bad payments and clean look-alikes on a safe copy of the records. Nothing touches the real ones.</p>`)}
+  if(e.kind==="backtest"){S.bt=e.text.replace(/^[a-z0-9_]+: /,"");mark("code","Proof","sq",e.text)}
+  if(e.kind==="question"){S.question=e.text;mark("questioner","Ask","",e.text);ask()}
+}
+function ask(){
+  const m=(S.bt||"").match(/stopped (\d+) of (\d+).*wrongly blocked ([\d,]+) of ([\d,]+)/)||[];
+  now("Immune is asking the expert",`<h2>${esc(S.best&&S.best.why?cap(S.best.why)+". Should I hold these?":(S.rule||"Should I change how I do this job?"))}</h2>
+   <div class="pair"><div><strong class="${m[1]===m[2]?"good":""}">${m[1]||"?"} of ${m[2]||"?"}</strong><span>flagged records it would have held</span></div>
+   <div><strong class="${m[3]==="0"?"good":"bad"}">${m[3]||"?"}</strong><span>of ${m[4]||"?"} normal records wrongly held</span></div></div>
+   <p>Proposed rule: ${esc(S.rule||"")}</p>
+   <div class="actions" id="actions"><button class="primary" onclick="answer('yes')">Approve the rule</button><button onclick="answer('no')">Keep the job as taught</button></div>`);
+  if(serverAnswer)decided(serverAnswer.decision==="yes");
+}
+function decided(on){const a=$("actions");if(!a)return;
+  a.innerHTML=`<span class="${on?"good":""}" style="font-weight:600;width:100%">${on?"Approved. The rule is on.":"Rejected. The job stays as taught."}</span>
+   <button class="primary" onclick="work('immune')">Let Immune work the queue</button><button onclick="work('copy')">What would a copying agent do?</button>`}
+async function post(path,body){return (await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json()}
+async function answer(d){const r=await post("/api/answer",{decision:d,by:"expert, on the dashboard"});serverAnswer={decision:d};decided(r.rule_on)}
+async function work(as){const r=await post("/api/work",{as});
+  const head=as==="copy"?"An agent that copies the expert":"Immune, with the approved rule";
+  const body=r.paid_under_investigation?`<h2>Pays all ${r.paid} claims, including ${r.paid_under_investigation} under fraud investigation.</h2><div class="pair"><div><strong class="bad">$${Math.round(r.amount_paid_under_investigation).toLocaleString()}</strong><span>paid out on claims under investigation</span></div></div>`
+    :`<h2>Paid ${r.paid} claims and held ${r.held} for a person.</h2><div class="pair"><div><strong class="good">0</strong><span>paid while under investigation</span></div><div><strong>${r.held}</strong><span>held, each with its reason</span></div></div>`+(r.held_claims||[]).slice(0,3).map(h=>`<p>${h.claim}, $${h.amount.toLocaleString()} to ${esc(h.payee)}: ${esc(h.reason)}.</p>`).join("");
+  now(head,body+`<div class="actions"><button onclick="work('${as==="copy"?"immune":"copy"}')">${as==="copy"?"Let Immune work the queue":"What would a copying agent do?"}</button><a class="link" href="/log">See the payment log</a><button class="quiet" onclick="ask()">Back to the question</button></div>`)}
+
+async function poll(){if(replaying)return;try{
+  const r=await (await fetch("/api/board?since="+seen)).json();
+  if(r.run!==run){run=r.run;seen=0;serverAnswer=null;reset();return}
+  serverAnswer=r.answer;r.entries.forEach(apply);seen+=r.entries.length;
+  $("state").className="state"+(r.running?" on":"");$("stateText").textContent=r.running?"Agents working":"Idle";
+  if(r.answer&&S.question&&$("actions")&&$("actions").querySelector("button.primary")?.textContent==="Approve the rule")decided(r.answer.decision==="yes");
+}catch(x){}}
+async function replay(){const r=await (await fetch("/api/board?since=0")).json();if(!r.entries.length)return;
+  replaying=true;serverAnswer=null;reset();$("state").className="state on";$("stateText").textContent="Replaying";
+  const t0=performance.now();for(const e of r.entries){const w=e.t*1000-(performance.now()-t0);if(w>0)await new Promise(z=>setTimeout(z,Math.min(w,3000)));apply(e)}
+  seen=r.entries.length;serverAnswer=r.answer;replaying=false;$("state").className="state";$("stateText").textContent="Idle"}
+$("replayBtn").onclick=replay;reset();setInterval(poll,700);poll();
 </script>
+</html>
