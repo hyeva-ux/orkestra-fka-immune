@@ -7,6 +7,7 @@ every candidate against the records the company itself marked as a problem.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from itertools import permutations
 
@@ -40,6 +41,13 @@ class Condition:
     def score(self) -> int:
         return self.stopped - self.missed - self.wrongly_blocked
 
+    def spoken(self) -> str:
+        """The same condition in words a person would say aloud: 'SIUInvestigation' becomes 'SIU investigation'."""
+        text = self.words()
+        for lab in self.path:
+            text = text.replace(lab, plain(lab))
+        return re.sub(r"\s*\([^)]*\)", "", text).replace("the record's date", "the day of the record")
+
     def words(self) -> str:
         thing, via = self.path[-1], " through its ".join(self.path[:-1])
         where = f"linked through its {via}" if via else "linked to it"
@@ -50,6 +58,12 @@ class Condition:
         if self.kind == "started":
             return f"a {thing} {where} had {self.start} on or before the record's date"
         return f"a {thing} {where} was open on the record's date ({self.start} reached, {self.end} not yet)"
+
+
+def plain(label: str) -> str:
+    """'BankAccount' -> 'bank account', 'SIUInvestigation' -> 'SIU investigation'."""
+    parts = re.findall(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+", label)
+    return " ".join(w if w.isupper() and len(w) > 1 else w.lower() for w in parts)
 
 
 def _labels(g: Graph) -> list[str]:

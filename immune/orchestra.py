@@ -16,7 +16,7 @@ from . import redteam
 from .backtest import backtest, count_records
 from .board import Board
 from .db import Graph
-from .discover import Condition, date_fields, neighbours, score_guess, to_rule
+from .discover import Condition, date_fields, neighbours, plain, score_guess, to_rule
 from .model import Ensemble, LiveModel, ScriptedModel
 from .reproduce import reproduce
 
@@ -59,7 +59,7 @@ def balance(c: Condition) -> float:
     return 0.0 if caught + right == 0 else 2 * caught * right / (caught + right)
 
 
-def run(procedure: dict, finding: str, model=None, board: Board | None = None) -> dict:
+def run(procedure: dict, finding: str, model=None, board: Board | None = None, desk: str | None = None) -> dict:
     t0, model, board = time.time(), model or ScriptedModel(), board or Board()
     g = Graph(procedure["company"])
     record, date = procedure["record"], procedure["date"]
@@ -175,6 +175,16 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
              f"is the case? On your last {total:,} records it would have held {bt.stopped} of the {len(flagged)} "
              f"flagged ones and {bt.wrongly_blocked} of the {normal:,} normal ones.")
     question = draft                    # the questioner agent will reword this for a phone call
+    thing = plain(record)
+    spoken = (f"The way I learned to {procedure['job'][0].lower() + procedure['job'][1:]}, I would have repeated "
+              f"{len(flagged)} {thing} records, worth about {round(rep.amount / 1000)} thousand, that your company "
+              f"later flagged. In them, {top.spoken()}. Should I hold a {thing} when that is the case? On your last "
+              f"{total:,} records, that would have held {bt.stopped} of the {len(flagged)} flagged ones and "
+              f"{bt.wrongly_blocked} of the {normal:,} normal ones.")
+    if desk:
+        _post(desk, "/api/question", {"job": procedure["job"], "spoken": spoken, "if_yes": rule.description,
+                                      "rule": rule.code, "clean": bool(bt.passes)})
+        say("questioner", "posted", f"Question posted to the desk at {desk}. The expert can call in to answer.")
     clean = bt.passes and duel["attacker_wins"] == 0
     say("questioner", "question", question)
     say("conductor", "decision", "Waiting for the expert's answer." if clean else
@@ -186,15 +196,24 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
             "seconds": round(time.time() - t0, 1)}
 
 
+def _post(base: str, path: str, body: dict) -> dict:
+    import urllib.request
+    req = urllib.request.Request(base.rstrip("/") + path, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.load(resp)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = argv or sys.argv[1:]
     if len(argv) < 2:
-        print("usage: python -m immune.orchestra <procedure.json> <finding> [--live] [--json]")
+        print("usage: python -m immune.orchestra <procedure.json> <finding> [--live] [--desk URL] [--json]")
         return 2
     with open(argv[0]) as fh:
         procedure = json.load(fh)
     board = Board()
-    res = run(procedure, argv[1], (Ensemble() if "--live" in argv else LiveModel() if "--one" in argv else ScriptedModel()), board)
+    res = run(procedure, argv[1], (Ensemble() if "--live" in argv else LiveModel() if "--one" in argv else ScriptedModel()), board,
+              desk=argv[argv.index("--desk") + 1] if "--desk" in argv else None)
     if "--json" in argv:
         print(json.dumps(res, indent=2, default=str))
         return 0
