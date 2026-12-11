@@ -255,7 +255,7 @@ function show(l){learned=l;note("");$("teachActions").style.display="flex";
      <div class="actions" id="learnedActions"><button class="primary" id="okBtn">Yes, these steps are right</button><button id="againBtn">Record again</button></div><div id="runNote"></div>`;
   $("againBtn").onclick=()=>go("teach");
   $("okBtn").onclick=async()=>{const steps=[...document.querySelectorAll("#stepList li")].map(li=>li.textContent.trim()).filter(Boolean);
-    const r=await post("/api/confirm-steps",{steps});if(!r.ok){$("runNote").innerHTML=`<div class="note warn">${esc(r.error)}</div>`;return}
+    const r=await post("/api/confirm-steps",{steps,learned});if(!r.ok){$("runNote").innerHTML=`<div class="note warn">${esc(r.error)}</div>`;return}
     document.querySelectorAll("#stepList li").forEach(li=>li.contentEditable="false");
     $("learnedActions").innerHTML=`<div class="banner yes" style="margin:0;width:100%">Steps approved.</div><button class="primary big" id="runBtn">Run Immune</button><span style="color:var(--soft)">Its agents now test this job on the company's past records before doing it.</span>`;
     $("runBtn").onclick=startRun};

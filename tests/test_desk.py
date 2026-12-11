@@ -156,3 +156,9 @@ def test_every_value_on_a_claim_comes_from_the_dataset_extract():
     fields = {"claim", "payee", "kind", "decision", "amount", "claimed", "decided", "denial_reason", "incident", "coverage",
               "policy", "policy_status", "inception", "expiry", "account", "documents", "investigation"}
     assert all(set(c) == fields for c in DATA["claims"])
+
+
+def test_a_claim_leaves_the_queue_once_dealt_with():
+    assert f'id="open-{GOOD[0]}"' in client.get("/").text
+    pay(GOOD[0], "clerk")
+    assert f'id="open-{GOOD[0]}"' not in client.get("/").text and GOOD[0] in client.get("/log").text

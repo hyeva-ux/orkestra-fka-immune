@@ -148,6 +148,8 @@ def api_saved_recording():
 def api_confirm_steps(body: dict):
     """The expert approves (and may correct) the steps before any agent builds on them."""
     steps = [str(s).strip() for s in body.get("steps", []) if str(s).strip()][:20]
+    if not flow["learned"] and isinstance(body.get("learned"), dict):
+        flow["learned"] = body["learned"]            # the server restarted since the recording: take it back from the page
     if not steps or not flow["learned"]:
         return {"ok": False, "error": "There are no steps to approve yet."}
     flow["learned"]["steps"] = steps

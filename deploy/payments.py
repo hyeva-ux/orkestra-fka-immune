@@ -118,9 +118,11 @@ def queue():
     rows = "".join(
         f'<tr><td><a id="open-{c["claim"]}" href="/claim/{c["claim"]}">{c["claim"]}</a></td><td>{c["payee"]}</td>'
         f'<td>{c["kind"].replace("_", " ")}</td><td class=amt>${c["claimed"]:,.2f}</td><td>{tag(c["claim"])}</td></tr>'
-        for c in DATA["claims"])
+        for c in DATA["claims"] if not status_of(c["claim"]))      # a claim leaves the queue once it is dealt with
     waiting = sum(1 for c in CLAIMS if not status_of(c))
-    return page("Payment queue", "queue", f"<div class=sub>{waiting} claims in the queue</div><div class=card><table>"
+    if not rows:
+        rows = '<tr><td colspan=5 style="color:#55616E">The queue is empty. Everything has been dealt with.</td></tr>'
+    return page("Payment queue", "queue", f'<div class=sub>{waiting} claims in the queue · {len(CLAIMS) - waiting} dealt with today, listed under <a href="/log">Payments and returns</a></div><div class=card><table>'
                 f"<tr><th>Claim</th><th>Claimant</th><th>Type</th><th class=amt>Claimed</th><th>Status</th></tr>{rows}</table></div>",
                 "Payments")
 
