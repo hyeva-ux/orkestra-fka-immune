@@ -50,7 +50,7 @@ def page(title: str, tab: str, body: str) -> HTMLResponse:
     gate = '<span class="tag ok">Investigation hold: ON</span>' if state["gate"] else ""
     return HTMLResponse(f"<!doctype html><title>{title}</title><style>{CSS}</style><header><b>Harbourline Mutual</b>"
                         f"<span>Payments desk</span>{tabs}<span style='margin-left:auto;display:flex;gap:14px;align-items:center'>{gate}"
-                        f"<a id='to-immune' href='/dashboard' style='color:#fff;border:1px solid #6d8aa3;border-radius:6px;padding:5px 11px'>Back to Immune</a></span></header>"
+                        f"<a id='to-immune' href='/app' style='color:#fff;border:1px solid #6d8aa3;border-radius:6px;padding:5px 11px'>Back to Immune</a></span></header>"
                         f"<main><h1>{title}</h1>{body}</main>")
 
 
@@ -193,7 +193,140 @@ def api_answer(body: dict):
                    if state["gate"] else "Understood. I will keep doing the job as taught, with no hold."}
 
 
+# ---- teaching and running: the page records a screen, the watcher learns, the orchestra runs here ----------
+ROOT = Path(__file__).parent.parent
+flow = {"learned": None, "db": "starting", "note": ""}
+FINDING_FOR_JOB = "f_hold"      # which flagged records this job is tested against. One job, one set, for now.
+
+
+def _key() -> str | None:
+    import os
+    k = os.getenv("FEATHERLESS_API_KEY") or os.getenv("IMMUNE_MODEL_KEY")
+    if k and k != "missing":
+        return k
+    from immune.model import _key_from_file
+    return _key_from_file()
+
+
+def ensure_db() -> bool:
+    """Start TuringDB in this container and load the insurer, once. Returns True when it answers."""
+    import os
+    import subprocess
+    import time
+    from immune.db import Graph
+    try:
+        Graph("insurance_claims")
+        flow["db"] = "ready"
+        return True
+    except Exception:  # noqa: BLE001
+        pass
+    data = Path(os.getenv("IMMUNE_DATASETS", "/root/datasets"))
+    try:
+        subprocess.run(["turingdb", "start", "-turing-dir", "/tmp/turing", "-p", "6666", "-i", "127.0.0.1", "-demon"],
+                       cwd=data, capture_output=True, timeout=60)
+        time.sleep(4)
+        out = subprocess.run(["python", "scripts/load_graphs.py", "--port", "6666", "insurance_claims"],
+                             cwd=data, capture_output=True, text=True, timeout=300)
+        Graph("insurance_claims")
+        flow["db"] = "ready"
+        return True
+    except Exception as exc:  # noqa: BLE001
+        flow["db"], flow["note"] = "failed", f"{exc} {locals().get('out', '')}"[:400]
+        return False
+
+
+def _warm():
+    if ensure_db():
+        try:
+            from immune.db import Graph
+            from immune.discover import neighbours
+            neighbours(Graph("insurance_claims"), "ClaimPayment")
+        except Exception:  # noqa: BLE001
+            pass
+
+
+threading.Thread(target=_warm, daemon=True).start()
+
+
+@web.get("/api/status")
+def api_status():
+    return {"db": flow["db"], "note": flow["note"], "model": "live" if _key() else "scripted",
+            "learned": flow["learned"] is not None, "running": board["running"]}
+
+
+@web.post("/api/recording")
+def api_recording(body: dict):
+    """Frames from the browser's screen recording (JPEG data URLs). The watcher turns them into steps."""
+    import base64
+    import tempfile
+    frames = [f for f in body.get("frames", []) if isinstance(f, str) and f.startswith("data:image/jpeg;base64,")][:14]
+    if not frames:
+        return {"ok": False, "error": "No frames arrived. Record again, or use the saved recording."}
+    if not _key():
+        return {"ok": False, "error": "The vision model has no key on this server yet, so I cannot watch a new recording. "
+                                      "Use the saved recording for now."}
+    folder = Path(tempfile.mkdtemp(prefix="recording-"))
+    for i, f in enumerate(frames):
+        (folder / f"frame_{i:02d}.jpg").write_bytes(base64.b64decode(f.split(",", 1)[1]))
+    try:
+        import os
+        os.environ.setdefault("FEATHERLESS_API_KEY", _key())
+        from immune.watcher import watch
+        learned = watch(str(folder))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"The watcher could not read the recording ({str(exc)[:120]}). Use the saved recording."}
+    learned["source"] = f"your recording, {len(frames)} frames"
+    flow["learned"] = learned
+    return {"ok": True, "learned": learned}
+
+
+@web.post("/api/saved-recording")
+def api_saved_recording():
+    learned = json.loads((ROOT / "procedures" / "learned_pay_claim.json").read_text())
+    learned["source"] = "a recording saved earlier"
+    flow["learned"] = learned
+    return {"ok": True, "learned": learned}
+
+
+def _run_orchestra(procedure: dict, live: bool):
+    from immune.board import Board
+    from immune.model import Ensemble, ScriptedModel
+    from immune.orchestra import run
+    post = lambda e: board["entries"].append(json.loads(json.dumps(e, default=str)))  # noqa: E731
+    b = Board(sink=post)
+    try:
+        if not ensure_db():
+            b.post("conductor", "error", "The company's records are not reachable, so nothing can be tested. " + flow["note"])
+            return
+        if live:
+            import os
+            os.environ.setdefault("FEATHERLESS_API_KEY", _key())
+        res = run(procedure, FINDING_FOR_JOB, Ensemble() if live else ScriptedModel(), b)
+        if res.get("question"):
+            state.update(question={"job": procedure["job"], "spoken": res["question"], "if_yes": res.get("rule", "")}, answer=None)
+    except Exception as exc:  # noqa: BLE001
+        b.post("conductor", "error", f"The run stopped: {str(exc)[:200]}")
+    finally:
+        board["running"] = False
+
+
+@web.post("/api/run")
+def api_run(body: dict | None = None):
+    with lock:
+        if board["running"]:
+            return {"ok": False, "error": "A run is already going."}
+        learned = flow["learned"] or json.loads((ROOT / "procedures" / "learned_pay_claim.json").read_text())
+        procedure = {"job": "Pay an approved claim", "company": "insurance_claims", "record": "ClaimPayment",
+                     "date": "issued_date", "steps": learned.get("steps", [])}
+        live = bool(_key()) and not (body or {}).get("scripted")
+        board.update(run=board["run"] + 1, entries=[], running=True)
+        state.update(question=None, answer=None, gate=False, log=[])
+    threading.Thread(target=_run_orchestra, args=(procedure, live), daemon=True).start()
+    return {"ok": True, "run": board["run"], "model": "live" if live else "scripted"}
+
+
 # ---- the orchestra's board: posted entry by entry as the agents work, shown live on /dashboard ---------------
+@web.get("/app", response_class=HTMLResponse)
 @web.get("/dashboard", response_class=HTMLResponse)
 def dashboard():
     return HTMLResponse((Path(__file__).parent / "dashboard.html").read_text())

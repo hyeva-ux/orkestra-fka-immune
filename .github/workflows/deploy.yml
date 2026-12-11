@@ -2,7 +2,7 @@ name: Deploy to Modal
 on:
   push:
     branches: [main]
-    paths: ["deploy/**", ".github/workflows/deploy.yml"]
+    paths: ["deploy/**", "immune/**", "procedures/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:
 jobs:
   deploy:
@@ -10,6 +10,7 @@ jobs:
     env:
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      FEATHERLESS_API_KEY: ${{ secrets.FEATHERLESS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,4 +22,7 @@ jobs:
           export MODAL_TOKEN_ID="$(printf %s "$MODAL_TOKEN_ID" | tr -d '[:space:]')"
           export MODAL_TOKEN_SECRET="$(printf %s "$MODAL_TOKEN_SECRET" | tr -d '[:space:]')"
           echo "id length ${#MODAL_TOKEN_ID}, secret length ${#MODAL_TOKEN_SECRET}"
+          KEY="$(printf %s "$FEATHERLESS_API_KEY" | tr -d '[:space:]')"
+          modal secret create immune-keys FEATHERLESS_API_KEY="${KEY:-missing}" --force > /dev/null
+          echo "model key present: $([ -n "$KEY" ] && echo yes || echo no)"
           modal deploy deploy/modal_app.py

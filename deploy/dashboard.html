@@ -7,41 +7,70 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F5F6F8;--sheet:#FFFFFF;--ink:#14171F;--soft:#667085;--line:#DDE2EA;--play:#2F4BFF;--playbg:#EEF1FF;--good:#0E8F5A;--goodbg:#E7F5EE;--bad:#D6453D}
+:root{--paper:#F5F6F8;--sheet:#FFFFFF;--ink:#14171F;--soft:#667085;--line:#DDE2EA;--play:#2F4BFF;--playbg:#EEF1FF;--good:#0E8F5A;--goodbg:#E7F5EE;--bad:#D6453D;--badbg:#FCEDEC}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-button,a.btn{font:inherit;font-weight:500;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button,a.btn{font:inherit;font-weight:500;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-block}
 button:hover,a.btn:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
 button:focus-visible,a:focus-visible{outline:2px solid var(--play);outline-offset:2px}
 button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
-.app{display:grid;grid-template-columns:216px 1fr;min-height:100%}
+button.big{font-size:17px;padding:13px 26px;border-radius:10px}
+button.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+button.text{border:0;background:none;color:var(--soft);padding:9px 4px;text-decoration:underline}
 
+/* welcome */
+#welcome{min-height:100%;display:grid;place-items:center;padding:32px;text-align:center}
+#welcome h1{font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 18px}
+#welcome p{font-size:19px;color:var(--soft);max-width:34ch;margin:0 auto 30px}
+
+/* app shell */
+.app{display:none;grid-template-columns:216px 1fr;min-height:100%}
+.app.on{display:grid}
 .side{background:var(--sheet);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .side .brand{font-size:19px;font-weight:700;letter-spacing:-.01em;padding:0 10px 14px}
-.side a.nav{display:block;padding:8px 10px;border-radius:8px;color:var(--soft);text-decoration:none;font-weight:500;cursor:pointer}
-.side a.nav:hover{color:var(--ink)}
+.side a.nav{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--soft);text-decoration:none;font-weight:500}
+.side a.nav i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);font-style:normal;font-size:12px;display:grid;place-items:center;flex:none}
+.side a.nav.reached{color:var(--ink);cursor:pointer}
+.side a.nav.reached i{border-color:var(--ink)}
 .side a.nav.on{background:var(--paper);color:var(--ink)}
+.side a.nav.on i{background:var(--ink);border-color:var(--ink);color:#fff}
+.side a.out{display:block;padding:8px 10px;color:var(--soft);text-decoration:none;font-weight:500;margin-top:10px;border-top:1px solid var(--line);padding-top:14px}
+.side a.out:hover{color:var(--ink)}
 .side .gap{flex:1}
 .side .status{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:13px;padding:0 10px 10px}
 .side .status i{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
 .side .status.on i{background:var(--play);animation:pulse 1.1s ease-in-out infinite}
 .side button{width:100%}
 
-main{padding:26px 32px 40px;min-width:0}
+main{padding:28px 34px 44px;min-width:0}
 .page{display:none}.page.on{display:block}
-h1{font-size:24px;font-weight:700;letter-spacing:-.015em;margin:0 0 4px}
-.lede{color:var(--soft);margin:0 0 20px;max-width:70ch}
-.panel{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
-.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:18px;align-items:start}
+h1.t{font-size:26px;font-weight:700;letter-spacing:-.015em;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 22px;max-width:64ch}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.narrow{max-width:720px}
+h2{font-size:17px;font-weight:600;margin:0 0 10px}
+ol.steps{margin:0;padding-left:20px}ol.steps li{margin:7px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.recbar{display:none;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border-radius:10px;background:var(--badbg)}
+.recbar.on{display:flex}
+.recbar .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);animation:pulse 1s ease-in-out infinite}
+.recbar span{font-weight:500}
+.note{border-radius:8px;padding:10px 14px;margin-top:14px;background:var(--paper);color:var(--soft)}
+.note.warn{background:var(--badbg);color:var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px}
 
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:18px;align-items:start}
 .map{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:12px;height:580px;overflow:hidden}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .map path{fill:none;stroke:var(--line);stroke-width:1.5}
 .map path.hot{stroke:var(--play);stroke-width:2.5;stroke-dasharray:6 6;animation:flow .6s linear infinite}
-.node{position:absolute;transform:translate(-50%,-50%);width:152px;background:var(--sheet);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px 10px;transition:border-color .25s,background .25s}
+.node{position:absolute;transform:translate(-50%,-50%);width:152px;background:var(--sheet);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px 10px;transition:border-color .25s,background .25s,opacity .45s,scale .45s}
+.node.hid{opacity:0;scale:.85;pointer-events:none}
 .node b{display:block;font-size:14px;font-weight:600;line-height:1.2}
 .node small{display:block;font-size:12px;color:var(--soft);line-height:1.3;margin-top:2px}
-.node .st{font-size:12px;line-height:1.3;margin-top:6px;color:var(--ink);font-weight:500}
+.node .st{font-size:12px;line-height:1.3;margin-top:6px;font-weight:500}
 .node .st:empty{display:none}
 .node.done{border-color:var(--good)}
 .node.active{border-color:var(--play);background:var(--playbg)}
@@ -57,9 +86,9 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.015em;margin:0 0 4px}
 .pips i.won{border-color:var(--bad);background:var(--bad)}
 @keyframes pulse{50%{opacity:.25}}
 @keyframes flow{to{stroke-dashoffset:-12}}
-@media (prefers-reduced-motion:reduce){.pips i.think,.side .status.on i,.map path.hot{animation:none}}
+@media (prefers-reduced-motion:reduce){.pips i.think,.side .status.on i,.map path.hot,.recbar .dot{animation:none}.node{transition:none}}
 
-.story{list-style:none;margin:0;padding:0;max-height:440px;overflow:auto}
+.story{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
 .story li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:9px 0;border-top:1px solid #EEF1F5}
 .story li:first-child{border-top:0;padding-top:0}
 .story li .n{width:22px;height:22px;border-radius:50%;background:var(--paper);color:var(--soft);font-size:12px;font-weight:600;display:grid;place-items:center}
@@ -67,81 +96,98 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.015em;margin:0 0 4px}
 .story li strong{font-weight:600}
 .story li p{margin:0}
 .story li .sub{color:var(--soft);font-size:13px;margin-top:2px}
-.empty{color:var(--soft)}
+.story li .sub:empty{display:none}
 .pair{display:flex;gap:32px;margin:14px 0 8px;flex-wrap:wrap}
 .pair div strong{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .pair div span{font-size:13px;color:var(--soft)}
 .good{color:var(--good)}.bad{color:var(--bad)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .banner{border-radius:8px;padding:10px 14px;font-weight:500;margin:12px 0}
 .banner.yes{background:var(--goodbg);color:var(--good)}.banner.no{background:var(--paper);color:var(--soft)}
-h2{font-size:17px;font-weight:600;margin:0 0 10px}
-ol.steps{margin:0;padding-left:20px}ol.steps li{margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{text-align:left;font-weight:500;color:var(--soft);padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
 td{padding:7px 10px 7px 0;border-bottom:1px solid #EEF1F5;vertical-align:top}
 td.num,th.num{text-align:right;white-space:nowrap}
+details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
 @media (max-width:1100px){.two{grid-template-columns:1fr}}
-@media (max-width:760px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side .gap{display:none}.side button{width:auto}}
+@media (max-width:760px){.app.on{grid-template-columns:1fr}.side{position:static;height:auto}}
 </style>
 
-<div class="app">
+<section id="welcome">
+  <div>
+    <h1>Welcome to Immune</h1>
+    <p>Show it your job once. It checks what it learned before it does the work.</p>
+    <button class="primary big" id="startBtn">Get started</button>
+  </div>
+</section>
+
+<div class="app" id="app">
   <nav class="side" aria-label="Immune">
     <div class="brand">Immune</div>
-    <a class="nav on" data-page="orchestra">Orchestra</a>
-    <a class="nav" data-page="job">The job</a>
-    <a class="nav" data-page="decision">Decision</a>
-    <a class="nav" data-page="guesses">Every guess</a>
-    <a class="nav" data-page="log">Log</a>
-    <a class="nav" href="/">Payments desk</a>
+    <a class="nav" data-page="teach"><i>1</i>Show the job</a>
+    <a class="nav" data-page="learned"><i>2</i>What it learned</a>
+    <a class="nav" data-page="check"><i>3</i>Agents check it</a>
+    <a class="nav" data-page="work"><i>4</i>Put it to work</a>
+    <a class="out" href="/" target="_blank" rel="noopener">Payments desk</a>
     <div class="gap"></div>
     <div class="status" id="status"><i></i><span id="statusText">No agents running</span></div>
-    <button class="primary" id="playBtn">Play the last run</button>
+    <button id="restartBtn">Start over</button>
   </nav>
 
   <main>
-    <section class="page on" id="p-orchestra">
-      <h1 id="title">Orchestra</h1>
-      <p class="lede">Each box is an agent. The lines show who hands work to whom. Agents propose, code checks every claim against the company's records, and a person decides.</p>
+    <section class="page" id="p-teach">
+      <h1 class="t">Show Immune the job</h1>
+      <p class="lede">Do the job once, the way you normally would, while Immune records your screen.</p>
+      <div class="panel narrow">
+        <ol class="steps">
+          <li>Open the company's payments desk in another tab.</li>
+          <li>Come back here and press Record screen. Choose that tab when your browser asks.</li>
+          <li>Pay one or two approved claims as you normally do.</li>
+          <li>Come back here and press Done.</li>
+        </ol>
+        <div class="actions" id="teachActions">
+          <a class="btn" href="/" target="_blank" rel="noopener">Open the payments desk</a>
+          <button class="rec" id="recBtn">Record screen</button>
+          <button class="text" id="savedBtn">Use a saved recording</button>
+        </div>
+        <div class="recbar" id="recbar"><span class="dot"></span><span id="recText">Recording</span><button class="primary" id="doneBtn" style="margin-left:auto">Done</button></div>
+        <div id="teachNote"></div>
+      </div>
+    </section>
+
+    <section class="page" id="p-learned">
+      <h1 class="t">What Immune learned</h1>
+      <p class="lede">These are the steps it saw you do. It has not added or removed anything.</p>
+      <div class="panel narrow" id="learnedBody"></div>
+    </section>
+
+    <section class="page" id="p-check">
+      <h1 class="t">Agents are checking the job</h1>
+      <p class="lede">Each box is an agent. Lines show who hands work to whom. Agents propose, code checks every claim against the company's records, and you decide.</p>
       <div class="two">
         <div class="map" id="map"><svg id="wires" aria-hidden="true"></svg></div>
         <div class="panel"><h2>What has happened so far</h2><ol class="story" id="story"></ol><div id="storyAsk"></div></div>
       </div>
+      <details><summary>Every guess the detectives made</summary><div class="panel" style="margin-top:10px"><table><thead><tr><th>Round</th><th>Detective</th><th>Guess</th><th class="num">Flagged caught</th><th class="num">Normal wrongly held</th></tr></thead><tbody id="guessRows"></tbody></table></div></details>
+      <details><summary>Everything every agent said, in order</summary><div class="panel" style="margin-top:10px"><table><thead><tr><th>Time</th><th>Agent</th><th>Message</th></tr></thead><tbody id="logRows"></tbody></table></div></details>
     </section>
 
-    <section class="page" id="p-job">
-      <h1>The job</h1><p class="lede">What Immune learned by watching an expert do the job once.</p>
-      <div class="panel" id="jobBody"></div>
-    </section>
-
-    <section class="page" id="p-decision">
-      <h1>Decision</h1><p class="lede">Immune does not change how it works without a person saying yes.</p>
-      <div class="panel" id="decisionBody"></div>
-      <div class="panel" id="workBody" style="margin-top:18px;display:none"></div>
-    </section>
-
-    <section class="page" id="p-guesses">
-      <h1>Every guess</h1><p class="lede">Each detective's guess, and what the scoring code found when it checked that guess on every past record.</p>
-      <div class="panel"><table><thead><tr><th>Round</th><th>Detective</th><th>Guess</th><th class="num">Flagged caught</th><th class="num">Normal wrongly held</th></tr></thead><tbody id="guessRows"></tbody></table></div>
-    </section>
-
-    <section class="page" id="p-log">
-      <h1>Log</h1><p class="lede">Everything every agent posted to the shared board, in order.</p>
-      <div class="panel"><table><thead><tr><th>Time</th><th>Agent</th><th>Message</th></tr></thead><tbody id="logRows"></tbody></table></div>
+    <section class="page" id="p-work">
+      <h1 class="t">Put it to work</h1>
+      <p class="lede">The payments desk has 24 approved claims waiting. Six of them are under an open fraud investigation.</p>
+      <div class="panel" id="workBody"></div>
     </section>
   </main>
 </div>
 
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])), cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
-// x%, y%, name, what it is for, style, number of players
 const NODES={
-  expert:[12,11,"Expert","A person who knows the job","outside"],
-  watcher:[36,11,"Watcher","Learns the job from a recording"],
+  expert:[12,11,"You","The person who knows the job","outside"],
+  watcher:[36,11,"Watcher","Learns the job from your recording"],
   conductor:[60,11,"Conductor","Decides who works next","lead"],
   explorer:[85,11,"Explorer","Finds past records"],
   records:[85,37,"Company records","Every past payment","outside"],
-  questioner:[12,40,"Questioner","Asks the expert to decide"],
+  questioner:[12,40,"Questioner","Asks you to decide"],
   detectives:[50,45,"Detectives","Guess what went wrong before","",5],
   scoring:[85,63,"Scoring code","Checks every guess on real records"],
   worker:[12,86,"Worker","Does the job once approved"],
@@ -149,112 +195,140 @@ const NODES={
   attackers:[66,86,"Attackers","Try to beat the rule","",5],
 };
 const WIRES=[["expert","watcher"],["watcher","conductor"],["conductor","explorer"],["explorer","records"],["conductor","detectives"],["detectives","scoring"],["scoring","records"],["conductor","fixer"],["fixer","attackers"],["attackers","scoring"],["conductor","questioner"],["questioner","expert"],["questioner","worker"]];
-let S,seen=0,run=null,replaying=false,answerState=null;
+let S,seen=0,run=null,watching=false,answerState=null,learned=null,reached=new Set();
 
-function build(){
-  const map=$("map");map.querySelectorAll(".node").forEach(n=>n.remove());
-  for(const [k,[x,y,name,role,cls,n]] of Object.entries(NODES)){
-    const d=document.createElement("div");d.className="node "+(cls||"");d.id="n-"+k;d.style.left=x+"%";d.style.top=y+"%";
+/* ---------- navigation ---------- */
+function go(p){reached.add(p);$("welcome").style.display="none";$("app").classList.add("on");
+  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));
+  document.querySelectorAll(".side a.nav").forEach(a=>{a.classList.toggle("on",a.dataset.page===p);a.classList.toggle("reached",reached.has(a.dataset.page))});
+  if(p==="check")requestAnimationFrame(wires)}
+document.querySelectorAll(".side a.nav").forEach(a=>a.onclick=()=>{if(reached.has(a.dataset.page))go(a.dataset.page)});
+$("startBtn").onclick=()=>go("teach");
+$("restartBtn").onclick=()=>location.reload();
+function status(on,text){$("status").className="status"+(on?" on":"");$("statusText").textContent=text}
+async function post(path,body){return (await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})).json()}
+
+/* ---------- 1. record the screen ---------- */
+let stream=null,frames=[],grab=null,t0=0,lastSig="";
+function note(html,warn){$("teachNote").innerHTML=html?`<div class="note${warn?" warn":""}">${html}</div>`:""}
+$("recBtn").onclick=async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){note("This browser cannot record the screen. Open Immune in Chrome on a laptop, or use a saved recording.",true);return}
+  try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:5},audio:false})}catch(e){note("Recording was not started. Press Record screen again and choose the tab with the payments desk.");return}
+  note("");frames=[];lastSig="";t0=Date.now();
+  const v=document.createElement("video");v.srcObject=stream;v.muted=true;await v.play();
+  const c=document.createElement("canvas"),small=document.createElement("canvas");small.width=32;small.height=18;
+  const shoot=()=>{if(!v.videoWidth)return;const w=Math.min(1100,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);
+    const sx=small.getContext("2d");sx.drawImage(v,0,0,32,18);const d=sx.getImageData(0,0,32,18).data;let sig="";for(let i=0;i<d.length;i+=16)sig+=(d[i]>>4).toString(16);
+    if(sig!==lastSig){lastSig=sig;frames.push(c.toDataURL("image/jpeg",.6))}   // keep a frame only when the screen changed
+    $("recText").textContent=`Recording · ${Math.round((Date.now()-t0)/1000)}s · ${frames.length} screens seen`};
+  grab=setInterval(shoot,700);
+  stream.getVideoTracks()[0].onended=finish;
+  $("teachActions").style.display="none";$("recbar").classList.add("on");
+};
+$("doneBtn").onclick=finish;
+async function finish(){
+  if(!stream)return;clearInterval(grab);stream.getTracks().forEach(t=>t.stop());stream=null;$("recbar").classList.remove("on");
+  if(!frames.length){$("teachActions").style.display="flex";note("Nothing was recorded. Try again and choose the payments desk tab.",true);return}
+  let pick=frames;if(pick.length>12){const k=(pick.length-1)/11;pick=Array.from({length:12},(_,i)=>frames[Math.round(i*k)])}
+  note(`Watching your recording (${pick.length} screens). This takes about fifteen seconds.`);
+  const r=await post("/api/recording",{frames:pick});
+  if(r.ok){show(r.learned)}else{$("teachActions").style.display="flex";note(esc(r.error),true)}
+}
+$("savedBtn").onclick=async()=>{const r=await post("/api/saved-recording");if(r.ok)show(r.learned)};
+function show(l){learned=l;note("");$("teachActions").style.display="flex";
+  const never=(l.visible_but_never_opened||[]).filter(x=>!/payments? desk/i.test(x));
+  $("learnedBody").innerHTML=`<h2>${esc(cap(l.job||"The job"))}</h2><ol class="steps">${(l.steps||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`
+    +(never.length?`<p style="margin:18px 0 0;font-weight:500">On screen, but never opened</p><div class="chips">${never.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")
+    +`<p style="color:var(--soft);font-size:13px;margin:16px 0 0">Learned from ${esc(l.source||"a recording")}.</p>
+     <div class="actions"><button class="primary big" id="runBtn">Run Immune</button><span style="color:var(--soft)">Before doing this job, its agents test it on the company's past records.</span></div><div id="runNote"></div>`;
+  $("runBtn").onclick=startRun;go("learned")}
+
+/* ---------- 3. the agents ---------- */
+function build(){const map=$("map");map.querySelectorAll(".node").forEach(n=>n.remove());
+  for(const [k,[x,y,name,role,cls,n]] of Object.entries(NODES)){const d=document.createElement("div");d.className="node hid "+(cls||"");d.id="n-"+k;d.style.left=x+"%";d.style.top=y+"%";
     d.innerHTML=`<b>${name}</b><small>${role}</small>`+(n?`<div class="pips" id="pips-${k}">${"<i></i>".repeat(n)}</div>`:"")+`<div class="st" id="st-${k}"></div>`;map.appendChild(d)}
-  wires();
-}
-function wires(){
-  const box=$("map").getBoundingClientRect();if(!box.width)return;
-  const c=k=>{const r=$("n-"+k).getBoundingClientRect();return [r.left-box.left+r.width/2,r.top-box.top+r.height/2]};
-  $("wires").innerHTML=WIRES.map(([a,b])=>{const [x1,y1]=c(a),[x2,y2]=c(b);return `<path id="w-${a}-${b}" d="M${x1},${y1} L${x2},${y2}"/>`}).join("");
-}
-const EMPTY='<li class="empty" style="display:block">Nothing yet. Press "Play the last run" in the sidebar.</li>';
-function reset(){
-  S={flagged:0,total:0,round:0,best:null,guesses:{},rows:[],atk:0,won:0,n:0,job:"",steps:[],rule:"",bt:null,question:null};
-  build();$("story").innerHTML=EMPTY;$("storyAsk").innerHTML="";$("guessRows").innerHTML="";$("logRows").innerHTML="";$("title").textContent="Orchestra";
-  $("jobBody").innerHTML='<span class="empty">No job learned yet.</span>';$("decisionBody").innerHTML='<span class="empty">No question yet. The agents ask once they have tested the job.</span>';$("workBody").style.display="none";
-}
-function lit(node,text,done){document.querySelectorAll(".node.active").forEach(n=>n.classList.remove("active"));const n=$("n-"+node);if(!n)return;n.classList.add("active");if(done)n.classList.add("done");if(text!==undefined)$("st-"+node).textContent=text;wires()}
-function wire(a,b){const w=$(`w-${a}-${b}`)||$(`w-${b}-${a}`);if(!w)return;const id=w.id;w.classList.add("hot");setTimeout(()=>{const x=$(id);x&&x.classList.remove("hot")},1800)}
-function tell(html,sub){
-  const st=$("story");if(!S.n)st.innerHTML="";st.querySelectorAll("li.new").forEach(l=>l.classList.remove("new"));
+  $("wires").innerHTML=""}
+function wires(){const box=$("map").getBoundingClientRect();if(!box.width)return;
+  const vis=k=>!$("n-"+k).classList.contains("hid"),c=k=>{const r=$("n-"+k).getBoundingClientRect();return [r.left-box.left+r.width/2,r.top-box.top+r.height/2]};
+  const hot=new Set([...document.querySelectorAll(".map path.hot")].map(p=>p.id));
+  $("wires").innerHTML=WIRES.filter(([a,b])=>vis(a)&&vis(b)).map(([a,b])=>{const [x1,y1]=c(a),[x2,y2]=c(b),id=`w-${a}-${b}`;return `<path id="${id}" class="${hot.has(id)?"hot":""}" d="M${x1},${y1} L${x2},${y2}"/>`}).join("")}
+function appear(k){const n=$("n-"+k);if(n&&n.classList.contains("hid")){n.classList.remove("hid");wires()}}
+function lit(node,text,done){appear(node);document.querySelectorAll(".node.active").forEach(n=>n.classList.remove("active"));const n=$("n-"+node);n.classList.add("active");if(done)n.classList.add("done");if(text!==undefined)$("st-"+node).textContent=text;wires()}
+function wire(a,b){appear(a);appear(b);const id=$(`w-${a}-${b}`)?`w-${a}-${b}`:`w-${b}-${a}`,w=$(id);if(!w)return;w.classList.add("hot");setTimeout(()=>{const x=$(id);x&&x.classList.remove("hot")},1800)}
+function tell(html,sub){const st=$("story");st.querySelectorAll("li.new").forEach(l=>l.classList.remove("new"));
   const li=document.createElement("li");li.className="new";li.innerHTML=`<span class="n">${++S.n}</span><div><p>${html}</p><p class="sub">${sub||""}</p></div>`;st.appendChild(li);st.scrollTop=st.scrollHeight;return li}
 function pip(group,i,cls){const p=$("pips-"+group);if(p&&p.children[i])p.children[i].className=cls}
+function resetRun(){S={flagged:0,total:0,round:0,best:null,guesses:{},rows:[],atk:0,won:0,n:0,rule:"",bt:null,question:null};answerState=null;seen=0;
+  build();$("story").innerHTML="";$("storyAsk").innerHTML="";$("guessRows").innerHTML="";$("logRows").innerHTML="";$("workBody").innerHTML=""}
+
+async function startRun(){$("runBtn").disabled=true;$("runNote").innerHTML="";
+  const r=await post("/api/run");if(!r.ok){$("runBtn").disabled=false;$("runNote").innerHTML=`<div class="note warn">${esc(r.error)}</div>`;return}
+  run=r.run;resetRun();watching=true;go("check");status(true,"Agents working");
+  appear("conductor");lit("conductor","Starting");
+  if(r.model!=="live")tell("<strong>Note:</strong> the AI models have no key on this server yet, so the detectives are playing from a script.")}
 
 function apply(e){
   const tr=document.createElement("tr");tr.innerHTML=`<td>${e.t.toFixed(1)}s</td><td>${esc(e.agent)}</td><td>${esc(e.text)}</td>`;$("logRows").appendChild(tr);
   const d=+(e.agent.match(/^detective (\d)/)||[])[1];
-  if(e.kind==="steps"){S.steps=e.steps;S.job=e.text.replace(/^Learned '?/,"").replace(/'? as \d+ steps\.$/,"");$("title").textContent="Orchestra: "+S.job.toLowerCase();
-    lit("watcher",`Wrote down ${e.steps.length} steps`,true);wire("expert","watcher");wire("watcher","conductor");
-    tell(`<strong>Watcher</strong> watched the expert do the job and wrote down ${e.steps.length} steps.`);job()}
-  if(e.agent==="conductor"&&e.kind==="decision"){
-    const r=e.text.match(/^Round (\d+)/);
+  if(e.kind==="error"){lit("conductor","Stopped");tell(`<strong>Conductor</strong> stopped the run.`,esc(e.text))}
+  if(e.kind==="steps"){lit("watcher",`Handed over ${e.steps.length} steps`,true);wire("expert","watcher");wire("watcher","conductor");
+    tell(`<strong>Watcher</strong> handed the conductor the ${e.steps.length} steps it learned from your recording.`)}
+  if(e.agent==="conductor"&&e.kind==="decision"){const r=e.text.match(/^Round (\d+)/);
     if(/^Before doing/.test(e.text)){lit("conductor","Test it on history first");wire("conductor","explorer");tell(`<strong>Conductor</strong> decided: before doing this job for real, test it on the company's past records.`)}
     else if(r){S.round=+r[1];lit("conductor",`Asked the detectives, round ${r[1]}`);wire("conductor","detectives");for(let i=0;i<5;i++)pip("detectives",i,"think");$("st-detectives").textContent="Thinking";
       S.roundLi=tell(`<strong>Conductor</strong> asked five detectives the same question: what do the ${S.flagged} flagged records have in common?`+(S.round>1?` This is round ${S.round}, and they can see each other's scores.`:""),"Waiting for their guesses.")}
     else if(/^No better guess/.test(e.text)){lit("conductor","Stopped the search");tell(`<strong>Conductor</strong> stopped the search: no detective improved on the best guess for two rounds.`)}
-    else if(/^No duel/.test(e.text)){lit("conductor","Sent it to a person");tell(`<strong>Conductor</strong> skipped the attack stage, because the rule also holds normal records. It goes to a person with the trade-off shown.`)}
-  }
+    else if(/^No duel/.test(e.text)){lit("conductor","Sent it to you");tell(`<strong>Conductor</strong> skipped the attack stage, because the rule also holds normal records. It goes to you with the trade-off shown.`)}}
   if(e.kind==="history"){S.total=e.total;S.flagged=e.flagged;lit("explorer",`Found ${e.total.toLocaleString()}`,true);wire("explorer","records");
     tell(`<strong>Explorer</strong> found ${e.total.toLocaleString()} past records in the company's systems. The company later flagged ${e.flagged} of them as a problem.`)}
   if(e.kind==="selftest"){lit("scoring","Checked the job as taught");wire("scoring","records");
-    tell(`<strong>Scoring code</strong> checked the job as taught: an agent that copies it would repeat all ${S.flagged} flagged records.`)}
-  if(d&&e.kind==="guess"){S.guesses[d]={d,round:S.round,why:e.why||e.text,condition:e.condition};pip("detectives",d-1,"ok")}
+    tell(`<strong>Scoring code</strong> checked the job as you taught it: an agent that copies it would repeat all ${S.flagged} flagged records.`)}
+  if(d&&e.kind==="guess"){appear("detectives");S.guesses[d]={d,round:S.round,why:e.why||e.text,condition:e.condition};pip("detectives",d-1,"ok")}
   if(d&&["late","rejected","repeat"].includes(e.kind)){pip("detectives",d-1,"out");
     S.rows.push({round:S.round,d,why:{late:"Too slow, left out of this round",rejected:"Guess refused: it tried to look at the answer",repeat:"Repeated an earlier guess, skipped"}[e.kind],stopped:null});guesses()}
   if(e.kind==="score"){const k=+(e.by.match(/\d/)||[])[0],g=S.guesses[k];if(!g)return;
     Object.assign(g,{stopped:e.stopped,missed:e.missed,wrong:e.wrongly_blocked});g.f=e.stopped?2*e.stopped/(2*e.stopped+e.missed+e.wrongly_blocked):0;
     S.rows.push({...g});guesses();lit("scoring",`Checked Detective ${k}'s guess`);wire("detectives","scoring");wire("scoring","records");
-    if(!S.best||g.f>S.best.f){S.best={...g};const ps=$("pips-detectives").children;for(const p of ps)if(p.classList.contains("best"))p.className="ok";pip("detectives",k-1,"best")}
+    if(!S.best||g.f>S.best.f){S.best={...g};for(const p of $("pips-detectives").children)if(p.classList.contains("best"))p.className="ok";pip("detectives",k-1,"best")}
     $("st-detectives").textContent=`Best guess: Detective ${S.best.d}`;
     if(S.roundLi)S.roundLi.querySelector(".sub").innerHTML=`Best so far, from Detective ${S.best.d}: “${esc(cap(S.best.why))}”. Checked on every record, it catches <strong>${S.best.stopped} of ${S.flagged}</strong> and wrongly holds <strong>${S.best.wrong.toLocaleString()}</strong> normal ones.`}
-  if(e.kind==="rule"&&e.code){S.rule=e.text;lit("fixer","Wrote the rule",true);wire("conductor","fixer");
-    tell(`<strong>Fixer</strong> turned the best guess into a rule.`,esc(e.text))}
-  if(e.kind==="attack"){if(S.atk%5===0)for(let i=0;i<5;i++)pip("attackers",i,"think");pip("attackers",S.atk%5,e.won?"won":"best");S.atk++;if(e.won)S.won++;
+  if(e.kind==="rule"&&e.code){S.rule=e.text;lit("fixer","Wrote the rule",true);wire("conductor","fixer");tell(`<strong>Fixer</strong> turned the best guess into a rule.`,esc(e.text))}
+  if(e.kind==="attack"){appear("attackers");if(S.atk%5===0)for(let i=0;i<5;i++)pip("attackers",i,"think");pip("attackers",S.atk%5,e.won?"won":"best");S.atk++;if(e.won)S.won++;
     lit("attackers",`${S.atk} tries, ${S.won} got through`,!S.won);wire("fixer","attackers");wire("attackers","scoring");
     const txt=`<strong>Attackers</strong> tried to beat the rule ${S.atk} times, each with new fake records planted on a safe copy. ${S.won?`They got through ${S.won} times.`:"The rule held every time."}`;
     if(S.atkLi)S.atkLi.querySelector("p").innerHTML=txt;else S.atkLi=tell(txt,"Nothing is planted in the real records.")}
   if(e.kind==="backtest"){const m=e.text.match(/stopped (\d+) of (\d+).*wrongly blocked ([\d,]+) of ([\d,]+)/)||[];S.bt={stopped:m[1],flagged:m[2],wrong:m[3],normal:m[4]};
     lit("scoring","Tested the final rule",true);wire("scoring","records");
     tell(`<strong>Scoring code</strong> tested the final rule on all of history: it would have held <strong>${m[1]} of ${m[2]}</strong> flagged records and <strong>${m[3]}</strong> of ${m[4]} normal ones.`)}
-  if(e.kind==="question"){S.question=e.text;lit("questioner","Waiting for an answer");wire("conductor","questioner");wire("questioner","expert");
-    tell(`<strong>Questioner</strong> is asking the expert whether to switch the rule on.`);decision()}
+  if(e.kind==="question"){S.question=e.text;lit("questioner","Waiting for your answer");wire("conductor","questioner");wire("questioner","expert");
+    tell(`<strong>Questioner</strong> is asking you whether to switch the rule on.`);decision()}
 }
-function job(){$("jobBody").innerHTML=`<h2>${esc(S.job)}</h2><ol class="steps">${S.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><p class="lede" style="margin:14px 0 0">These are the steps as the expert did them. Immune has not added or removed anything yet.</p>`}
 function guesses(){$("guessRows").innerHTML=S.rows.map(g=>`<tr><td>${g.round}</td><td>Detective ${g.d}</td><td>${esc(cap(g.why))}${g.condition?`<div style="color:var(--soft);font-size:13px">Tested as: ${esc(g.condition)}</div>`:""}</td><td class="num">${g.stopped===null?"":g.stopped+" of "+S.flagged}</td><td class="num">${g.stopped===null?"":g.wrong.toLocaleString()}</td></tr>`).join("")}
-function askHtml(){const b=S.bt||{};return `<h2>${esc(S.best&&S.best.why?cap(S.best.why)+". Should I hold these?":"Should I change how I do this job?")}</h2>
-  <div class="pair"><div><strong class="${b.stopped===b.flagged?"good":""}">${b.stopped??"?"} of ${b.flagged??"?"}</strong><span>flagged records the rule would have held</span></div>
-  <div><strong class="${b.wrong==="0"?"good":"bad"}">${b.wrong??"?"}</strong><span>of ${b.normal??"?"} normal records wrongly held</span></div></div>
-  <p style="color:var(--soft);margin:0">Rule: ${esc(S.rule)}</p>`}
-function decision(){
-  const state=answerState?`<div class="banner ${answerState==="yes"?"yes":"no"}">${answerState==="yes"?"Approved. The rule is on.":"Rejected. The job stays as taught."}</div>`:"";
-  const buttons=`<div class="actions"><button class="primary" onclick="answer('yes')">Approve the rule</button><button onclick="answer('no')">Keep the job as taught</button></div>`;
-  $("decisionBody").innerHTML=askHtml()+state+buttons;
-  $("storyAsk").innerHTML=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:14px">${state||'<p style="margin:0;font-weight:600">Your decision</p>'}${buttons}${answerState?'<div class="actions"><button onclick="go(\'decision\')">See what the worker does next</button></div>':""}</div>`;
-  $("workBody").style.display=answerState?"block":"none";
-  if(answerState)$("workBody").innerHTML=`<h2>Put it to work</h2><p class="lede" style="margin-bottom:0">The payments desk has 24 approved claims waiting. Six are under an open fraud investigation.</p><div class="actions"><button class="primary" onclick="work('immune')">Let Immune work the queue</button><button onclick="work('copy')">What would a copying agent do?</button></div><div id="workResult"></div>`}
-async function post(path,body){return (await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json()}
-async function answer(d){await post("/api/answer",{decision:d,by:"expert, on the dashboard"});answerState=d;
-  tell(`<strong>Expert</strong> ${d==="yes"?"approved the rule. Immune will hold these records and ask a person each time.":"rejected the rule. Immune keeps doing the job as taught."}`);decision();
-  if(d==="yes"){lit("questioner","The expert said yes",true);wire("questioner","worker");$("st-worker").textContent="Ready, with the rule"}else{lit("questioner","The expert said no");$("st-worker").textContent="Ready, as taught"}}
+function decision(){const b=S.bt||{};
+  const ask=`<h2 style="margin-top:0">${esc(S.best&&S.best.why?cap(S.best.why)+". Should I hold these?":"Should I change how I do this job?")}</h2>
+   <div class="pair"><div><strong class="${b.stopped===b.flagged?"good":""}">${b.stopped??"?"} of ${b.flagged??"?"}</strong><span>flagged records it would have held</span></div>
+   <div><strong class="${b.wrong==="0"?"good":"bad"}">${b.wrong??"?"}</strong><span>of ${b.normal??"?"} normal ones wrongly held</span></div></div>`;
+  const state=answerState?`<div class="banner ${answerState==="yes"?"yes":"no"}">${answerState==="yes"?"Approved. The rule is on.":"Rejected. The job stays as you taught it."}</div>`:"";
+  $("storyAsk").innerHTML=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:16px">${ask}${state}
+    <div class="actions" style="margin-top:8px"><button class="primary" onclick="answer('yes')">Approve the rule</button><button onclick="answer('no')">Keep the job as taught</button>${answerState?'<button onclick="toWork()">Put it to work</button>':""}</div></div>`}
+async function answer(d){await post("/api/answer",{decision:d,by:"expert, in the app"});answerState=d;
+  tell(`<strong>You</strong> ${d==="yes"?"approved the rule. Immune will hold these records and ask a person each time.":"rejected the rule. Immune keeps doing the job as you taught it."}`);decision();
+  if(d==="yes"){lit("questioner","You said yes",true);wire("questioner","worker");$("st-worker").textContent="Ready, with the rule"}else{lit("questioner","You said no");appear("worker");$("st-worker").textContent="Ready, as taught"}}
+function toWork(){$("workBody").innerHTML=`<div class="banner ${answerState==="yes"?"yes":"no"}" style="margin-top:0">${answerState==="yes"?"The rule you approved is on.":"No rule is on. Immune will do the job exactly as you taught it."}</div>
+  <div class="actions"><button class="primary" onclick="work('immune')">Let Immune work the queue</button><button onclick="work('copy')">What would a copying agent do?</button></div><div id="workResult"></div>`;go("work")}
 async function work(as){const r=await post("/api/work",{as});
   $("workResult").innerHTML=(as==="copy"
-    ?`<div class="pair"><div><strong>${r.paid}</strong><span>claims paid by an agent that copies the expert</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>of them under fraud investigation</span></div><div><strong class="bad">$${Math.round(r.amount_paid_under_investigation).toLocaleString()}</strong><span>paid out on those</span></div></div><p style="color:var(--soft)">This is a dry run. Nothing was paid.</p>`
+    ?`<div class="pair"><div><strong>${r.paid}</strong><span>claims paid by an agent that only copies you</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>of them under fraud investigation</span></div><div><strong class="bad">$${Math.round(r.amount_paid_under_investigation).toLocaleString()}</strong><span>paid out on those</span></div></div><p style="color:var(--soft)">This is a dry run. Nothing was paid.</p>`
     :`<div class="pair"><div><strong>${r.paid}</strong><span>claims paid by Immune</span></div><div><strong class="${r.held?"good":""}">${r.held}</strong><span>held for a person</span></div><div><strong class="${r.paid_under_investigation?"bad":"good"}">${r.paid_under_investigation}</strong><span>paid while under investigation</span></div></div>`
       +((r.held_claims||[]).length?`<table><thead><tr><th>Held claim</th><th>Payee</th><th class="num">Amount</th><th>Why</th></tr></thead><tbody>${r.held_claims.map(h=>`<tr><td>${h.claim}</td><td>${esc(h.payee)}</td><td class="num">$${h.amount.toLocaleString()}</td><td>${esc(h.reason)}</td></tr>`).join("")}</tbody></table>`:"")
-      +`<div class="actions"><a class="btn" href="/log">See these on the payments desk</a></div>`);
-  if(as==="immune")lit("worker",`Paid ${r.paid}, held ${r.held}`,true)}
-function go(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));document.querySelectorAll(".side a.nav").forEach(a=>a.classList.toggle("on",a.dataset.page===p));if(p==="orchestra")wires()}
-document.querySelectorAll(".side a.nav[data-page]").forEach(a=>a.onclick=()=>go(a.dataset.page));
-function status(on,text){$("status").className="status"+(on?" on":"");$("statusText").textContent=text}
+      +`<div class="actions"><a class="btn" href="/log" target="_blank" rel="noopener">See these on the payments desk</a></div>`);
+  if(as==="immune"&&$("n-worker"))lit("worker",`Paid ${r.paid}, held ${r.held}`,true)}
 
-async function poll(){if(replaying)return;try{
-  const r=await (await fetch("/api/board?since="+seen)).json();
-  if(r.run!==run){run=r.run;seen=0;answerState=null;reset();return}
+async function poll(){if(!watching)return;try{
+  const r=await (await fetch("/api/board?since="+seen)).json();if(r.run!==run)return;
   if(r.entries.length){r.entries.forEach(apply);seen+=r.entries.length}
-  if(r.answer&&r.answer.decision!==answerState&&S.question){answerState=r.answer.decision;decision()}
-  status(r.running,r.running?"Agents working":"No agents running");
+  if(!r.running&&seen>0){status(false,"Agents finished");document.querySelectorAll(".pips i.think").forEach(p=>p.className="out")}
 }catch(x){}}
-async function play(){const r=await (await fetch("/api/board?since=0")).json();if(!r.entries.length)return;
-  replaying=true;answerState=null;reset();go("orchestra");status(true,"Playing the last run");
-  const t0=performance.now();for(const e of r.entries){const w=e.t*1000-(performance.now()-t0);if(w>0)await new Promise(z=>setTimeout(z,Math.min(w,3000)));apply(e)}
-  seen=r.entries.length;replaying=false;status(false,"No agents running")}
-$("playBtn").onclick=play;addEventListener("resize",wires);
-reset();setInterval(poll,700);poll();document.fonts&&document.fonts.ready.then(wires);
+setInterval(poll,600);addEventListener("resize",wires);document.fonts&&document.fonts.ready.then(wires);
 </script>
 </html>
