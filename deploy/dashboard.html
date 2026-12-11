@@ -165,6 +165,12 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
 .logo{width:24px;height:24px;flex:none}
 #welcome .top .mark{display:flex;align-items:center;gap:9px;font-size:23px;letter-spacing:-.035em}
 #welcome .top button{font-size:16px;padding:12px 22px;border-radius:12px}
+.hc .art{height:280px}
+.mini .nums{gap:20px}.mini .nums strong{font-size:28px}
+.hc .txt h3{font-size:24px}
+.mini .ls{line-height:1.75}.mini .ls span{color:#A3A29D;display:inline-block;width:20px;font-size:13px}
+.mini .nums>div{min-width:0}.mini .nums strong{white-space:nowrap}
+.mini .dots{display:flex;gap:6px;align-items:center}.mini .dots i{width:11px;height:11px;border-radius:50%;background:#A3A29D;display:block}.mini .dots i.g{background:var(--good)}
 </style>
 
 <section id="welcome">
@@ -193,21 +199,32 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
     </div>
   </div>
   <div class="how"><div class="wrap">
-    <h2>An agent team that learns the job, then proves it.</h2>
+    <h2>How it works</h2>
     <div class="cards">
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="mini pill"><u></u>Recording <s>00:42</s><b>Done</b></div>
           <div class="mini"><small>You, speaking</small>"It's approved, so I check the bank account <span class="fade">and then I pay it."</span></div>
-        </div><div class="txt"><i>01</i><h3>Teach</h3><p>Do the job once and say why as you go. Immune works out the steps and the rules you follow.</p></div></div>
+        </div><div class="txt"><i>01</i><h3>Show it the job</h3><p>Do the job once on your screen and say why as you go. No setup, no writing things down.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Tested on past payments</small><div class="nums"><div><strong class="good">144 of 144</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 15,452 normal ones held</span></div></div></div>
-          <div class="mini line"><span>Attackers planted 100 new cases</span><em>All held</em></div>
-        </div><div class="txt"><i>02</i><h3>Test</h3><p>Before it touches live work, its agents check what they learned against your company's own history, then try to break it.</p></div></div>
+          <div class="mini"><small>Is this the job?</small><div class="ls"><span>1</span>Open the claim<br><span>2</span>Check the decision is approved<br><span>3</span>Check the bank account<br><span>4</span>Issue the payment</div><div class="yn"><b>Yes, these steps are right</b></div></div>
+        </div><div class="txt"><i>02</i><h3>Approve the steps</h3><p>The watcher agent writes down the steps and rules it saw. You correct anything it got wrong.</p></div></div>
+      <div class="hc"><div class="art" aria-hidden="true">
+          <div class="mini"><small>Found in past payments</small><div class="nums"><div><strong>144</strong><span>paid during an open investigation</span></div><div><strong>$219,982</strong><span>paid out</span></div></div></div>
+          <div class="mini line"><span>Detectives</span><span class="dots"><i></i><i></i><i class="g"></i><i></i><i></i></span></div>
+        </div><div class="txt"><i>03</i><h3>Agents search your history</h3><p>Five detective agents look through the company's past records for where this job went wrong before, and each proposes a rule.</p></div></div>
+      <div class="hc"><div class="art" aria-hidden="true">
+          <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good">144 of 144</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 15,452 normal ones held</span></div></div></div>
+        </div><div class="txt"><i>04</i><h3>Backtest the rule</h3><p>Code, not an agent, runs each proposed rule against every past record and keeps the one that stops the most and blocks the least.</p></div></div>
+      <div class="hc"><div class="art" aria-hidden="true">
+          <div class="mini line"><span>New cases planted</span><span>100</span></div>
+          <div class="mini line"><span>Got past the rule</span><em>0</em></div>
+          <div class="mini line"><span>Your real data</span><span>Untouched</span></div>
+        </div><div class="txt"><i>05</i><h3>Attack it</h3><p>Attacker agents plant new bad cases on a safe copy of the data and try to get them past the rule.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="mini"><small>Immune asks</small>Hold a payment while an investigation is open?<div class="yn"><b>Yes</b><b>No</b></div></div>
           <div class="mini line"><span>CM000869</span><em>Paid</em></div>
           <div class="mini line"><span>CM002575</span><em style="color:var(--soft)">Sent back</em></div>
-        </div><div class="txt"><i>03</i><h3>Trust</h3><p>Immune asks you before any rule changes. Then it does the work and shows you every decision.</p></div></div>
+        </div><div class="txt"><i>06</i><h3>Ask you, then do the work</h3><p>Immune asks before any rule changes. Then its agents do the job and show you every decision.</p></div></div>
     </div>
   </div></div>
 </section>
