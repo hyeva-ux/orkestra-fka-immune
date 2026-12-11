@@ -63,7 +63,7 @@ def page(title: str, nav: str, body: str, crumb: str = "") -> HTMLResponse:
     link = lambda k, n, u: f'<a id="nav-{k}" class="{"on" if k == nav else ""}" href="{u}">{n}</a>'  # noqa: E731
     return HTMLResponse(
         f"<!doctype html><meta charset=utf-8><title>{title} · Harbourline Mutual</title><style>{CSS}</style>"
-        f"<div class=top><b>Harbourline Mutual</b><span class=sys>Claims payments</span><span class=user>Payments clerk</span></div>"
+        f"<div class=top><b>Harbourline Mutual</b><span class=sys>Claims payments</span><span class=user style="display:inline-flex;align-items:center;gap:9px">Your account<i style="width:28px;height:28px;border-radius:7px;background:#3B5B80;color:#fff;display:inline-grid;place-items:center;font-style:normal;font-size:12px;font-weight:600">PC</i></span></div>"
         f"<div class=shell><nav class=nav><div>Payments</div>{''.join(link(*x) for x in NAV)}<div>Other teams</div>"
         f"{link('siu', 'Special investigations', '/investigations')}</nav>"
         f"<div class=main><div class=crumb>{crumb}</div><h1>{title}</h1>{body}</div></div>")
@@ -122,7 +122,7 @@ def queue():
     waiting = sum(1 for c in CLAIMS if not status_of(c))
     if not rows:
         rows = '<tr><td colspan=5 style="color:#55616E">The queue is empty. Everything has been dealt with.</td></tr>'
-    return page("Payment queue", "queue", f'<div class=sub>{waiting} claims in the queue · {len(CLAIMS) - waiting} dealt with today, listed under <a href="/log">Payments and returns</a></div><div class=card><table>'
+    return page("Payment queue", "queue", f'<div class=sub>{waiting} claims in the queue</div><div class=card><table>'
                 f"<tr><th>Claim</th><th>Claimant</th><th>Type</th><th class=amt>Amount claimed</th><th>Status</th></tr>{rows}</table></div>",
                 "Payments")
 
