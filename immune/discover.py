@@ -57,7 +57,8 @@ class Condition:
             return f"a {thing} {where} exists"
         if self.kind == "started":
             return f"a {thing} {where} had {self.start} on or before the record's date"
-        return f"a {thing} {where} was open on the record's date ({self.start} reached, {self.end} not yet)"
+        dates = f" ({self.start} reached, {self.end} not yet)" if self.start and self.end else ""
+        return f"a {thing} {where} was open on the record's date{dates}"
 
 
 def plain(label: str) -> str:

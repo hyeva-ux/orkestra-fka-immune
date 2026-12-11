@@ -289,6 +289,12 @@ def api_work_pay(body: dict):
     return {**r, "worker_reason": d["reason"]}
 
 
+@web.post("/api/work/held")
+def api_work_held(body: dict):
+    """The person's own decision on a held payment, passed to the payment system."""
+    return desk("/api/held-decision", {"claim": body["claim"], "decision": body.get("decision"), "by": "You, in Immune"})
+
+
 @web.get("/api/work/summary")
 def api_work_summary():
     return desk("/api/summary")

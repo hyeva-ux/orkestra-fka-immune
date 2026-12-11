@@ -248,6 +248,20 @@ def api_pay(body: dict):
     return pay(body["claim"], body.get("by", "agent"), body.get("method", "Bank transfer"), body.get("reference", ""))
 
 
+@site.post("/api/held-decision")
+def api_held_decision(body: dict):
+    """A person decides a held payment: release it, or keep it on hold for the investigations team."""
+    claim, release = body["claim"], body.get("decision") == "release"
+    with lock:
+        if status_of(claim) != "held":
+            return {"ok": False, "error": f"{claim} is not on hold."}
+        entry = _entry(claim, body.get("by", "A person"), "paid" if release else "held",
+                       "Released by a person, who saw the open investigation" if release else "Kept on hold by a person, passed to Special investigations")
+        entry["by_person"] = True
+        state["log"].append(entry)
+        return {"ok": True, **entry}
+
+
 @site.post("/api/send-back")
 def api_send_back(body: dict):
     return send_back(body["claim"], body.get("by", "agent"), body.get("reason", "Not ready to pay"))
@@ -269,8 +283,9 @@ def api_reset():
 def api_summary():
     log = state["log"]
     paid = [e for e in log if e["result"] == "paid"]
-    bad = [e for e in paid if e["under_investigation"]]
-    return {"gate": state["gate"], "paid": len(paid), "held": sum(e["result"] == "held" for e in log),
+    bad = [e for e in paid if e["under_investigation"] and not e.get("by_person")]
+    held = {e["claim"] for e in log if e["result"] == "held"} - {e["claim"] for e in paid}
+    return {"gate": state["gate"], "paid": len(paid), "held": len(held),
             "sent_back": sum(e["result"] == "sent back" for e in log), "paid_not_approved": sum(e["not_approved"] for e in paid),
             "paid_under_investigation": len(bad), "amount_paid_under_investigation": round(sum(e["amount"] for e in bad), 2)}
 

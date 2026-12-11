@@ -223,6 +223,13 @@ h1.t{font-size:clamp(26px,2.6vw,36px)}
 .why b{color:#2A4A8F;font-weight:500;font-size:14.5px}
 .why p{margin:10px 0 0;font-size:14.5px;line-height:1.45}
 .why p span{display:block;color:var(--soft);font-size:12.5px}
+table.fit td:first-child,table.fit th:first-child,table.fit td:last-child{white-space:nowrap}
+#logRows td:last-child{white-space:normal}
+#workRows td:nth-child(4){white-space:nowrap}
+#logRows td:nth-child(2){white-space:nowrap}
+.hold{color:#B25E09}
+.heldbtns{display:flex;gap:8px;margin-top:8px}.heldbtns button{padding:5px 12px;font-size:13.5px;border-radius:8px}
+table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 </style>
 
 <section id="welcome">
@@ -330,8 +337,8 @@ h1.t{font-size:clamp(26px,2.6vw,36px)}
         <div><div class="nowline" id="nowLine"><b>Starting</b><span>The conductor is about to pick who works first</span></div><div class="map" id="map"><svg id="wires" aria-hidden="true"></svg></div></div>
         <div class="panel"><h2>What has happened so far</h2><ol class="story" id="story"></ol><div id="storyAsk"></div></div>
       </div>
-      <details><summary>Every guess the detectives made</summary><div class="panel" style="margin-top:10px"><table><thead><tr><th>Round</th><th>Detective</th><th>Guess</th><th class="num">Flagged caught</th><th class="num">Normal wrongly held</th></tr></thead><tbody id="guessRows"></tbody></table></div></details>
-      <details><summary>Everything every agent said, in order</summary><div class="panel" style="margin-top:10px"><table><thead><tr><th>Time</th><th>Agent</th><th>Message</th></tr></thead><tbody id="logRows"></tbody></table></div></details>
+      <details><summary>What each detective guessed, and how it scored</summary><div class="panel" style="margin-top:10px"><p style="margin:0 0 14px;color:var(--soft)">Each detective is a different AI model. Each guessed what the flagged payments have in common. Code then tested every guess on all past payments, and the best one became the rule.</p><table class="fit"><thead><tr><th>Detective</th><th>Its guess</th><th class="num">Bad payments caught</th><th class="num">Good ones held by mistake</th><th>Verdict</th></tr></thead><tbody id="guessRows"></tbody></table></div></details>
+      <details><summary>Full technical log: every message from every agent</summary><div class="panel" style="margin-top:10px"><table class="fit"><thead><tr><th>Time</th><th>Agent</th><th>Message</th></tr></thead><tbody id="logRows"></tbody></table></div></details>
     </section>
 
     <section class="page" id="p-work">
@@ -480,7 +487,7 @@ async function startRun(){$("runBtn").disabled=true;$("runNote").innerHTML="";
   if(r.model!=="live")tell("<strong>Note:</strong> the AI models have no key on this server yet, so the detectives are playing from a script.")}
 
 function apply(e){
-  const tr=document.createElement("tr");tr.innerHTML=`<td>${e.t.toFixed(1)}s</td><td>${esc(e.agent)}</td><td>${esc(e.text)}</td>`;$("logRows").appendChild(tr);
+  const tr=document.createElement("tr");tr.innerHTML=`<td>${e.t.toFixed(1)}s</td><td>${esc(cap(e.agent))}</td><td>${esc(e.text)}</td>`;$("logRows").appendChild(tr);
   const d=+(e.agent.match(/^detective (\d)/)||[])[1];
   if(e.kind==="error"){lit("conductor","Stopped");tell(`<strong>Conductor</strong> stopped the run.`,esc(e.text))}
   if(e.kind==="steps"){lit("watcher",`Handed over ${e.steps.length} steps`,true);wire("expert","watcher");wire("watcher","conductor");
@@ -515,7 +522,9 @@ function apply(e){
   if(e.kind==="question"){S.question=e.text;lit("questioner","Waiting for your answer");wire("conductor","questioner");wire("questioner","expert");
     tell(`<strong>Questioner</strong> is asking you whether to switch the rule on.`);decision()}
 }
-function guesses(){$("guessRows").innerHTML=S.rows.map(g=>`<tr><td>${g.round}</td><td>Detective ${g.d}</td><td>${esc(cap(g.why))}${g.condition?`<div style="color:var(--soft);font-size:13px">Tested as: ${esc(g.condition)}</div>`:""}</td><td class="num">${g.stopped===null?"":g.stopped+" of "+S.flagged}</td><td class="num">${g.stopped===null?"":g.wrong.toLocaleString()}</td></tr>`).join("")}
+function guesses(){const ok=S.rows.filter(g=>g.stopped>0).sort((x,y)=>(y.stopped-y.wrong/50)-(x.stopped-x.wrong/50))[0];
+  $("guessRows").innerHTML=S.rows.map(g=>{const v=g.stopped===null?"Not tested":g===ok?"Chosen":g.stopped===0?"Caught nothing":g.wrong>0?"Too many false alarms":"Also works";
+    return `<tr><td>Detective ${g.d}${g.round>1?" (round "+g.round+")":""}</td><td>${esc(cap(g.why))}</td><td class="num">${g.stopped===null?"":g.stopped+" of "+S.flagged}</td><td class="num">${g.stopped===null?"":g.wrong.toLocaleString()}</td><td style="font-weight:500" class="${v==="Chosen"?"good":""}">${v}</td></tr>`}).join("")}
 function decision(){const b=S.bt||{};
   const never=((learned&&learned.visible_but_never_opened)||[]).filter(x=>/investig|fraud|siu/i.test(x));
   const cond=S.rule&&/^Hold .* when /.test(S.rule)?S.rule.replace(/^Hold .*? when /,"").replace(/\.$/,""):"";
@@ -528,7 +537,7 @@ function decision(){const b=S.bt||{};
    <div><strong class="${b.wrong==="0"?"good":"bad"}">${b.wrong??"?"}</strong><span>of ${b.normal??"?"} normal ones wrongly held</span></div></div>`;
   const state=answerState?`<div class="banner ${answerState==="yes"?"yes":"no"}">${answerState==="yes"?"Approved. The rule is on.":"Rejected. The job stays as you taught it."}</div>`:"";
   $("storyAsk").innerHTML=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:16px">${ask}${state}
-    <div class="actions" style="margin-top:8px"><button class="primary" onclick="answer('yes')">Approve the rule</button><button onclick="answer('no')">Keep the job as taught</button>${answerState?'<button onclick="toWork()">Put it to work</button>':""}</div></div>`}
+    <div class="actions" style="margin-top:8px">${answerState?'<button class="primary" onclick="toWork()">Put it to work</button>':`<button class="primary" onclick="answer('yes')">Approve the rule</button><button onclick="answer('no')">Keep the job as taught</button>`}</div></div>`}
 async function answer(d){S.answered=true;status(false,"Agents finished");const r=await post("/api/answer",{decision:d,by:"expert, in the app"});
   if(!r.ok){tell(`<strong>Nothing was changed.</strong>`,esc(r.error));return}answerState=d;
   tell(`<strong>You</strong> ${d==="yes"?"approved the rule. Immune will hold these records and ask a person each time.":"rejected the rule. Immune keeps doing the job as you taught it."}`);decision();
@@ -536,21 +545,26 @@ async function answer(d){S.answered=true;status(false,"Agents finished");const r
 function toWork(){$("workBody").innerHTML=`<div class="banner ${answerState==="yes"?"yes":"no"}" style="margin-top:0">${answerState==="yes"?"The rule you approved is on in the payment system.":"No rule is on. Immune will do the job exactly as you taught it."}</div>
   <p style="margin:0 0 4px">The worker reads each claim the way you did, decides the way you taught it, and the rule you approved is enforced by the payment system itself.</p>
   <div class="actions"><button class="primary" id="workBtn" onclick="work()">Let Immune work today's queue</button><button onclick="copyAgent()">What would a copying agent have done?</button><a class="btn" href="__DESK_URL__/log" target="_blank" rel="noopener">Open the payment system's list</a></div>
-  <div id="workTotals"></div><div id="workResult"></div>`;go("work")}
+  <div id="workTotals"></div><div id="copyResult"></div><div id="heldBox"></div><div id="workResult"></div>`;go("work")}
 async function work(){$("workBtn").disabled=true;appear("worker");lit("worker","Working the queue");status(true,"Worker handling claims");
   const q=(await (await fetch("/api/work/queue")).json()).filter(c=>c.status==="in queue"||c.status==="approved");let paid=0,held=0,back=0;
   $("workResult").innerHTML=`<table><thead><tr><th>Claim</th><th>Payee</th><th class="num">Amount</th><th>Result</th><th>Why</th></tr></thead><tbody id="workRows"></tbody></table>`;
   const totals=x=>$("workTotals").innerHTML=`<div class="pair"><div><strong>${paid}</strong><span>paid</span></div><div><strong>${back}</strong><span>sent back, as you taught it</span></div><div><strong class="${held?"good":""}">${held}</strong><span>held by the rule you approved</span></div>${x||""}</div>`;
   const one=async c=>{const r=await post("/api/work/pay",{claim:c.claim});const res=r.result==="held"?"Held":r.result==="sent back"?"Sent back":"Paid";
     if(res==="Held")held++;else if(res==="Sent back")back++;else paid++;
-    const tr=document.createElement("tr");tr.innerHTML=`<td>${c.claim}</td><td>${esc(c.payee)}</td><td class="num">$${c.amount.toLocaleString()}</td><td style="font-weight:600" class="${res==="Paid"?"good":res==="Held"?"bad":""}">${res}</td><td>${esc(r.reason||"")}</td>`;
+    const tr=document.createElement("tr");tr.innerHTML=`<td>${c.claim}</td><td>${esc(c.payee)}</td><td class="num">$${c.amount.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td style="font-weight:600" class="${res==="Paid"?"good":res==="Held"?"hold":""}">${res==="Held"?"Held for you":res}</td><td>${esc(r.reason||"")}${res==="Held"?`<div class="heldbtns"><button onclick="heldDecide(this,'${c.claim}','keep')">Keep on hold</button><button onclick="heldDecide(this,'${c.claim}','release')">Pay anyway</button></div>`:""}</td>`;
+    if(res==="Held")$("heldBox").innerHTML=`<div class="rule" style="margin:14px 0 6px"><b>What "held" means</b><p>Immune did not pay these claims and did not reject them. A fraud investigation is open on each one, so the rule you approved stopped the payment and left the decision to a person. For each one you can keep it on hold, which passes it to the investigations team, or pay it anyway.</p></div>`;
     $("workRows").prepend(tr);totals()};
   const todo=[...q];await Promise.all(Array.from({length:4},async()=>{while(todo.length)await one(todo.shift())}));
   const s=await (await fetch("/api/work/summary")).json(),wrong=s.paid_not_approved+s.paid_under_investigation;
   totals(`<div><strong class="${wrong?"bad":"good"}">${wrong}</strong><span>paid that should not have been</span></div>`);
   lit("worker",`Paid ${paid}, sent back ${back}, held ${held}`,true);status(false,"Worker finished")}
+async function heldDecide(b,claim,d){const cell=b.closest("td"),r=await post("/api/work/held",{claim,decision:d});
+  if(!r.ok){cell.querySelector(".heldbtns").innerHTML=esc(r.error||"Could not record that.");return}
+  cell.querySelector(".heldbtns").innerHTML=`<span style="color:var(--soft)">${d==="release"?"You released this payment.":"You kept it on hold. Passed to Special investigations."}</span>`;
+  if(d==="release"){const res=cell.previousElementSibling;res.textContent="Paid by you";res.className="good"}}
 async function copyAgent(){const r=await (await fetch("/api/work/copy-agent")).json();
-  $("workTotals").innerHTML=`<div class="pair"><div><strong>${r.paid}</strong><span>claims paid by an agent that only repeats your clicks</span></div><div><strong class="bad">${r.paid_not_approved}</strong><span>never approved: under review or denied</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>under fraud investigation</span></div></div><p style="color:var(--soft)">This is a calculation. Nothing was paid.</p>`}
+  $("copyResult").innerHTML=`<div class="rule" style="margin:14px 0 6px"><b>For comparison: an agent that only repeats your clicks</b><div class="pair"><div><strong>${r.paid}</strong><span>claims paid by an agent that only repeats your clicks</span></div><div><strong class="bad">${r.paid_not_approved}</strong><span>never approved: under review or denied</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>under fraud investigation</span></div></div><p style="color:var(--soft);font-size:14px">It would pay every claim in the queue, because paying is what it saw you do. This is a calculation. Nothing was paid.</p></div>`}
 
 async function poll(){if(!watching)return;try{
   const r=await (await fetch("/api/board?since="+seen)).json();if(r.run!==run)return;
