@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8"><title>Immune — live</title>
+<style>
+:root{--bg:#0c1117;--p:#141b24;--l:#232e3b;--t:#e6edf3;--m:#8b98a8;--g:#3fb950;--r:#f85149;--a:#d29922;--b:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 -apple-system,Segoe UI,Arial,sans-serif}
+header{display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid var(--l)}
+header b{font-size:18px;letter-spacing:.02em}header .sub{color:var(--m)}header .sp{margin-left:auto;display:flex;gap:10px;align-items:center}
+button,a.btn{background:#1f2937;color:var(--t);border:1px solid var(--l);border-radius:6px;padding:7px 13px;font-size:13px;cursor:pointer;text-decoration:none}
+button.yes{background:#1a4d2a;border-color:#2c6e3d}button.no{background:#4d1f1f;border-color:#6e2c2c}
+.live{font-size:11px;padding:3px 8px;border-radius:10px;background:#1a4d2a;color:#8be29b}.live.off{background:#2a2f38;color:var(--m)}
+main{display:grid;grid-template-columns:300px 1fr 340px;gap:14px;padding:14px 22px}
+.card{background:var(--p);border:1px solid var(--l);border-radius:8px;padding:14px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--m);margin:0 0 10px}
+ol{margin:0;padding-left:18px}li{margin:3px 0}.big{font-size:26px;font-weight:600}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.kpis small{color:var(--m);display:block}.det{border:1px solid var(--l);border-radius:8px;padding:10px 12px;margin-bottom:8px;transition:border-color .3s}
+.det.best{border-color:var(--g)}.det .who{display:flex;justify-content:space-between;color:var(--m);font-size:12px}
+.det .guess{margin:4px 0 8px;min-height:20px}.bar{height:8px;background:#1d2631;border-radius:4px;overflow:hidden;margin:3px 0}
+.bar i{display:block;height:100%;width:0;transition:width .5s}.bar .c{background:var(--g)}.bar .w{background:var(--r)}
+.nums{display:flex;justify-content:space-between;font-size:12px;color:var(--m)}.chip{font-size:11px;padding:1px 7px;border-radius:9px;background:#2a2f38;color:var(--m)}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.dot{width:14px;height:14px;border-radius:50%;background:var(--g)}.dot.bad{background:var(--r)}
+.q{font-size:15px;line-height:1.5}.muted{color:var(--m)}#log{font:12px/1.5 ui-monospace,Menlo,monospace;max-height:230px;overflow:auto;color:#b6c2cf}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#log span{color:var(--b)}.wide{grid-column:1/-1}
+.ok{color:var(--g)}.warn{color:var(--a)}.status{font-weight:600;margin-top:8px}
+</style>
+<header><b>Immune</b><span class="sub" id="job">waiting for a run</span>
+<span class="sp"><span id="live" class="live off">idle</span><button onclick="replay()">Replay last run</button><a class="btn" href="/" target="_blank">Open payments desk</a></span></header>
+<main>
+<div>
+ <div class="card"><h2>1 · Learned by watching</h2><ol id="steps"><li class="muted">nothing yet</li></ol></div>
+ <div class="card" style="margin-top:14px"><h2>2 · Tested on the company's history</h2>
+  <div class="kpis"><div><span class="big" id="total">–</span><small>past records</small></div><div><span class="big" id="flagged">–</span><small>later flagged</small></div></div>
+  <div class="muted" id="selftest" style="margin-top:8px"></div></div>
+ <div class="card" style="margin-top:14px"><h2>Conductor</h2><div id="conductor" class="muted">–</div></div>
+</div>
+<div class="card"><h2>3 · Detectives — what do the flagged records have in common? <span id="round" class="chip"></span></h2><div id="dets"></div></div>
+<div>
+ <div class="card"><h2>4 · Rule proposed by the fixer</h2><div id="rule" class="muted">–</div></div>
+ <div class="card" style="margin-top:14px"><h2>5 · Duel — attackers against the rule</h2><div id="duel" class="muted">–</div><div class="dots" id="dots"></div></div>
+ <div class="card" style="margin-top:14px"><h2>6 · Backtest on all of history</h2><div id="bt" class="muted">–</div></div>
+ <div class="card" style="margin-top:14px"><h2>7 · Question for the expert</h2><div class="q muted" id="q">–</div>
+  <div id="decide" style="display:none;margin-top:12px"><button class="yes" onclick="answer('yes')">Approve: hold these</button> <button class="no" onclick="answer('no')">Reject: keep as taught</button></div>
+  <div class="status" id="decision"></div></div>
+</div>
+<div class="card wide"><h2>Board — everything every agent said, in order</h2><div id="log"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let seen=0,run=null,replaying=false,S;
+function reset(){S={dets:{},flagged:0,best:null,attacks:0,wins:0};seen=0;
+ $('steps').innerHTML='<li class="muted">nothing yet</li>';['total','flagged'].forEach(i=>$(i).textContent='–');
+ ['selftest','dots','log','decision'].forEach(i=>$(i).innerHTML='');['conductor','rule','duel','bt','q'].forEach(i=>{$(i).textContent='–';$(i).classList.add('muted')});
+ $('dets').innerHTML='';$('decide').style.display='none';$('round').textContent='';
+ for(let i=1;i<=5;i++){const d=document.createElement('div');d.className='det';d.id='d'+i;
+  d.innerHTML=`<div class="who"><span>Detective ${i}</span><span class="chip" id="d${i}s">waiting</span></div><div class="guess" id="d${i}g"></div>
+  <div class="bar"><i class="c" id="d${i}c"></i></div><div class="nums"><span id="d${i}cn">flagged caught</span></div>
+  <div class="bar"><i class="w" id="d${i}w"></i></div><div class="nums"><span id="d${i}wn">normal wrongly held</span></div>`;$('dets').appendChild(d)}}
+function set(id,t){$(id).textContent=t;$(id).classList.remove('muted')}
+function apply(e){const n=(e.agent.match(/detective (\d)/)||[])[1];
+ const l=document.createElement('div');l.innerHTML=`${e.t.toFixed(1).padStart(6)}s  <span>${e.agent}</span>  ${e.text.replace(/</g,'&lt;')}`;$('log').appendChild(l);$('log').scrollTop=1e9;
+ if(e.kind=='steps'){$('steps').innerHTML=e.steps.map(s=>`<li>${s}</li>`).join('');$('job').textContent=e.text.replace(/^Learned /,'Job: ').replace(/ as \d+ steps\.$/,'')}
+ if(e.kind=='history'){$('total').textContent=e.total.toLocaleString();$('flagged').textContent=e.flagged;S.flagged=e.flagged;S.total=e.total}
+ if(e.kind=='selftest')set('selftest',e.text)
+ if(e.agent=='conductor'){set('conductor',e.text);const r=e.text.match(/^Round (\d+)/);if(r)$('round').textContent='round '+r[1]}
+ if(n&&e.kind=='guess'){$(`d${n}g`).textContent=e.text;$(`d${n}s`).textContent='guessed'}
+ if(n&&['late','rejected','repeat'].includes(e.kind))$(`d${n}s`).textContent={late:'still thinking',rejected:'rejected',repeat:'repeat, skipped'}[e.kind]
+ if(e.kind=='score'){const k=(e.by.match(/\d/)||[])[0];const c=e.stopped/S.flagged*100,w=Math.min(100,e.wrongly_blocked/Math.max(S.flagged*4,1)*100);
+  $(`d${k}c`).style.width=c+'%';$(`d${k}w`).style.width=w+'%';$(`d${k}cn`).textContent=`flagged caught: ${e.stopped} of ${S.flagged}`;
+  $(`d${k}wn`).textContent=`normal wrongly held: ${e.wrongly_blocked.toLocaleString()}`;
+  const f=e.stopped?2*e.stopped/(2*e.stopped+e.missed+e.wrongly_blocked):0;if(!S.best||f>S.best.f){S.best={f,k};document.querySelectorAll('.det').forEach(x=>x.classList.remove('best'));$('d'+k).classList.add('best')}}
+ if(e.kind=='rule')set('rule',e.text)
+ if(e.kind=='attack'){const d=document.createElement('span');d.className='dot'+(e.won?' bad':'');d.title=e.text;$('dots').appendChild(d);S.attacks++;S.wins+=e.won?1:0;set('duel',`${S.attacks} attack batches · attackers got through ${S.wins} times`)}
+ if(e.agent=='conductor'&&/^No duel/.test(e.text))set('duel',e.text)
+ if(e.kind=='backtest')set('bt',e.text.replace(/^[a-z0-9_]+: /,''))
+ if(e.kind=='question'){set('q',e.text);$('decide').style.display='block'}}
+async function poll(){if(replaying)return;try{const r=await (await fetch('/api/board?since='+seen)).json();
+  if(r.run!==run){run=r.run;reset();return}
+  r.entries.forEach(apply);seen+=r.entries.length;$('live').textContent=r.running?'live':'idle';$('live').className='live'+(r.running?'':' off');
+  if(r.answer){$('decision').innerHTML=r.answer.decision=='yes'?'<span class="ok">Approved. Rule is ON.</span>':'<span class="warn">Rejected. Job stays as taught.</span>';}}catch(x){}}
+async function answer(d){const r=await (await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision:d,by:'expert, on the dashboard'})})).json();
+ $('decision').innerHTML=r.rule_on?'<span class="ok">Approved. Rule is ON. Try paying a claim under investigation on the desk.</span>':'<span class="warn">Rejected. Job stays as taught.</span>'}
+async function replay(){const r=await (await fetch('/api/board?since=0')).json();if(!r.entries.length)return;replaying=true;reset();$('live').textContent='replay';$('live').className='live';
+ const t0=performance.now();for(const e of r.entries){const wait=e.t*1000-(performance.now()-t0);if(wait>0)await new Promise(z=>setTimeout(z,Math.min(wait,4000)));apply(e)}
+ seen=r.entries.length;replaying=false}
+reset();setInterval(poll,700);poll();
+</script>

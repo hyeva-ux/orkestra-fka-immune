@@ -20,6 +20,7 @@ CLAIMS = {c["claim"]: c for c in DATA["claims"]}
 web = FastAPI(title="Harbourline Mutual payments desk")
 lock = threading.Lock()
 state = {"gate": False, "log": [], "question": None, "answer": None}   # gate: the rule the expert approved
+board = {"run": 0, "entries": [], "running": False}      # the orchestra's shared board, for the dashboard
 DEFAULT_QUESTION = {
     "job": "Pay an approved claim",
     "spoken": ("The way I learned to pay an approved claim, I would have made 144 payments, worth about 220 thousand "
@@ -187,6 +188,29 @@ def api_answer(body: dict):
     return {"ok": True, "decision": decision, "rule_on": state["gate"],
             "say": "Thank you. The rule is on. I will hold those payments and ask a person each time."
                    if state["gate"] else "Understood. I will keep doing the job as taught, with no hold."}
+
+
+# ---- the orchestra's board: posted entry by entry as the agents work, shown live on /dashboard ---------------
+@web.get("/dashboard", response_class=HTMLResponse)
+def dashboard():
+    return HTMLResponse((Path(__file__).parent / "dashboard.html").read_text())
+
+
+@web.post("/api/board")
+def api_board_post(body: dict):
+    with lock:
+        if body.get("start"):
+            board.update(run=board["run"] + 1, entries=[], running=True)
+            state.update(question=None, answer=None, gate=False)
+        board["entries"].extend(body.get("entries", []))
+        if body.get("done"):
+            board["running"] = False
+    return {"run": board["run"], "entries": len(board["entries"])}
+
+
+@web.get("/api/board")
+def api_board(since: int = 0):
+    return {"run": board["run"], "running": board["running"], "entries": board["entries"][since:], "answer": state["answer"]}
 
 
 @web.get("/api/summary")

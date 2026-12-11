@@ -7,15 +7,21 @@ import time
 
 
 class Board:
-    def __init__(self):
-        self._lock, self._t0, self.entries = threading.Lock(), time.time(), []
+    def __init__(self, sink=None):
+        """`sink` receives each entry as it is posted (the dashboard feed). It must never break the run."""
+        self._lock, self._t0, self.entries, self._sink = threading.Lock(), time.time(), [], sink
 
     def post(self, agent: str, kind: str, text: str, **data) -> dict:
         with self._lock:
             entry = {"seq": len(self.entries) + 1, "t": round(time.time() - self._t0, 2), "agent": agent,
                      "kind": kind, "text": text, **data}
             self.entries.append(entry)
-            return entry
+        if self._sink:
+            try:
+                self._sink(entry)
+            except Exception:  # noqa: BLE001
+                pass
+        return entry
 
     def of(self, kind: str) -> list[dict]:
         return [e for e in self.entries if e["kind"] == kind]

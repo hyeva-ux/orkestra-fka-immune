@@ -139,7 +139,7 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
 
     # -- fixer and the duel --------------------------------------------------------------------------
     rule = to_rule(top, record, date, rep.control)
-    say("fixer", "rule", rule.description, code=rule.code)
+    say("fixer", "rule", f"Hold the {plain(record)} when {top.spoken()}.", code=rule.code)
     duel = {"rounds": 0, "attacks": 0, "attacker_wins": 0}
     if rule.control in redteam.CASE_BUILDERS and top.clean:
         calm = 0
@@ -181,6 +181,7 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
               f"later flagged. In them, {top.spoken()}. Should I hold a {thing} when that is the case? On your last "
               f"{total:,} records, that would have held {bt.stopped} of the {len(flagged)} flagged ones and "
               f"{bt.wrongly_blocked} of the {normal:,} normal ones.")
+    question = spoken
     if desk:
         _post(desk, "/api/question", {"job": procedure["job"], "spoken": spoken, "if_yes": rule.description,
                                       "rule": rule.code, "clean": bool(bt.passes)})
@@ -211,9 +212,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     with open(argv[0]) as fh:
         procedure = json.load(fh)
+    desk_url = argv[argv.index("--desk") + 1] if "--desk" in argv else None
     board = Board()
+    if desk_url:
+        _post(desk_url, "/api/board", {"start": True})
+        board = Board(sink=lambda e: _post(desk_url, "/api/board", {"entries": [json.loads(json.dumps(e, default=str))]}))
     res = run(procedure, argv[1], (Ensemble() if "--live" in argv else LiveModel() if "--one" in argv else ScriptedModel()), board,
-              desk=argv[argv.index("--desk") + 1] if "--desk" in argv else None)
+              desk=desk_url)
+    if desk_url:
+        _post(desk_url, "/api/board", {"done": True})
     if "--json" in argv:
         print(json.dumps(res, indent=2, default=str))
         return 0
