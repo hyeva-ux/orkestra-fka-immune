@@ -403,9 +403,12 @@ async function finish(){
   note(`Watching your recording (${pick.length} screens). This takes about fifteen seconds.`);
   await new Promise(z=>setTimeout(z,600));   // let the last words arrive
   const r=await post("/api/recording",{frames:pick,narration:said.join(". ")});
-  if(r.ok){show(r.learned)}else{$("teachActions").style.display="flex";note(esc(r.error),true)}
+  if(r.ok){try{localStorage.setItem("immune.myRecording",JSON.stringify(r.learned))}catch(x){}mineLabel();show(r.learned)}else{$("teachActions").style.display="flex";note(esc(r.error),true)}
 }
-$("savedBtn").onclick=async()=>{const r=await post("/api/saved-recording");if(r.ok)show(r.learned)};
+function mine(){try{return JSON.parse(localStorage.getItem("immune.myRecording")||"null")}catch(x){return null}}
+function mineLabel(){$("savedBtn").textContent=mine()?"Use my last recording":"Use a saved recording"}
+mineLabel();
+$("savedBtn").onclick=async()=>{const m=mine();if(m){show(m);return}const r=await post("/api/saved-recording");if(r.ok)show(r.learned)};
 function show(l){learned=l;note("");$("teachActions").style.display="flex";
   const never=(l.visible_but_never_opened||[]).filter(x=>!/payments? desk|claims payments|payment queue/i.test(x));
   window.jobName=cap(l.job||"");if(window.jobName)$("crumb").textContent=window.jobName;$("learnedBody").innerHTML=`<h2>${esc(cap(l.job||"The job"))}</h2><ol class="steps" id="stepList">${(l.steps||[]).map(s=>`<li contenteditable="true" spellcheck="false">${esc(s)}</li>`).join("")}</ol>`
