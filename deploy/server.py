@@ -126,10 +126,12 @@ def api_recording(body: dict):
     try:
         os.environ.setdefault("FEATHERLESS_API_KEY", _key())
         from immune.watcher import watch
-        learned = watch(str(folder))
+        narration = str(body.get("narration") or "")[:3000]
+        learned = watch(str(folder), narration=narration)
+        learned["narration"] = narration
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": f"The watcher could not read the recording ({str(exc)[:120]}). Use the saved recording."}
-    learned["source"] = f"your recording, {len(frames)} screens"
+    learned["source"] = f"your recording, {len(frames)} screens" + (" and what you said" if narration.strip() else "")
     flow.update(learned=learned, confirmed=False)
     return {"ok": True, "learned": learned}
 

@@ -139,13 +139,15 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
         <ol class="steps">
           <li>Have the system you work in open in another tab.</li>
           <li>Press Record screen and choose that tab.</li>
-          <li>Do the job once, then come back here and press Done.</li>
+          <li>Do the job once, saying what you are doing and why as you go.</li>
+          <li>Come back here and press Done.</li>
         </ol>
         <div class="actions" id="teachActions">
           <button class="rec" id="recBtn">Record screen</button>
           <button class="text" id="savedBtn">Use a saved recording</button>
         </div>
         <div class="recbar" id="recbar"><span class="dot"></span><span id="recText">Recording</span><button class="primary" id="doneBtn" style="margin-left:auto">Done</button></div>
+        <div id="heard" style="color:var(--soft);font-size:13px;margin-top:8px;min-height:18px"></div>
         <div id="teachNote"></div>
       </div>
     </section>
@@ -204,7 +206,7 @@ function status(on,text){$("status").className="status"+(on?" on":"");$("statusT
 async function post(path,body){return (await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})).json()}
 
 /* ---------- 1. record the screen ---------- */
-let stream=null,frames=[],grab=null,t0=0,lastSig="";
+let stream=null,frames=[],grab=null,t0=0,lastSig="",ear=null,said=[],listening=false;
 function note(html,warn){$("teachNote").innerHTML=html?`<div class="note${warn?" warn":""}">${html}</div>`:""}
 $("recBtn").onclick=async()=>{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){note("This browser cannot record the screen. Open Immune in Chrome on a laptop, or use a saved recording.",true);return}
@@ -220,23 +222,34 @@ $("recBtn").onclick=async()=>{
     const sx=small.getContext("2d");sx.drawImage(v,0,0,32,18);const d=sx.getImageData(0,0,32,18).data;let sig="";for(let i=0;i<d.length;i+=16)sig+=(d[i]>>4).toString(16);
     if(sig!==lastSig){lastSig=sig;frames.push(c.toDataURL("image/jpeg",.6))}   // keep a frame only when the screen changed
     $("recText").textContent=`Recording · ${Math.round((Date.now()-t0)/1000)}s · ${frames.length} screens seen`};
-  grab=setInterval(shoot,700);
+  grab=setInterval(shoot,700);hear();
   stream.getVideoTracks()[0].onended=finish;
   $("teachActions").style.display="none";$("recbar").classList.add("on");
 };
+function hear(){   // Chrome's built-in speech recognition: what you say while you work, as text
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;said=[];$("heard").textContent="";
+  if(!SR){$("heard").textContent="This browser cannot listen, so only the screen is used.";return}
+  ear=new SR();ear.continuous=true;ear.interimResults=true;ear.lang="en-GB";listening=true;
+  ear.onresult=e=>{let live="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();if(e.results[i].isFinal){if(t)said.push(t)}else live=t}
+    $("heard").textContent="Heard: "+(live||said[said.length-1]||"")};
+  ear.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){listening=false;$("heard").textContent="Microphone not allowed, so only the screen is used."}};
+  ear.onend=()=>{if(listening&&stream){try{ear.start()}catch(x){}}};
+  try{ear.start();$("heard").textContent="Listening. Say what you are doing as you go."}catch(x){}}
 $("doneBtn").onclick=finish;
 async function finish(){
-  if(!stream)return;clearInterval(grab);stream.getTracks().forEach(t=>t.stop());stream=null;$("recbar").classList.remove("on");
+  if(!stream)return;listening=false;try{ear&&ear.stop()}catch(x){}clearInterval(grab);stream.getTracks().forEach(t=>t.stop());stream=null;$("recbar").classList.remove("on");
   if(!frames.length){$("teachActions").style.display="flex";note("Nothing was recorded. Try again and choose the payments desk tab.",true);return}
   let pick=frames;if(pick.length>12){const k=(pick.length-1)/11;pick=Array.from({length:12},(_,i)=>frames[Math.round(i*k)])}
   note(`Watching your recording (${pick.length} screens). This takes about fifteen seconds.`);
-  const r=await post("/api/recording",{frames:pick});
+  await new Promise(z=>setTimeout(z,600));   // let the last words arrive
+  const r=await post("/api/recording",{frames:pick,narration:said.join(". ")});
   if(r.ok){show(r.learned)}else{$("teachActions").style.display="flex";note(esc(r.error),true)}
 }
 $("savedBtn").onclick=async()=>{const r=await post("/api/saved-recording");if(r.ok)show(r.learned)};
 function show(l){learned=l;note("");$("teachActions").style.display="flex";
   const never=(l.visible_but_never_opened||[]).filter(x=>!/payments? desk|claims payments|payment queue/i.test(x));
   $("learnedBody").innerHTML=`<h2>${esc(cap(l.job||"The job"))}</h2><ol class="steps" id="stepList">${(l.steps||[]).map(s=>`<li contenteditable="true" spellcheck="false">${esc(s)}</li>`).join("")}</ol>`
+    +((l.rules_said||[]).length?`<p style="margin:18px 0 0;font-weight:500">Rules you said aloud</p><ol class="steps" style="list-style:disc">${l.rules_said.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:"")
     +(never.length?`<p style="margin:18px 0 0;font-weight:500">On screen, but you never opened</p><div class="chips">${never.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")
     +`<p style="color:var(--soft);font-size:13px;margin:16px 0 0">Learned from ${esc(l.source||"a recording")}.</p>
      <div class="actions" id="learnedActions"><button class="primary" id="okBtn">Yes, these steps are right</button><button id="againBtn">Record again</button></div><div id="runNote"></div>`;
