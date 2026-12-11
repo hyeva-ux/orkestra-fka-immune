@@ -1,55 +1,51 @@
 # Immune
 
-An orchestra of AI agents that learns a job by watching it done once, then makes sure it is right
-before doing it: it tests what it learned on the company's own history, attacks it, and comes back
-to the expert with questions.
+**Teach it once. Trust it after.**
 
-Agents propose. Code proves. The human decides.
+Show Immune a job once, on your screen, saying why as you go. Its agents work out the steps, test what they
+learned against the company's own history, attack the fix, ask you before anything changes, and then do the
+work in the real system.
 
-Built on TuringDB's Orchestra datasets. Work started Friday 11 December 2026, the day before the
-Orchestra Hackathon; the organisers allowed building ahead.
+- App: https://a-elifkara--immune.us-east.modal.run/app
+- The payment system the demo job runs in (a separate site): https://a-elifkara--harbourline-payments.us-east.modal.run
+
+## How it works
+
+1. **Show it the job.** Record your screen and voice in the browser, or upload a screen video. A watcher agent
+   (vision model) turns the screens into steps; speech is turned into text on our own server (`faster-whisper`).
+2. **Approve the steps.** You correct anything it got wrong.
+3. **Agents search the history.** Five detective agents, each on a different model, guess what the company's
+   flagged records have in common. A guess is data, never code, and may not name the answer labels.
+4. **Backtest.** Code scores every guess on every past record in TuringDB and keeps the best.
+5. **Attack.** Five attacker agents design cases to beat the rule. Code plants them on a draft copy of the graph
+   and compares the rule's answer with a separate plain-Python judge. When an attack wins, a fixer agent picks a
+   repair, the repair is re-checked on history, and the attackers go again.
+6. **Ask, then work.** Immune shows why it is asking and the numbers. If you approve, a browser agent does the job
+   by clicking through the same screens, and may not press a button before opening what you opened first.
+   Payments the rule stops are held for a person, who can keep them on hold or pay anyway.
+
+Agents propose. Code proves. A person decides.
+
+## Measured
+
+`bench/RESULTS.md` (raw rows in `bench/runs.jsonl`): 15 full runs with the real agents on 15,596 past claim payments.
+A clean rule was proved for one of three problems (5 of 5 runs, 144 of 144 caught, 0 good payments held). For
+the other two Immune could not prove a clean rule, said so, and handed the decision to a person.
+
+## What is real and what is not
+
+- Real: the recording and upload, the watcher, the detectives, attackers and fixer (Featherless models), the
+  scoring, backtest and drafts (TuringDB), the browser agent (Playwright on Modal), the hosting (Modal).
+- The payment system is our own stand-in, built only from fields in TuringDB's insurer dataset.
+- The conductor follows fixed logic; it is not a model.
+- Only the "open investigation" rule is wired from the detectives through to the payment system's hold.
+- Built before the event day; the organisers allowed this. Commit dates are the real ones.
 
 ## Run it
 
-```bash
-# TuringDB with the insurer loaded (from turing-db/orchestra-datasets)
-python scripts/load_graphs.py insurance_claims
+    pip install fastapi uvicorn turingdb==3.1 pandas faster-whisper playwright
+    python -m pytest -q               # needs TuringDB with the insurer dataset loaded
+    uvicorn deploy.payments:site --port 8766
+    DESK_URL=http://127.0.0.1:8766 uvicorn deploy.server:web --port 8765
 
-pip install -e ".[dev]"
-python -m immune.orchestra procedures/pay_claim.json f_hold          # scripted stand-in model
-python -m immune.orchestra procedures/pay_claim.json f_hold --live   # real model, needs keys.env
-pytest -q                                                             # 108 tests
-```
-
-## The orchestra
-
-| Role | Seats | Does |
-|---|---|---|
-| Conductor | 1 | Decides who plays next, when to stop, when to go to the human |
-| Watcher | 1 | Turns a recording of the job into steps |
-| Explorer | 1 | Finds the past records and the ones later flagged |
-| Detectives | 5, in parallel | Guess what the flagged records have in common |
-| Fixer | 1 | Turns the best guess into a rule |
-| Attackers | 5, in parallel | Plant bad and clean look-alikes on a draft copy to beat the rule |
-| Questioner | 1 | Asks the expert, with the numbers |
-| Worker | 1 | Does the job as approved |
-
-Everything is posted to one shared board (`immune/board.py`), which is also the dashboard's feed.
-Code, not an agent, does all scoring: `discover.score_guess`, `backtest.backtest`, `redteam.run`.
-
-## Measured on the insurer (15,596 past payments)
-
-| Failure | Result |
-|---|---|
-| Payments released during an open fraud investigation (144, $219,982) | Rule learned from outcomes alone. Backtest: 144 of 144 stopped, 0 of 15,452 normal held. 100 planted attack cases, rule held on all |
-| Payments to bank accounts shared by many claimants (180, $156,926) | No clean rule. Best version stops 180 and wrongly holds 369. Sent to a person with the trade-off |
-
-## Honest limits, as of Friday evening
-
-- The model behind the agents is a scripted stand-in. Its guesses were written by a person who knew
-  the answers. It proves the hand-offs and the scoring, not a model's judgment.
-- The conductor follows fixed logic. The attackers plant random batches from four case types.
-  The fixer cannot yet tighten a rule after losing a round.
-- The job's steps are typed by hand: the recording step is not built. No worker, no voice, no dashboard.
-- One company of five. The insurer labels its own failed records; the other four do not.
-- The data is synthetic and clean, so perfect scores come easier than they would in a real firm.
+Keys go in `keys.env` (see `keys.env.example`); it is git-ignored.
