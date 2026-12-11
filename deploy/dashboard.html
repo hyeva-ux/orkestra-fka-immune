@@ -303,8 +303,10 @@ h1.t{font-size:clamp(26px,2.6vw,36px)}
         </ol>
         <div class="actions" id="teachActions">
           <button class="rec" id="recBtn">Record screen</button>
+          <input type="file" id="upFile" accept="video/*,.mov,.mp4,.webm" hidden>
           <button class="text" id="savedBtn">Use a saved recording</button>
         </div>
+        <p class="sublabel" id="upHint" style="margin-top:14px">A saved recording is a screen video with your voice on it, for example a .mov made with Cmd + Shift + 5.</p>
         <div class="recbar" id="recbar"><span class="dot"></span><span id="recText">Recording</span><button class="primary" id="doneBtn" style="margin-left:auto">Done</button></div>
         <div id="heard" style="color:var(--soft);font-size:13px;margin-top:8px;min-height:18px"></div>
         <div id="teachNote"></div>
@@ -403,12 +405,37 @@ async function finish(){
   note(`Watching your recording (${pick.length} screens). This takes about fifteen seconds.`);
   await new Promise(z=>setTimeout(z,600));   // let the last words arrive
   const r=await post("/api/recording",{frames:pick,narration:said.join(". ")});
-  if(r.ok){try{localStorage.setItem("immune.myRecording",JSON.stringify(r.learned))}catch(x){}mineLabel();show(r.learned)}else{$("teachActions").style.display="flex";note(esc(r.error),true)}
+  if(r.ok){show(r.learned)}else{$("teachActions").style.display="flex";note(esc(r.error),true)}
 }
-function mine(){try{return JSON.parse(localStorage.getItem("immune.myRecording")||"null")}catch(x){return null}}
-function mineLabel(){$("savedBtn").textContent=mine()?"Use my last recording":"Use a saved recording"}
-mineLabel();
-$("savedBtn").onclick=async()=>{const m=mine();if(m){show(m);return}const r=await post("/api/saved-recording");if(r.ok)show(r.learned)};
+/* ---------- 1b. upload a screen video recorded earlier ---------- */
+$("savedBtn").onclick=()=>$("upFile").click();
+$("upFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  $("teachActions").style.display="none";note("Reading your video: "+esc(f.name));
+  const fail=m=>{$("teachActions").style.display="flex";note(m,true)};
+  const v=document.createElement("video");v.muted=true;v.preload="auto";v.src=URL.createObjectURL(f);
+  try{await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no;setTimeout(no,15000)})}catch(x){return fail("This browser could not open that video. Record it with Cmd + Shift + 5 on a Mac (a .mov file) or save it as .mp4, then try again.")}
+  const dur=Math.min(v.duration||0,600);if(!dur)return fail("That video has no length. Try another file.");
+  const c=document.createElement("canvas"),small=document.createElement("canvas");small.width=32;small.height=18;let got=[],last="";
+  const step=Math.max(1,dur/150);
+  for(let t=.3;t<dur;t+=step){v.currentTime=t;await new Promise(z=>{v.onseeked=z;setTimeout(z,3000)});if(!v.videoWidth)continue;
+    const w=Math.min(1100,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);
+    const sx=small.getContext("2d");sx.drawImage(v,0,0,32,18);const d=sx.getImageData(0,0,32,18).data;let sig="";for(let i=0;i<d.length;i+=16)sig+=(d[i]>>4).toString(16);
+    if(sig!==last){last=sig;got.push(c.toDataURL("image/jpeg",.6))}
+    note(`Reading your video: ${Math.round(t/dur*100)}% · ${got.length} screens seen`)}
+  URL.revokeObjectURL(v.src);
+  if(!got.length)return fail("No picture could be read from that video.");
+  let pick=got;if(pick.length>12){const k=(pick.length-1)/11;pick=Array.from({length:12},(_,i)=>got[Math.round(i*k)])}
+  let audio="";note("Reading your voice from the video.");
+  try{const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),buf=await ctx.decodeAudioData(await f.arrayBuffer());ctx.close();
+    const n=Math.min(Math.floor(buf.duration*16000),16000*600),off=new OfflineAudioContext(1,n,16000),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+    const pcm=(await off.startRendering()).getChannelData(0),wav=new DataView(new ArrayBuffer(44+pcm.length*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)wav.setUint8(o+i,t.charCodeAt(i))};
+    w(0,"RIFF");wav.setUint32(4,36+pcm.length*2,true);w(8,"WAVEfmt ");wav.setUint32(16,16,true);wav.setUint16(20,1,true);wav.setUint16(22,1,true);wav.setUint32(24,16000,true);wav.setUint32(28,32000,true);wav.setUint16(32,2,true);wav.setUint16(34,16,true);w(36,"data");wav.setUint32(40,pcm.length*2,true);
+    for(let i=0;i<pcm.length;i++)wav.setInt16(44+i*2,Math.max(-1,Math.min(1,pcm[i]))*32767,true);
+    const u8=new Uint8Array(wav.buffer);let bin="";for(let i=0;i<u8.length;i+=32768)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));audio=btoa(bin)}catch(x){audio=""}
+  note(`Watching your video (${pick.length} screens${audio?" and your voice":", no voice found"}). This takes up to a minute.`);
+  let r;try{r=await post("/api/recording",{frames:pick,narration:"",audio})}catch(x){return fail("The video could not be sent. Check the connection and try again.")}
+  if(r.ok){show(r.learned)}else fail(esc(r.error))};
+window.sample=async()=>{const r=await post("/api/saved-recording");if(r.ok)show(r.learned)};
 function show(l){learned=l;note("");$("teachActions").style.display="flex";
   const never=(l.visible_but_never_opened||[]).filter(x=>!/payments? desk|claims payments|payment queue/i.test(x));
   window.jobName=cap(l.job||"");if(window.jobName)$("crumb").textContent=window.jobName;$("learnedBody").innerHTML=`<h2>${esc(cap(l.job||"The job"))}</h2><ol class="steps" id="stepList">${(l.steps||[]).map(s=>`<li contenteditable="true" spellcheck="false">${esc(s)}</li>`).join("")}</ol>`

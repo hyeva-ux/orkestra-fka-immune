@@ -111,6 +111,26 @@ def api_status():
 
 
 # ---- 1 and 2: watch the recording, show what was learned -------------------------------------------------
+_ear = None
+
+
+def transcribe(wav_b64: str) -> str:
+    """Speech in an uploaded video, as text. Runs on this server; nothing leaves it."""
+    global _ear
+    try:
+        from faster_whisper import WhisperModel
+        if _ear is None:
+            _ear = WhisperModel(os.environ.get("IMMUNE_EAR", "base.en"), device="cpu", compute_type="int8")
+        import io, wave
+        import numpy as np
+        with wave.open(io.BytesIO(base64.b64decode(wav_b64))) as w:   # the browser sends 16 kHz mono 16-bit
+            sound = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+        parts, _ = _ear.transcribe(sound, vad_filter=True, beam_size=1)
+        return " ".join(p.text.strip() for p in parts).strip()
+    except Exception:  # noqa: BLE001  no voice is better than no recording
+        return ""
+
+
 @web.post("/api/recording")
 def api_recording(body: dict):
     """Frames from the browser's screen recording (JPEG data URLs). The watcher turns them into steps."""
@@ -127,6 +147,8 @@ def api_recording(body: dict):
         os.environ.setdefault("FEATHERLESS_API_KEY", _key())
         from immune.watcher import watch
         narration = str(body.get("narration") or "")[:3000]
+        if not narration.strip() and body.get("audio"):
+            narration = transcribe(str(body["audio"]))[:3000]
         learned = watch(str(folder), narration=narration)
         learned["narration"] = narration
     except Exception as exc:  # noqa: BLE001
