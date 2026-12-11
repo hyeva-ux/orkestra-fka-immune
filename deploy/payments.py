@@ -16,7 +16,7 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, Form
+from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 DATA = json.loads((Path(__file__).parent / "desk_data.json").read_text())
@@ -180,14 +180,14 @@ def claim_page(claim: str, tab: str = "summary"):
 
 
 @site.post("/pay")
-def pay_form(claim: str = Form(...), reference: str = Form("")):
-    pay(claim, "Payments clerk", "Bank transfer", reference)
+def pay_form(request: Request, claim: str = Form(...), reference: str = Form("")):
+    pay(claim, request.headers.get("x-operator", "Payments clerk")[:40], "Bank transfer", reference)
     return RedirectResponse(f"/result/{claim}", status_code=303)
 
 
 @site.post("/send-back")
-def send_back_form(claim: str = Form(...), reason: str = Form("Other")):
-    send_back(claim, "Payments clerk", reason)
+def send_back_form(request: Request, claim: str = Form(...), reason: str = Form("Other")):
+    send_back(claim, request.headers.get("x-operator", "Payments clerk")[:40], reason)
     return RedirectResponse(f"/result/{claim}", status_code=303)
 
 
@@ -277,6 +277,11 @@ def api_gate(body: dict):
 def api_reset():
     state.update(gate=False, log=[])
     return {"ok": True}
+
+
+@site.get("/api/log")
+def api_log():
+    return state["log"]
 
 
 @site.get("/api/summary")

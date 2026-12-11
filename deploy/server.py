@@ -289,6 +289,49 @@ def api_work_pay(body: dict):
     return {**r, "worker_reason": d["reason"]}
 
 
+screens: dict = {}
+
+
+@web.post("/api/work/screen")
+def api_work_screen(body: dict):
+    """The browser agent handles the next claim by clicking through the payment system. Pictures are kept for the page to show."""
+    if not _key():
+        return {"ok": False, "error": "No model key on this server, so the browser agent cannot run."}
+    claim = body.get("claim") or next((c["claim"] for c in desk("/api/queue") if c["status"] == "in queue"), None)
+    if not claim:
+        return {"ok": False, "error": "Nothing is left in the queue."}
+    learned = flow["learned"] or body.get("learned") or {}
+    rid = f"s{int(time.time() * 1000)}"
+    run = screens[rid] = {"frames": [], "done": False, "claim": claim, "result": None, "error": None}
+
+    def go():
+        try:
+            os.environ.setdefault("FEATHERLESS_API_KEY", _key())
+            from immune import screen
+            from immune.model import LiveModel
+            model = LiveModel(model=os.getenv("IMMUNE_WORKER_MODEL", "deepseek-ai/DeepSeek-V4.1-Flash"))
+            out = screen.run(DESK_URL, claim, learned, model,
+                             lambda img, caption, kind: run["frames"].append({"img": img, "caption": caption, "kind": kind}),
+                             finished=lambda: any(c["claim"] == claim and c["status"] != "in queue" for c in desk("/api/queue")))
+            status = next((c["status"] for c in desk("/api/queue") if c["claim"] == claim), "in queue")
+            entry = next((e for e in reversed(desk("/api/log")) if e["claim"] == claim), {}) if status != "in queue" else {}
+            run["result"] = {**out, "status": status, "reason": entry.get("reason", "")}
+        except Exception as exc:  # noqa: BLE001
+            run["error"] = str(exc)[:200]
+        run["done"] = True
+
+    threading.Thread(target=go, daemon=True).start()
+    return {"ok": True, "run": rid, "claim": claim}
+
+
+@web.get("/api/work/screen/{rid}")
+def api_work_screen_frames(rid: str, since: int = 0):
+    run = screens.get(rid)
+    if not run:
+        return {"ok": False, "error": "No such run."}
+    return {"ok": True, "frames": run["frames"][since:], "done": run["done"], "result": run["result"], "error": run["error"], "claim": run["claim"]}
+
+
 @web.post("/api/work/held")
 def api_work_held(body: dict):
     """The person's own decision on a held payment, passed to the payment system."""

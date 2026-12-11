@@ -230,6 +230,16 @@ table.fit td:first-child,table.fit th:first-child,table.fit td:last-child{white-
 .hold{color:#B25E09}
 .heldbtns{display:flex;gap:8px;margin-top:8px}.heldbtns button{padding:5px 12px;font-size:13.5px;border-radius:8px}
 table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
+.bwin{border:1px solid #DCE1E8;border-radius:14px;overflow:hidden;margin:18px 0 6px;background:#fff;box-shadow:0 10px 30px rgba(40,60,100,.08)}
+.bbar{display:flex;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--line);background:#FBFBFA;font-weight:500;font-size:14.5px}
+.bbar i{width:10px;height:10px;border-radius:50%;display:block}.bbar span:first-of-type{margin-left:8px}
+.bbar .chip{margin-left:auto;font-size:13px;color:var(--good);background:var(--goodbg);padding:3px 10px;border-radius:7px}.bbar .chip.hold{color:#B25E09;background:#FDF1E0}
+.bbody{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr)}
+.bshot{background:#EEF2F7;padding:12px;border-right:1px solid var(--line)}.bshot img{display:block;width:100%;border-radius:8px;border:1px solid #DCE1E8;min-height:200px;background:#fff}
+.bside{padding:14px 16px}
+@media (max-width:1100px){.bbody{grid-template-columns:1fr}}
+.benchp{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 28px 20px}
+.benchp td,.benchp th{padding:12px 14px 12px 0;font-size:15.5px}.benchp th{font-size:13px}.benchp p{color:var(--soft);font-size:15px;line-height:1.5;max-width:86ch;margin:16px 0 0}
 </style>
 
 <section id="welcome">
@@ -275,16 +285,22 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
           <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good">144 of 144</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 15,452 normal ones held</span></div></div></div>
         </div><div class="txt"><i>04</i><h3>Backtest the rule</h3><p>Code, not an agent, runs each proposed rule against every past record and keeps the one that stops the most and blocks the least.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini line"><span>New cases planted</span><span>100</span></div>
-          <div class="mini line"><span>Got past the rule</span><em>0</em></div>
-          <div class="mini line"><span>Your real data</span><span>Untouched</span></div>
-        </div><div class="txt"><i>05</i><h3>Attack it</h3><p>Attacker agents plant new bad cases on a safe copy of the data and try to get them past the rule.</p></div></div>
+          <div class="mini"><small>Attacker 3 tried</small>"Still open, but the end date is stored as blank text."</div>
+          <div class="mini line"><span>Round 1</span><span style="color:var(--bad)">Beat the rule</span></div>
+          <div class="mini line"><span>Round 2, after the fixer's repair</span><em>Rule held</em></div>
+        </div><div class="txt"><i>05</i><h3>Attack it</h3><p>Five attacker agents design cases to beat the rule, planted on a safe copy of the data. When one gets through, a fixer agent repairs the rule and they try again.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="mini"><small>Immune asks</small>Hold a payment while an investigation is open?<div class="yn"><b>Yes</b><b>No</b></div></div>
           <div class="mini line"><span>CM000869</span><em>Paid</em></div>
           <div class="mini line"><span>CM002575</span><em style="color:var(--soft)">Sent back</em></div>
-        </div><div class="txt"><i>06</i><h3>Ask you, then do the work</h3><p>Immune asks before any rule changes. Then its agents do the job and show you every decision.</p></div></div>
+        </div><div class="txt"><i>06</i><h3>Ask you, then do the work</h3><p>Immune asks before any rule changes. Then an agent does the job in your real system, clicking through the same screens you used.</p></div></div>
     </div>
+    <h2 style="margin-top:72px">Measured, not claimed</h2>
+    <div class="benchp"><table><thead><tr><th>Problem hidden in the insurer's history</th><th class="num">Runs</th><th class="num">Clean rule found</th><th class="num">Bad payments caught</th><th class="num">Good ones held by mistake</th><th class="num">Time</th></tr></thead><tbody>
+      <tr><td>Paid while a fraud investigation was open</td><td class="num">5</td><td class="num good">5 of 5</td><td class="num">144 of 144</td><td class="num">0</td><td class="num">42 s</td></tr>
+      <tr><td>Paid into a bank account shared by a ring</td><td class="num">5</td><td class="num">0 of 5</td><td class="num">180 of 180</td><td class="num">369</td><td class="num">73 s</td></tr>
+      <tr><td>Paid after a manual override</td><td class="num">5</td><td class="num">0 of 5</td><td class="num">2 of 31</td><td class="num">626</td><td class="num">37 s</td></tr></tbody></table>
+      <p>15 full runs with the real agents on 15,596 past payments, nothing tuned between runs. Immune proved a clean rule for one problem. For the other two it could not, said so, and handed the decision to a person. In 15 of 15 runs it never switched on a rule that holds good payments.</p></div>
   </div></div>
 </section>
 
@@ -343,7 +359,6 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 
     <section class="page" id="p-work">
       <h1 class="t">Put it to work</h1>
-      <p class="lede">Immune now does the job itself, on the real queue in the system you recorded.</p>
       <div class="panel" id="workBody"></div>
     </section>
   </main>
@@ -552,9 +567,25 @@ async function answer(d){S.answered=true;status(false,"Agents finished");const r
   tell(`<strong>You</strong> ${d==="yes"?"approved the rule. Immune will hold these records and ask a person each time.":"rejected the rule. Immune keeps doing the job as you taught it."}`);decision();
   if(d==="yes"){lit("questioner","You said yes",true);wire("questioner","worker");$("st-worker").textContent="Ready, with the rule"}else{lit("questioner","You said no");appear("worker");$("st-worker").textContent="Ready, as taught"}}
 function toWork(){$("workBody").innerHTML=`<div class="banner ${answerState==="yes"?"yes":"no"}" style="margin-top:0">${answerState==="yes"?"The rule you approved is on in the payment system.":"No rule is on. Immune will do the job exactly as you taught it."}</div>
-  <p style="margin:0 0 4px">The worker reads each claim the way you did, decides the way you taught it, and the rule you approved is enforced by the payment system itself.</p>
-  <div class="actions"><button class="primary" id="workBtn" onclick="work()">Let Immune work today's queue</button><button onclick="copyAgent()">What would a copying agent have done?</button><a class="btn" href="__DESK_URL__/log" target="_blank" rel="noopener">Open the payment system's list</a></div>
-  <div id="workTotals"></div><div id="copyResult"></div><div id="heldBox"></div><div id="workResult"></div>`;go("work")}
+  <div class="actions" style="margin-top:14px"><button class="primary" id="screenBtn" onclick="watchScreen()">Watch Immune do the next claim on screen</button><button id="workBtn" onclick="work()">Let Immune work the rest of the queue</button><button onclick="copyAgent()">What would a copying agent have done?</button><a class="btn" href="__DESK_URL__/log" target="_blank" rel="noopener">Open the payment system's list</a></div>
+  <div id="screenBox"></div><div id="workTotals"></div><div id="copyResult"></div><div id="heldBox"></div><div id="workResult"></div>`;go("work")}
+async function watchScreen(){const b=$("screenBtn");b.disabled=true;
+  const r=await post("/api/work/screen",{learned});if(!r.ok){$("screenBox").innerHTML=`<div class="note warn">${esc(r.error)}</div>`;b.disabled=false;return}
+  appear("worker");lit("worker","Working in the browser");status(true,"Browser agent working");
+  $("screenBox").innerHTML=`<div class="bwin"><div class="bbar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span>Harbourline payment system, operated by Immune</span><span class="chip" id="scChip">Working on ${r.claim}</span></div>
+    <div class="bbody"><div class="bshot"><img id="scImg" alt="The payment system as the agent sees it"></div><div class="bside"><div class="sidelabel" style="padding:0 0 8px">What the agent is doing</div><ol class="story" id="scLog" style="max-height:340px"></ol></div></div></div><div id="scResult"></div>`;
+  let n=0,i=0;
+  while(true){const f=await (await fetch(`/api/work/screen/${r.run}?since=${n}`)).json();if(!f.ok)break;
+    for(const x of f.frames){n++;if(x.img)$("scImg").src=x.img;
+      if(x.kind==="act"||x.kind==="look"){const li=document.createElement("li");li.className="new";$("scLog").querySelectorAll("li.new").forEach(l=>l.classList.remove("new"));li.innerHTML=`<span class="n">${++i}</span><div><p>${esc(x.caption)}</p><div class="sub"></div></div>`;$("scLog").appendChild(li);$("scLog").scrollTop=1e6}
+      if(x.kind==="why"){const l=$("scLog").lastElementChild;if(l)l.querySelector(".sub").textContent=x.caption}
+      await new Promise(z=>setTimeout(z,x.img?650:150))}
+    if(f.done&&!f.frames.length){const res=f.result,st=res&&res.status;
+      $("scChip").textContent=f.error?"Stopped":st==="paid"?"Paid":st==="held"?"Held for you":st==="sent back"?"Sent back":"Left in the queue";$("scChip").className="chip"+(st==="held"?" hold":"");
+      $("scResult").innerHTML=f.error?`<div class="note warn">The browser agent stopped: ${esc(f.error)}</div>`:
+        `<div class="banner ${st==="paid"?"yes":"no"}">${r.claim}: ${st==="paid"?"paid by the agent, clicking through the same screens you used.":st==="held"?"the agent pressed Issue payment, and the rule you approved held it. "+esc(res.reason)+".":st==="sent back"?"sent back to the claims team. "+esc(res.reason)+".":"the agent stopped without finishing, so the claim is still in the queue."} ${res?res.actions.length+" actions in "+res.seconds+" seconds.":""}</div>`;
+      lit("worker",`Handled ${r.claim} on screen`,true);status(false,"Browser agent finished");b.disabled=false;b.textContent="Watch it do the next claim";break}
+    await new Promise(z=>setTimeout(z,400))}}
 async function work(){$("workBtn").disabled=true;appear("worker");lit("worker","Working the queue");status(true,"Worker handling claims");
   const q=(await (await fetch("/api/work/queue")).json()).filter(c=>c.status==="in queue"||c.status==="approved");let paid=0,held=0,back=0;
   $("workResult").innerHTML=`<table><thead><tr><th>Claim</th><th>Payee</th><th class="num">Amount</th><th>Result</th><th>Why</th></tr></thead><tbody id="workRows"></tbody></table>`;

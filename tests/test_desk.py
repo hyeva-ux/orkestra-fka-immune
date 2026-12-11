@@ -162,3 +162,15 @@ def test_a_claim_leaves_the_queue_once_dealt_with():
     assert f'id="open-{GOOD[0]}"' in client.get("/").text
     pay(GOOD[0], "clerk")
     assert f'id="open-{GOOD[0]}"' not in client.get("/").text and GOOD[0] in client.get("/log").text
+
+
+def test_browser_agent_must_look_where_the_expert_looked():
+    from immune.screen import looked_first
+    steps = ["Open the payment queue.", "Open claim CM000869.", "Check the Decision tab and confirm the claim is approved.",
+             "Check the Bank account tab.", "Click Issue payment.", "Return to the payment queue and open claim CM002575.",
+             "Check the Decision tab and see it is under review.", "Select 'No decision yet' and send the claim back to the claims team."]
+    things = [{"kind": "a", "label": x} for x in ("Payment queue", "Payments and returns", "Decision", "Bank account")] + [
+        {"kind": "button", "label": "Issue payment"}, {"kind": "button", "label": "Send back to claims team"}]
+    assert looked_first(steps, things, "Issue payment", {"payment queue"}) == ["Decision", "Bank account"]
+    assert looked_first(steps, things, "Send back to claims team", {"payment queue"}) == ["Decision"]
+    assert looked_first(steps, things, "Issue payment", {"payment queue", "decision", "bank account"}) == []
