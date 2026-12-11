@@ -511,11 +511,20 @@ function apply(e){
     if(!S.best||g.f>S.best.f){S.best={...g};for(const p of $("pips-detectives").children)if(p.classList.contains("best"))p.className="ok";pip("detectives",k-1,"best")}
     $("st-detectives").textContent=`Best guess: Detective ${S.best.d}`;
     if(S.roundLi)S.roundLi.querySelector(".sub").innerHTML=`Best so far, from Detective ${S.best.d}: “${esc(cap(S.best.why))}”. Checked on every record, it catches <strong>${S.best.stopped} of ${S.flagged}</strong> and wrongly holds <strong>${S.best.wrong.toLocaleString()}</strong> normal ones.`}
-  if(e.kind==="rule"&&e.code){S.rule=e.text;lit("fixer","Wrote the rule",true);wire("conductor","fixer");tell(`<strong>Fixer</strong> turned the best guess into a rule.`,esc(e.text))}
-  if(e.kind==="attack"){appear("attackers");if(S.atk%5===0)for(let i=0;i<5;i++)pip("attackers",i,"think");pip("attackers",S.atk%5,e.won?"won":"best");S.atk++;if(e.won)S.won++;
-    lit("attackers",`${S.atk} tries, ${S.won} got through`,!S.won);wire("fixer","attackers");wire("attackers","scoring");
-    const txt=`<strong>Attackers</strong> tried to beat the rule ${S.atk} times, each with new fake records planted on a safe copy. ${S.won?`They got through ${S.won} times.`:"The rule held every time."}`;
-    if(S.atkLi)S.atkLi.querySelector("p").innerHTML=txt;else S.atkLi=tell(txt,"Nothing is planted in the real records.")}
+  if(e.kind==="rule"&&e.repaired){lit("fixer","Repaired the rule",true);wire("attackers","fixer");tell(`<strong>Fixer</strong> repaired the rule so that attack no longer works.`,esc(e.text.replace(/^Repaired the rule: /,"")))}
+  else if(e.kind==="rule"&&e.code){S.rule=e.text;lit("fixer","Wrote the rule",true);wire("conductor","fixer");tell(`<strong>Fixer</strong> turned the best guess into a rule.`,esc(e.text))}
+  else if(e.kind==="rule"){lit("fixer","Could not repair it");tell(`<strong>Fixer</strong> could not repair the rule.`,esc(e.text))}
+  const dr=e.agent==="conductor"&&e.text.match(/^Duel round (\d+): (\d+) attackers design/);
+  if(dr){S.duel=+dr[1];S.roundWon=0;appear("attackers");lit("conductor",`Asked the attackers, round ${dr[1]}`);wire("conductor","attackers");for(let i=0;i<5;i++)pip("attackers",i,"think");$("st-attackers").textContent="Designing attacks";
+    tell(`<strong>Conductor</strong> asked five attackers to design cases that beat the rule${S.duel>1?", again, against the repaired rule":""}.`,"Each case is planted on a safe copy. Nothing is planted in the real records.")}
+  const de=e.agent==="conductor"&&e.text.match(/^Duel round (\d+): (\d+) of/);
+  if(de){lit("conductor",+de[2]?"Sent the rule back to the fixer":"The rule survived");if(+de[2])wire("conductor","fixer");
+    tell(+de[2]?`<strong>Conductor</strong> sent the rule back to the fixer: ${de[2]} of 5 attackers beat it.`:`<strong>Conductor</strong> closed the duel: no attacker could beat the rule this round.`)}
+  const at=+(e.agent.match(/^attacker (\d)/)||[])[1];
+  if(at&&e.kind!=="attack"){pip("attackers",at-1,"out")}
+  if(e.kind==="attack"&&at){appear("attackers");pip("attackers",at-1,e.won?"won":"best");S.atk+=e.cases||1;if(e.won){S.won++;S.roundWon++}
+    lit("attackers",S.roundWon?`${S.roundWon} beat the rule this round`:"The rule is holding",!S.roundWon);wire("attackers","scoring");
+    tell(`<strong>Attacker ${at}</strong> tried: ${esc(cap((e.story||"a new case").replace(/\.$/,"")))}.`,e.won?"This beat the rule.":"The rule got it right.")}
   if(e.kind==="backtest"){const m=e.text.match(/stopped (\d+) of (\d+).*wrongly blocked ([\d,]+) of ([\d,]+)/)||[];S.bt={stopped:m[1],flagged:m[2],wrong:m[3],normal:m[4]};
     lit("scoring","Tested the final rule",true);wire("scoring","records");
     tell(`<strong>Scoring code</strong> tested the final rule on all of history: it would have held <strong>${m[1]} of ${m[2]}</strong> flagged records and <strong>${m[3]}</strong> of ${m[4]} normal ones.`)}

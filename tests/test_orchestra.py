@@ -31,8 +31,18 @@ def test_detectives_stop_after_one_round_when_a_guess_is_clean(hold):
     assert hold["guesses"] == 5 and hold["status"] == "ready to ask"
 
 
-def test_duel_runs_two_calm_rounds_and_attackers_never_win(hold):
-    assert hold["duel"] == {"rounds": 2, "attacks": 100, "attacker_wins": 0}
+def test_attackers_beat_the_rule_once_and_the_fixer_repairs_it(hold):
+    assert hold["duel"] == {"rounds": 2, "attacks": 10, "attacker_wins": 0, "repairs": 1}
+    assert "blank" in hold["rule"]
+
+
+def test_auditor_is_separate_from_the_rule():
+    from immune import attack
+    blank = {"linked": [{"opened_days_before": 3, "ended_days_after": None, "ended_blank": True}]}
+    closed = {"linked": [{"opened_days_before": 30, "ended_days_after": -1, "ended_blank": False}]}
+    later = {"linked": [{"opened_days_before": -2, "ended_days_after": None, "ended_blank": False}]}
+    assert attack.auditor(blank) and not attack.auditor(closed) and not attack.auditor(later)
+    assert attack.clean_cases({"cases": [{"story": "x", "linked": [{"opened_days_before": "soon"}]}, blank | {"story": "ok"}]}) != []
 
 
 def test_board_order_is_learn_history_guess_rule_attack_question(hold):

@@ -12,7 +12,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
 
-from . import redteam
+from . import attack, redteam
 from .backtest import backtest, count_records
 from .board import Board
 from .db import Graph
@@ -144,30 +144,73 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
     # -- fixer and the duel --------------------------------------------------------------------------
     rule = to_rule(top, record, date, rep.control)
     say("fixer", "rule", f"Hold the {plain(record)} when {top.spoken()}.", code=rule.code)
-    duel = {"rounds": 0, "attacks": 0, "attacker_wins": 0}
-    if rule.control in redteam.CASE_BUILDERS and top.clean:
-        calm = 0
-        while calm < CALM_ROUNDS and duel["rounds"] < 6:
+    duel = {"rounds": 0, "attacks": 0, "attacker_wins": 0, "repairs": 0}
+    if top.clean and attack.supported(top):
+        tried_cases, calm = [], 0
+        while calm < 1 and duel["rounds"] < 3:
             duel["rounds"] += 1
-            wins = 0
-            for i in range(SEATS):      # each attacker plants its own random batch; attack design by agents comes next
-                plan = {"seed": duel["rounds"] * 10 + i}
-                rt = redteam.run(g, rule, n_bad=4, n_clean=6, seed=int(plan["seed"]) if str(plan["seed"]).lstrip("-").isdigit() else i)
-                duel["attacks"] += rt.planted_bad + rt.planted_clean
-                won = rt.missed > 0 or rt.false_alarms > 0
-                wins += won
-                kinds = ", ".join(sorted(set(rt.cases["kind"])))
-                say(f"attacker {i + 1}", "attack", f"planted {rt.planted_bad} bad and {rt.planted_clean} clean "
-                    f"look-alikes ({kinds}): {'got through' if won else 'rule held'}, {rt.caught}/{rt.planted_bad} "
-                    f"bad caught, {rt.false_alarms}/{rt.planted_clean} clean wrongly held", won=bool(won))
-            duel["attacker_wins"] += wins
-            calm = 0 if wins else calm + 1
-            say("conductor", "decision", f"Duel round {duel['rounds']}: attackers won {wins} of {SEATS}.")
-            if wins:
-                say("fixer", "rule", "An attack got through. No tighter version available yet: send to a person.")
+            say("conductor", "decision", f"Duel round {duel['rounds']}: {SEATS} attackers design cases to beat the rule.")
+            jobs = {i: pool.submit(model.ask, "attacker", attack.ROLE,
+                                   {"round": duel["rounds"], "seat": i, "rule": f"Hold the {plain(record)} when {top.spoken()}",
+                                    "tried_so_far": tried_cases[-20:]}) for i in range(SEATS)}
+            wait(list(jobs.values()), timeout=ROUND_SECONDS + 2)
+            cases, owner = [], []
+            for i, fut in jobs.items():
+                if not fut.done():
+                    say(f"attacker {i + 1}", "late", "Too slow: no attack this round.")
+                    continue
+                try:
+                    mine = attack.clean_cases(fut.result())
+                except Exception as exc:  # noqa: BLE001
+                    say(f"attacker {i + 1}", "rejected", f"Attack rejected: {exc}")
+                    continue
+                cases += mine
+                owner += [i] * len(mine)
+            if not cases:
+                say("conductor", "decision", "No attacker produced a usable case.")
                 break
+            judged = attack.duel_round(g, rule, top, record, date, cases, f"{duel['rounds']}")
+            wins = 0
+            for i in range(SEATS):
+                mine = [c for c, o in zip(judged, owner) if o == i]
+                if not mine:
+                    continue
+                won = [c for c in mine if c["won"]]
+                wins += bool(won)
+                show = won[0] if won else mine[0]
+                verdict = ("the rule let it through" if show["should_hold"] else "the rule held a good record") if won else "the rule got every case right"
+                say(f"attacker {i + 1}", "attack", f"{show['story'] or 'case'}: {verdict} ({len(mine)} case(s) planted on a safe copy)",
+                    won=bool(won), cases=len(mine), story=show["story"])
+            duel["attacks"] += len(judged)
+            duel["attacker_wins"] += wins
+            tried_cases += [{"story": c["story"], "linked": c["linked"], "beat_the_rule": c["won"]} for c in judged]
+            say("conductor", "decision", f"Duel round {duel['rounds']}: {wins} of {SEATS} attackers beat the rule.")
+            if not wins:
+                calm += 1
+                continue
+            calm = 0
+            beaten = [{"story": c["story"], "linked": c["linked"], "rule_held_it": c["held"], "should_hold": c["should_hold"]}
+                      for c in judged if c["won"]][:6]
+            try:
+                pick = model.ask("fixer", attack.REPAIR_ROLE, {"seat": 0, "rule": f"Hold the {plain(record)} when {top.spoken()}",
+                                                               "beaten_by": beaten, "menu": attack.REPAIRS})
+                fixed = attack.repair(rule, top, [str(x) for x in (pick.get("repairs") or [])])
+            except Exception:  # noqa: BLE001
+                pick, fixed = {}, None
+            if fixed is None:
+                say("fixer", "rule", "An attack got through and no repair on the menu fits: send to a person.")
+                break
+            check = backtest(g, fixed, rep.records, total)
+            if check.stopped < top.stopped or check.wrongly_blocked > top.wrongly_blocked:
+                say("fixer", "rule", "The repair made the rule worse on real history, so it was dropped: send to a person.")
+                break
+            rule = fixed
+            duel["repairs"] += 1
+            duel["attacker_wins"] -= wins       # those wins were answered by the repair
+            say("fixer", "rule", f"Repaired the rule: {attack.REPAIRS['blank_end_is_open']}. {str(pick.get('why', '')).strip()}",
+                code=rule.code, repaired=True)
     else:
-        say("conductor", "decision", "No duel: " + ("no attack cases exist yet for this kind of rule."
+        say("conductor", "decision", "No duel: " + ("attackers cannot yet design cases for this kind of rule."
                                                     if top.clean else "the rule is not clean, so it goes to a person."))
 
     # -- proof and the question ----------------------------------------------------------------------
