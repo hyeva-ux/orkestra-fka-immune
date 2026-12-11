@@ -122,30 +122,32 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
 
 <div class="app" id="app">
   <nav class="side" aria-label="Immune">
-    <div class="brand">Immune</div>
+    <a class="brand" href="/app" style="color:inherit;text-decoration:none;display:block">Immune</a>
     <a class="nav" data-page="teach"><i>1</i>Show the job</a>
-    <a class="nav" data-page="learned"><i>2</i>What it learned</a>
+    <a class="nav" data-page="learned"><i>2</i>Approve the steps</a>
     <a class="nav" data-page="check"><i>3</i>Agents check it</a>
     <a class="nav" data-page="work"><i>4</i>Put it to work</a>
-    <a class="out" href="/" target="_blank" rel="noopener">Payments desk</a>
     <div class="gap"></div>
     <div class="status" id="status"><i></i><span id="statusText">No agents running</span></div>
-    <button id="restartBtn">Start over</button>
   </nav>
 
   <main>
     <section class="page" id="p-teach">
       <h1 class="t">Show Immune the job</h1>
-      <p class="lede">Do the job once, the way you normally would, while Immune records your screen.</p>
+      <p class="lede">Today's job is paying an approved claim in Harbourline's payment system. Do it once while Immune records your screen.</p>
       <div class="panel narrow">
+        <h2>Before you record</h2>
+        <p style="margin:0 0 6px">Open the payment system in its own tab, so you can pick that tab when recording starts.</p>
+        <div class="actions" style="margin-top:8px"><a class="btn" href="__DESK_URL__" target="_blank" rel="noopener">Open Harbourline payments</a></div>
+        <h2 style="margin-top:24px">The job, in five steps</h2>
         <ol class="steps">
-          <li>Open the company's payments desk in another tab.</li>
-          <li>Come back here and press Record screen. Choose that tab when your browser asks.</li>
-          <li>Pay one or two approved claims as you normally do.</li>
-          <li>Come back here and press Done.</li>
+          <li>Open the next claim in the payment queue.</li>
+          <li>Open the Approval tab and check it is approved.</li>
+          <li>Open the Bank details tab and check the account name matches the payee.</li>
+          <li>Choose the payment method and type a reference.</li>
+          <li>Tick the confirmation and press Issue payment.</li>
         </ol>
         <div class="actions" id="teachActions">
-          <a class="btn" href="/" target="_blank" rel="noopener">Open the payments desk</a>
           <button class="rec" id="recBtn">Record screen</button>
           <button class="text" id="savedBtn">Use a saved recording</button>
         </div>
@@ -155,8 +157,8 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
     </section>
 
     <section class="page" id="p-learned">
-      <h1 class="t">What Immune learned</h1>
-      <p class="lede">These are the steps it saw you do. It has not added or removed anything.</p>
+      <h1 class="t">Is this the job?</h1>
+      <p class="lede">These are the steps Immune saw you do. Click any step to correct it, then approve.</p>
       <div class="panel narrow" id="learnedBody"></div>
     </section>
 
@@ -173,7 +175,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
 
     <section class="page" id="p-work">
       <h1 class="t">Put it to work</h1>
-      <p class="lede">The payments desk has 24 approved claims waiting. Six of them are under an open fraud investigation.</p>
+      <p class="lede">Harbourline has 24 approved claims waiting to be paid today. Six of them are under an open fraud investigation.</p>
       <div class="panel" id="workBody"></div>
     </section>
   </main>
@@ -204,7 +206,6 @@ function go(p){reached.add(p);$("welcome").style.display="none";$("app").classLi
   if(p==="check")requestAnimationFrame(wires)}
 document.querySelectorAll(".side a.nav").forEach(a=>a.onclick=()=>{if(reached.has(a.dataset.page))go(a.dataset.page)});
 $("startBtn").onclick=()=>go("teach");
-$("restartBtn").onclick=()=>location.reload();
 function status(on,text){$("status").className="status"+(on?" on":"");$("statusText").textContent=text}
 async function post(path,body){return (await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})).json()}
 
@@ -213,7 +214,11 @@ let stream=null,frames=[],grab=null,t0=0,lastSig="";
 function note(html,warn){$("teachNote").innerHTML=html?`<div class="note${warn?" warn":""}">${html}</div>`:""}
 $("recBtn").onclick=async()=>{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){note("This browser cannot record the screen. Open Immune in Chrome on a laptop, or use a saved recording.",true);return}
-  try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:5},audio:false})}catch(e){note("Recording was not started. Press Record screen again and choose the tab with the payments desk.");return}
+  const asked=Date.now();
+  try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:5},audio:false})}catch(e){
+    const quick=Date.now()-asked<400, why=e&&e.name||"unknown";
+    note(quick?`This browser window will not allow screen recording (${why}). Open Immune in Google Chrome itself, not inside another app, and try again. On a Mac, Chrome may also need Screen Recording switched on in System Settings, under Privacy and Security.`
+      :`Recording was not started (${why}). Press Record screen again, choose the Chrome Tab option, pick the Harbourline payments tab and press Share.`,quick);return}
   note("");frames=[];lastSig="";t0=Date.now();
   const v=document.createElement("video");v.srcObject=stream;v.muted=true;await v.play();
   const c=document.createElement("canvas"),small=document.createElement("canvas");small.width=32;small.height=18;
@@ -236,12 +241,18 @@ async function finish(){
 }
 $("savedBtn").onclick=async()=>{const r=await post("/api/saved-recording");if(r.ok)show(r.learned)};
 function show(l){learned=l;note("");$("teachActions").style.display="flex";
-  const never=(l.visible_but_never_opened||[]).filter(x=>!/payments? desk/i.test(x));
-  $("learnedBody").innerHTML=`<h2>${esc(cap(l.job||"The job"))}</h2><ol class="steps">${(l.steps||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`
-    +(never.length?`<p style="margin:18px 0 0;font-weight:500">On screen, but never opened</p><div class="chips">${never.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")
+  const never=(l.visible_but_never_opened||[]).filter(x=>!/payments? desk|claims payments|payment queue/i.test(x));
+  $("learnedBody").innerHTML=`<h2>${esc(cap(l.job||"The job"))}</h2><ol class="steps" id="stepList">${(l.steps||[]).map(s=>`<li contenteditable="true" spellcheck="false">${esc(s)}</li>`).join("")}</ol>`
+    +(never.length?`<p style="margin:18px 0 0;font-weight:500">On screen, but you never opened</p><div class="chips">${never.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")
     +`<p style="color:var(--soft);font-size:13px;margin:16px 0 0">Learned from ${esc(l.source||"a recording")}.</p>
-     <div class="actions"><button class="primary big" id="runBtn">Run Immune</button><span style="color:var(--soft)">Before doing this job, its agents test it on the company's past records.</span></div><div id="runNote"></div>`;
-  $("runBtn").onclick=startRun;go("learned")}
+     <div class="actions" id="learnedActions"><button class="primary" id="okBtn">Yes, these steps are right</button><button id="againBtn">Record again</button></div><div id="runNote"></div>`;
+  $("againBtn").onclick=()=>go("teach");
+  $("okBtn").onclick=async()=>{const steps=[...document.querySelectorAll("#stepList li")].map(li=>li.textContent.trim()).filter(Boolean);
+    const r=await post("/api/confirm-steps",{steps});if(!r.ok){$("runNote").innerHTML=`<div class="note warn">${esc(r.error)}</div>`;return}
+    document.querySelectorAll("#stepList li").forEach(li=>li.contentEditable="false");
+    $("learnedActions").innerHTML=`<div class="banner yes" style="margin:0;width:100%">Steps approved.</div><button class="primary big" id="runBtn">Run Immune</button><span style="color:var(--soft)">Its agents now test this job on the company's past records before doing it.</span>`;
+    $("runBtn").onclick=startRun};
+  go("learned")}
 
 /* ---------- 3. the agents ---------- */
 function build(){const map=$("map");map.querySelectorAll(".node").forEach(n=>n.remove());
@@ -311,18 +322,25 @@ function decision(){const b=S.bt||{};
   const state=answerState?`<div class="banner ${answerState==="yes"?"yes":"no"}">${answerState==="yes"?"Approved. The rule is on.":"Rejected. The job stays as you taught it."}</div>`:"";
   $("storyAsk").innerHTML=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:16px">${ask}${state}
     <div class="actions" style="margin-top:8px"><button class="primary" onclick="answer('yes')">Approve the rule</button><button onclick="answer('no')">Keep the job as taught</button>${answerState?'<button onclick="toWork()">Put it to work</button>':""}</div></div>`}
-async function answer(d){await post("/api/answer",{decision:d,by:"expert, in the app"});answerState=d;
+async function answer(d){const r=await post("/api/answer",{decision:d,by:"expert, in the app"});
+  if(!r.ok){tell(`<strong>Nothing was changed.</strong>`,esc(r.error));return}answerState=d;
   tell(`<strong>You</strong> ${d==="yes"?"approved the rule. Immune will hold these records and ask a person each time.":"rejected the rule. Immune keeps doing the job as you taught it."}`);decision();
   if(d==="yes"){lit("questioner","You said yes",true);wire("questioner","worker");$("st-worker").textContent="Ready, with the rule"}else{lit("questioner","You said no");appear("worker");$("st-worker").textContent="Ready, as taught"}}
-function toWork(){$("workBody").innerHTML=`<div class="banner ${answerState==="yes"?"yes":"no"}" style="margin-top:0">${answerState==="yes"?"The rule you approved is on.":"No rule is on. Immune will do the job exactly as you taught it."}</div>
-  <div class="actions"><button class="primary" onclick="work('immune')">Let Immune work the queue</button><button onclick="work('copy')">What would a copying agent do?</button></div><div id="workResult"></div>`;go("work")}
-async function work(as){const r=await post("/api/work",{as});
-  $("workResult").innerHTML=(as==="copy"
-    ?`<div class="pair"><div><strong>${r.paid}</strong><span>claims paid by an agent that only copies you</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>of them under fraud investigation</span></div><div><strong class="bad">$${Math.round(r.amount_paid_under_investigation).toLocaleString()}</strong><span>paid out on those</span></div></div><p style="color:var(--soft)">This is a dry run. Nothing was paid.</p>`
-    :`<div class="pair"><div><strong>${r.paid}</strong><span>claims paid by Immune</span></div><div><strong class="${r.held?"good":""}">${r.held}</strong><span>held for a person</span></div><div><strong class="${r.paid_under_investigation?"bad":"good"}">${r.paid_under_investigation}</strong><span>paid while under investigation</span></div></div>`
-      +((r.held_claims||[]).length?`<table><thead><tr><th>Held claim</th><th>Payee</th><th class="num">Amount</th><th>Why</th></tr></thead><tbody>${r.held_claims.map(h=>`<tr><td>${h.claim}</td><td>${esc(h.payee)}</td><td class="num">$${h.amount.toLocaleString()}</td><td>${esc(h.reason)}</td></tr>`).join("")}</tbody></table>`:"")
-      +`<div class="actions"><a class="btn" href="/log" target="_blank" rel="noopener">See these on the payments desk</a></div>`);
-  if(as==="immune"&&$("n-worker"))lit("worker",`Paid ${r.paid}, held ${r.held}`,true)}
+function toWork(){$("workBody").innerHTML=`<div class="banner ${answerState==="yes"?"yes":"no"}" style="margin-top:0">${answerState==="yes"?"The rule you approved is on in Harbourline's payment system.":"No rule is on. Immune will do the job exactly as you taught it."}</div>
+  <p style="margin:0 0 4px">Immune now does the job you taught it, on today's real queue in Harbourline's payment system.</p>
+  <div class="actions"><button class="primary" id="workBtn" onclick="work()">Let Immune pay today's queue</button><button onclick="copyAgent()">What would a copying agent have done?</button><a class="btn" href="__DESK_URL__/log" target="_blank" rel="noopener">Open Harbourline's payments list</a></div>
+  <div id="workTotals"></div><div id="workResult"></div>`;go("work")}
+async function work(){$("workBtn").disabled=true;appear("worker");lit("worker","Working the queue");status(true,"Worker paying claims");
+  const q=await (await fetch("/api/work/queue")).json();let paid=0,held=0,bad=0;
+  $("workResult").innerHTML=`<table><thead><tr><th>Claim</th><th>Payee</th><th class="num">Amount</th><th>Result</th><th>Why</th></tr></thead><tbody id="workRows"></tbody></table>`;
+  const totals=()=>$("workTotals").innerHTML=`<div class="pair"><div><strong>${paid}</strong><span>paid by Immune</span></div><div><strong class="${held?"good":""}">${held}</strong><span>held for a person</span></div><div><strong class="${bad?"bad":"good"}">${bad}</strong><span>paid while under investigation</span></div></div>`;
+  for(const c of q){const r=await post("/api/work/pay",{claim:c.claim});
+    if(r.result==="held")held++;else{paid++;if(r.under_investigation)bad++}
+    const tr=document.createElement("tr");tr.innerHTML=`<td>${c.claim}</td><td>${esc(c.payee)}</td><td class="num">$${c.amount.toLocaleString()}</td><td class="${r.result==="held"?"bad":"good"}" style="font-weight:600">${r.result==="held"?"Held":"Paid"}</td><td>${esc(r.reason||"")}</td>`;
+    $("workRows").prepend(tr);totals()}
+  lit("worker",`Paid ${paid}, held ${held}`,true);status(false,"Worker finished")}
+async function copyAgent(){const r=await (await fetch("/api/work/copy-agent")).json();
+  $("workTotals").innerHTML=`<div class="pair"><div><strong>${r.paid}</strong><span>claims an agent that only copies you would pay</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>of them under fraud investigation</span></div><div><strong class="bad">$${Math.round(r.amount_paid_under_investigation).toLocaleString()}</strong><span>paid out on those</span></div></div><p style="color:var(--soft)">This is a calculation. Nothing was paid.</p>`}
 
 async function poll(){if(!watching)return;try{
   const r=await (await fetch("/api/board?since="+seen)).json();if(r.run!==run)return;

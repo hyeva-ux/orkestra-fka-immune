@@ -1,0 +1,237 @@
+"""The Immune app: one page, the agents, and TuringDB with the insurer's records.
+
+The company's payment system is a different website (deploy/payments.py). Immune reaches it over
+HTTP at DESK_URL, the way it would reach a real customer system.
+
+    DESK_URL=http://127.0.0.1:8766 uvicorn deploy.server:web --port 8765
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.responses import HTMLResponse, RedirectResponse
+
+ROOT = Path(__file__).parent.parent
+DESK_URL = os.getenv("DESK_URL", "http://127.0.0.1:8766").rstrip("/")
+FINDING_FOR_JOB = "f_hold"      # which flagged records this job is tested against. One job, one set, for now.
+
+web = FastAPI(title="Immune")
+lock, db_lock = threading.Lock(), threading.Lock()
+board = {"run": 0, "entries": [], "running": False}     # the orchestra's shared board
+flow = {"learned": None, "confirmed": False, "db": "starting", "note": "", "question": None, "answer": None}
+
+
+def desk(path: str, body: dict | None = None):
+    """Call the company's payment system."""
+    req = urllib.request.Request(DESK_URL + path, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Content-Type": "application/json"}, method="POST" if body is not None else "GET")
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.load(resp)
+
+
+def _key() -> str | None:
+    k = os.getenv("FEATHERLESS_API_KEY") or os.getenv("IMMUNE_MODEL_KEY")
+    if k and k != "missing":
+        return k
+    from immune.model import _key_from_file
+    return _key_from_file()
+
+
+# ---- the company's records ---------------------------------------------------------------------------
+def _db_has_graph() -> bool:
+    from immune.db import Graph
+    try:
+        return int(Graph("insurance_claims").q("MATCH (p:ClaimPayment) RETURN count(p) AS n").iloc[0]["n"]) > 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def ensure_db() -> bool:
+    """Start TuringDB in this container and load the insurer, once. True when the records answer."""
+    with db_lock:
+        if _db_has_graph():
+            flow["db"] = "ready"
+            return True
+        data, log = Path(os.getenv("IMMUNE_DATASETS", "/root/datasets")), []
+        try:
+            r = subprocess.run(["turingdb", "start", "-turing-dir", str(data / ".turing"), "-p", "6666", "-i", "127.0.0.1", "-demon"],
+                               cwd=data, capture_output=True, text=True, timeout=60)
+            log.append("start: " + (r.stdout + r.stderr)[-150:])
+            time.sleep(4)
+            r = subprocess.run([sys.executable, "scripts/load_graphs.py", "--port", "6666", "insurance_claims"],
+                               cwd=data, capture_output=True, text=True, timeout=600)
+            log.append("load: " + (r.stdout + r.stderr)[-300:])
+        except Exception as exc:  # noqa: BLE001
+            log.append(f"error: {exc}")
+        ok = _db_has_graph()
+        flow["db"], flow["note"] = ("ready", "") if ok else ("failed", " | ".join(log)[-600:])
+        return ok
+
+
+def _warm():
+    if ensure_db():
+        try:
+            from immune.db import Graph
+            from immune.discover import neighbours
+            neighbours(Graph("insurance_claims"), "ClaimPayment")
+        except Exception:  # noqa: BLE001
+            pass
+
+
+threading.Thread(target=_warm, daemon=True).start()
+
+
+# ---- pages -------------------------------------------------------------------------------------------
+@web.get("/", response_class=HTMLResponse)
+@web.get("/app", response_class=HTMLResponse)
+def app_page():
+    return HTMLResponse((Path(__file__).parent / "dashboard.html").read_text().replace("__DESK_URL__", DESK_URL))
+
+
+@web.get("/dashboard")
+def old_link():
+    return RedirectResponse("/app")
+
+
+@web.get("/api/status")
+def api_status():
+    return {"db": flow["db"], "note": flow["note"], "model": "live" if _key() else "scripted", "desk": DESK_URL,
+            "learned": flow["learned"] is not None, "running": board["running"]}
+
+
+# ---- 1 and 2: watch the recording, show what was learned -------------------------------------------------
+@web.post("/api/recording")
+def api_recording(body: dict):
+    """Frames from the browser's screen recording (JPEG data URLs). The watcher turns them into steps."""
+    frames = [f for f in body.get("frames", []) if isinstance(f, str) and f.startswith("data:image/jpeg;base64,")][:14]
+    if not frames:
+        return {"ok": False, "error": "No frames arrived. Record again, or use the saved recording."}
+    if not _key():
+        return {"ok": False, "error": "The vision model has no key on this server yet, so I cannot watch a new recording. "
+                                      "Use the saved recording for now."}
+    folder = Path(tempfile.mkdtemp(prefix="recording-"))
+    for i, f in enumerate(frames):
+        (folder / f"frame_{i:02d}.jpg").write_bytes(base64.b64decode(f.split(",", 1)[1]))
+    try:
+        os.environ.setdefault("FEATHERLESS_API_KEY", _key())
+        from immune.watcher import watch
+        learned = watch(str(folder))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"The watcher could not read the recording ({str(exc)[:120]}). Use the saved recording."}
+    learned["source"] = f"your recording, {len(frames)} screens"
+    flow.update(learned=learned, confirmed=False)
+    return {"ok": True, "learned": learned}
+
+
+@web.post("/api/saved-recording")
+def api_saved_recording():
+    learned = json.loads((ROOT / "procedures" / "learned_pay_claim.json").read_text())
+    learned["source"] = "a recording saved earlier"
+    flow.update(learned=learned, confirmed=False)
+    return {"ok": True, "learned": learned}
+
+
+@web.post("/api/confirm-steps")
+def api_confirm_steps(body: dict):
+    """The expert approves (and may correct) the steps before any agent builds on them."""
+    steps = [str(s).strip() for s in body.get("steps", []) if str(s).strip()][:20]
+    if not steps or not flow["learned"]:
+        return {"ok": False, "error": "There are no steps to approve yet."}
+    flow["learned"]["steps"] = steps
+    flow["confirmed"] = True
+    return {"ok": True, "steps": steps}
+
+
+# ---- 3: the agents -----------------------------------------------------------------------------------
+def _run_orchestra(procedure: dict, live: bool):
+    from immune.board import Board
+    from immune.model import Ensemble, ScriptedModel
+    from immune.orchestra import run
+    b = Board(sink=lambda e: board["entries"].append(json.loads(json.dumps(e, default=str))))
+    try:
+        if not ensure_db():
+            b.post("conductor", "error", "The company's records are not reachable, so nothing can be tested. " + flow["note"])
+            return
+        if live:
+            os.environ.setdefault("FEATHERLESS_API_KEY", _key())
+        res = run(procedure, FINDING_FOR_JOB, Ensemble() if live else ScriptedModel(), b)
+        if res.get("question"):
+            flow["question"] = {"job": procedure["job"], "spoken": res["question"], "if_yes": res.get("rule", "")}
+    except Exception as exc:  # noqa: BLE001
+        b.post("conductor", "error", f"The run stopped: {str(exc)[:200]}")
+    finally:
+        board["running"] = False
+
+
+@web.post("/api/run")
+def api_run(body: dict | None = None):
+    with lock:
+        if board["running"]:
+            return {"ok": False, "error": "A run is already going."}
+        learned = flow["learned"] or json.loads((ROOT / "procedures" / "learned_pay_claim.json").read_text())
+        procedure = {"job": "Pay an approved claim", "company": "insurance_claims", "record": "ClaimPayment",
+                     "date": "issued_date", "steps": learned.get("steps", [])}
+        live = bool(_key()) and not (body or {}).get("scripted")
+        board.update(run=board["run"] + 1, entries=[], running=True)
+        flow.update(question=None, answer=None)
+    try:
+        desk("/api/reset", {})
+    except Exception:  # noqa: BLE001  the payment system being down must not stop the agents from thinking
+        pass
+    threading.Thread(target=_run_orchestra, args=(procedure, live), daemon=True).start()
+    return {"ok": True, "run": board["run"], "model": "live" if live else "scripted"}
+
+
+@web.get("/api/board")
+def api_board(since: int = 0):
+    return {"run": board["run"], "running": board["running"], "entries": board["entries"][since:], "answer": flow["answer"]}
+
+
+# ---- the decision, and the work ----------------------------------------------------------------------
+@web.get("/api/question")
+def api_question():
+    q = flow["question"]
+    return {"waiting": bool(q) and flow["answer"] is None, "job": q and q["job"], "question": q and q["spoken"], "if_yes": q and q["if_yes"]}
+
+
+@web.post("/api/answer")
+def api_answer(body: dict):
+    """The expert's decision. Only a clear yes switches the rule on in the payment system."""
+    said = str(body.get("decision", "")).strip().lower()
+    decision = "yes" if said in ("yes", "y", "approve", "approved", "hold") else "no" if said in ("no", "n", "reject") else None
+    if decision is None:
+        return {"ok": False, "error": "decision must be yes or no"}
+    try:
+        on = desk("/api/gate", {"on": decision == "yes"})["gate"]
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"The payment system did not answer, so nothing was changed ({str(exc)[:80]})."}
+    flow["answer"] = {"decision": decision, "by": body.get("by", "expert"), "at": datetime.now(timezone.utc).strftime("%H:%M:%S")}
+    return {"ok": True, "decision": decision, "rule_on": on}
+
+
+@web.get("/api/work/queue")
+def api_work_queue():
+    return desk("/api/queue")
+
+
+@web.post("/api/work/pay")
+def api_work_pay(body: dict):
+    """The worker pays one claim through the payment system's own gate."""
+    return desk("/api/pay", {"claim": body["claim"], "by": "Immune worker", "method": "Bank transfer",
+                             "reference": f"{body['claim']} settlement"})
+
+
+@web.get("/api/work/copy-agent")
+def api_work_copy():
+    return desk("/api/copy-agent")
