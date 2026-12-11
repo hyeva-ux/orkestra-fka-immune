@@ -171,7 +171,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
 
     <section class="page" id="p-work">
       <h1 class="t">Put it to work</h1>
-      <p class="lede">Harbourline has 24 approved claims waiting to be paid today. Six of them are under an open fraud investigation.</p>
+      <p class="lede">Immune now does the job itself, on the real queue in the system you recorded.</p>
       <div class="panel" id="workBody"></div>
     </section>
   </main>
@@ -333,21 +333,24 @@ async function answer(d){const r=await post("/api/answer",{decision:d,by:"expert
   if(!r.ok){tell(`<strong>Nothing was changed.</strong>`,esc(r.error));return}answerState=d;
   tell(`<strong>You</strong> ${d==="yes"?"approved the rule. Immune will hold these records and ask a person each time.":"rejected the rule. Immune keeps doing the job as you taught it."}`);decision();
   if(d==="yes"){lit("questioner","You said yes",true);wire("questioner","worker");$("st-worker").textContent="Ready, with the rule"}else{lit("questioner","You said no");appear("worker");$("st-worker").textContent="Ready, as taught"}}
-function toWork(){$("workBody").innerHTML=`<div class="banner ${answerState==="yes"?"yes":"no"}" style="margin-top:0">${answerState==="yes"?"The rule you approved is on in Harbourline's payment system.":"No rule is on. Immune will do the job exactly as you taught it."}</div>
-  <p style="margin:0 0 4px">Immune now does the job you taught it, on today's real queue in Harbourline's payment system.</p>
-  <div class="actions"><button class="primary" id="workBtn" onclick="work()">Let Immune pay today's queue</button><button onclick="copyAgent()">What would a copying agent have done?</button><a class="btn" href="__DESK_URL__/log" target="_blank" rel="noopener">Open Harbourline's payments list</a></div>
+function toWork(){$("workBody").innerHTML=`<div class="banner ${answerState==="yes"?"yes":"no"}" style="margin-top:0">${answerState==="yes"?"The rule you approved is on in the payment system.":"No rule is on. Immune will do the job exactly as you taught it."}</div>
+  <p style="margin:0 0 4px">The worker reads each claim the way you did, decides the way you taught it, and the rule you approved is enforced by the payment system itself.</p>
+  <div class="actions"><button class="primary" id="workBtn" onclick="work()">Let Immune work today's queue</button><button onclick="copyAgent()">What would a copying agent have done?</button><a class="btn" href="__DESK_URL__/log" target="_blank" rel="noopener">Open the payment system's list</a></div>
   <div id="workTotals"></div><div id="workResult"></div>`;go("work")}
-async function work(){$("workBtn").disabled=true;appear("worker");lit("worker","Working the queue");status(true,"Worker paying claims");
-  const q=await (await fetch("/api/work/queue")).json();let paid=0,held=0,bad=0;
+async function work(){$("workBtn").disabled=true;appear("worker");lit("worker","Working the queue");status(true,"Worker handling claims");
+  const q=(await (await fetch("/api/work/queue")).json()).filter(c=>c.status==="in queue"||c.status==="approved");let paid=0,held=0,back=0;
   $("workResult").innerHTML=`<table><thead><tr><th>Claim</th><th>Payee</th><th class="num">Amount</th><th>Result</th><th>Why</th></tr></thead><tbody id="workRows"></tbody></table>`;
-  const totals=()=>$("workTotals").innerHTML=`<div class="pair"><div><strong>${paid}</strong><span>paid by Immune</span></div><div><strong class="${held?"good":""}">${held}</strong><span>held for a person</span></div><div><strong class="${bad?"bad":"good"}">${bad}</strong><span>paid while under investigation</span></div></div>`;
-  for(const c of q){const r=await post("/api/work/pay",{claim:c.claim});
-    if(r.result==="held")held++;else{paid++;if(r.under_investigation)bad++}
-    const tr=document.createElement("tr");tr.innerHTML=`<td>${c.claim}</td><td>${esc(c.payee)}</td><td class="num">$${c.amount.toLocaleString()}</td><td class="${r.result==="held"?"bad":"good"}" style="font-weight:600">${r.result==="held"?"Held":"Paid"}</td><td>${esc(r.reason||"")}</td>`;
-    $("workRows").prepend(tr);totals()}
-  lit("worker",`Paid ${paid}, held ${held}`,true);status(false,"Worker finished")}
+  const totals=x=>$("workTotals").innerHTML=`<div class="pair"><div><strong>${paid}</strong><span>paid</span></div><div><strong>${back}</strong><span>sent back, as you taught it</span></div><div><strong class="${held?"good":""}">${held}</strong><span>held by the rule you approved</span></div>${x||""}</div>`;
+  const one=async c=>{const r=await post("/api/work/pay",{claim:c.claim});const res=r.result==="held"?"Held":r.result==="sent back"?"Sent back":"Paid";
+    if(res==="Held")held++;else if(res==="Sent back")back++;else paid++;
+    const tr=document.createElement("tr");tr.innerHTML=`<td>${c.claim}</td><td>${esc(c.payee)}</td><td class="num">$${c.amount.toLocaleString()}</td><td style="font-weight:600" class="${res==="Paid"?"good":res==="Held"?"bad":""}">${res}</td><td>${esc(r.reason||"")}</td>`;
+    $("workRows").prepend(tr);totals()};
+  const todo=[...q];await Promise.all(Array.from({length:4},async()=>{while(todo.length)await one(todo.shift())}));
+  const s=await (await fetch("/api/work/summary")).json(),wrong=s.paid_not_approved+s.paid_name_mismatch+s.paid_under_investigation;
+  totals(`<div><strong class="${wrong?"bad":"good"}">${wrong}</strong><span>paid that should not have been</span></div>`);
+  lit("worker",`Paid ${paid}, sent back ${back}, held ${held}`,true);status(false,"Worker finished")}
 async function copyAgent(){const r=await (await fetch("/api/work/copy-agent")).json();
-  $("workTotals").innerHTML=`<div class="pair"><div><strong>${r.paid}</strong><span>claims an agent that only copies you would pay</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>of them under fraud investigation</span></div><div><strong class="bad">$${Math.round(r.amount_paid_under_investigation).toLocaleString()}</strong><span>paid out on those</span></div></div><p style="color:var(--soft)">This is a calculation. Nothing was paid.</p>`}
+  $("workTotals").innerHTML=`<div class="pair"><div><strong>${r.paid}</strong><span>claims paid by an agent that only repeats your clicks</span></div><div><strong class="bad">${r.paid_not_approved+r.paid_name_mismatch}</strong><span>not approved, or bank details in another name</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>under fraud investigation</span></div></div><p style="color:var(--soft)">This is a calculation. Nothing was paid.</p>`}
 
 async function poll(){if(!watching)return;try{
   const r=await (await fetch("/api/board?since="+seen)).json();if(r.run!==run)return;

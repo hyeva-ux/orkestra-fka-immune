@@ -90,3 +90,61 @@ def test_reset_clears_the_log_and_the_rule():
     client.post("/api/gate", json={"on": True}); pay(GOOD[0], "x")
     client.post("/api/reset", json={})
     assert state == {"gate": False, "log": []}
+
+
+# ---- claims that are not ready, and sending them back ---------------------------------------------
+from deploy.payments import DATA, MISMATCH, UNAPPROVED, send_back  # noqa: E402
+
+
+def test_five_claims_are_not_ready_and_none_of_them_is_under_investigation():
+    assert len(UNAPPROVED) == 3 and len(MISMATCH) == 2 and not (UNAPPROVED | set(MISMATCH)) & set(BAD)
+
+
+def test_the_queue_opens_with_one_ready_one_unapproved_one_mismatched():
+    a, b, c = (x["claim"] for x in DATA["claims"][:3])
+    assert a not in UNAPPROVED and a not in MISMATCH and b in UNAPPROVED and c in MISMATCH
+
+
+def test_the_queue_does_not_say_which_claims_are_ready():
+    assert "Awaiting second approval" not in client.get("/").text
+
+
+def test_approval_tab_shows_a_missing_second_approval():
+    claim = next(iter(UNAPPROVED))
+    assert "Awaiting second approval" in client.get(f"/claim/{claim}?tab=approval").text
+
+
+def test_bank_tab_shows_the_other_name():
+    claim, name = next(iter(MISMATCH.items()))
+    text = client.get(f"/claim/{claim}?tab=bank").text
+    assert name in text and CLAIMS[claim]["payee"] != name
+
+
+def test_sending_back_pays_nothing_and_records_why():
+    claim = next(iter(UNAPPROVED))
+    r = client.post("/send-back", data={"claim": claim, "reason": "Not fully approved"}, follow_redirects=True)
+    s = client.get("/api/summary").json()
+    assert "Sent back" in r.text and s["sent_back"] == 1 and s["paid"] == 0
+
+
+def test_a_sent_back_claim_cannot_then_be_paid_twice_over():
+    claim = next(iter(UNAPPROVED))
+    send_back(claim, "x", "Not fully approved")
+    assert send_back(claim, "y", "again")["result"] == "already sent back"
+
+
+def test_what_software_sees_of_a_claim_is_what_the_clerk_sees():
+    view = client.get(f"/api/claim/{BAD[0]}").json()
+    assert set(view) == {"claim", "status", "summary", "approval", "bank_details"} and "nvestigation" not in str(view)
+
+
+def test_summary_counts_payments_that_should_not_have_been_made():
+    for c in CLAIMS:
+        pay(c, "careless")
+    s = client.get("/api/summary").json()
+    assert (s["paid_not_approved"], s["paid_name_mismatch"], s["paid_under_investigation"]) == (3, 2, 6)
+
+
+def test_copy_agent_figures_match_paying_everything():
+    r = client.get("/api/copy-agent").json()
+    assert (r["paid"], r["paid_not_approved"], r["paid_name_mismatch"], r["paid_under_investigation"]) == (24, 3, 2, 6)

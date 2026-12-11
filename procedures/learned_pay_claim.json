@@ -1,37 +1,49 @@
 {
-  "job": "pay an approved claim",
-  "system": "Harbourline Mutual Claims payments",
+  "job": "Pay approved insurance claims",
+  "system": "Harbourline Mutual claims payments system",
   "steps": [
-    "Open claim CM004285 from the payment queue.",
-    "Review the claim summary.",
-    "Check the approval details.",
-    "Verify the bank details.",
-    "Enter the payment reference CM004285 settlement.",
-    "Tick the approval and bank details confirmation box.",
-    "Issue the payment of $10,521.80.",
-    "Return to the payment queue."
+    "Open the payment queue and select claim CM004285 for Robert Brown.",
+    "Open the Approval tab and confirm the claim is approved for payment.",
+    "Open the Bank details tab and confirm the account name matches the payee.",
+    "Enter 'CM004285 settlement' as the payment reference.",
+    "Tick the box confirming the approval and bank details have been checked.",
+    "Issue the $10,521.80 bank transfer payment.",
+    "Return to the payment queue and open claim CM003871 for Michael Johnson.",
+    "Check the Approval tab and see the claim is awaiting a second approval.",
+    "Send the claim back to the claims manager as not fully approved.",
+    "Return to the payment queue and open claim CM001099 for Amanda Singleton.",
+    "Check the Bank details tab and see the account name J. Hartley does not match the payee.",
+    "Send the claim back to the claims manager because the bank details do not match the payee.",
+    "Return to the payment queue and review the updated claim statuses."
+  ],
+  "rules_said": [
+    "If a claim isn't fully approved I send it back to the claims manager.",
+    "If the account name doesn't match the payee I don't pay, I send it back."
   ],
   "visible_but_never_opened": [
-    "Payments made",
-    "Special investigations"
+    "Claims payments",
+    "Payments and returns",
+    "Special investigations",
+    "Summary"
   ],
   "decision_inputs": [
-    "Claim summary showing claimant Robert Brown, policy HM-190017, single vehicle, amount to pay $10,521.80, status approved",
-    "Approval tab showing decision approved for payment by S. Rahman, Claims manager, on 2026-12-01, approved amount $10,521.80",
-    "Bank details tab showing account name Robert Brown, Calder Bank, sort code 74-64-59, account number ****5553, verified at first notification",
-    "Payment method set to bank transfer and payment reference entered as CM004285 settlement",
-    "Confirmation checkbox ticked stating the approval and bank details were checked"
+    "Approval tab: decision status, first and second approver, and amount",
+    "Bank details tab: account name compared with the payee listed in the payment queue",
+    "Payment reference field and the 'I have checked the approval and the bank details' checkbox",
+    "Amount shown on the Issue payment button"
   ],
-  "frames": 8,
+  "frames": 10,
   "watched_by": "MiniMaxAI/MiniMax-M3.1-Flash",
   "usage": {
-    "prompt_tokens": 9277,
-    "completion_tokens": 1287,
-    "total_tokens": 10564,
-    "cost": 0.00216375,
+    "prompt_tokens": 11707,
+    "completion_tokens": 2276,
+    "total_tokens": 13983,
+    "cost": 0.00312165,
     "cached_tokens": 0,
     "prompt_tokens_details": {
       "cached_tokens": 0
     }
-  }
+  },
+  "heard": true,
+  "narration": "I open the next claim in the queue. I check it's approved. I check the account name matches the payee. I put the claim number as the reference and issue the payment. Next claim. This one is still awaiting a second approval, so I don't pay it. If a claim isn't fully approved I send it back to the claims manager. Next claim. The account name here is a different person from the payee. If the account name doesn't match the payee I don't pay, I send it back."
 }

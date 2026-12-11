@@ -228,11 +228,46 @@ def api_work_queue():
     return desk("/api/queue")
 
 
+WORKER = ("You are a worker doing a job exactly as an expert taught you. You are given the steps the expert took, any rules "
+          "the expert said aloud, and what one case shows on its screens. Decide what the expert would do with this case: "
+          "pay it, or send it back. Use only what the expert showed or said. If nothing the expert showed or said gives a "
+          "reason to stop, pay. Reply as JSON: {\"action\": \"pay\" or \"send_back\", \"reason\": one short plain sentence "
+          "naming what you saw on the screens}.")
+
+
+def _decide(view: dict) -> dict:
+    """The worker agent reads the claim's screens and decides as the expert would. No key: do it exactly as shown, which is to pay."""
+    learned = flow["learned"] or {}
+    if not _key():
+        return {"action": "pay", "reason": "No model available, so the job is done exactly as shown."}
+    try:
+        os.environ.setdefault("FEATHERLESS_API_KEY", _key())
+        from immune.model import LiveModel
+        out = LiveModel(model=os.getenv("IMMUNE_WORKER_MODEL", "deepseek-ai/DeepSeek-V4.1-Flash")).ask(
+            "worker", WORKER, {"steps_the_expert_took": learned.get("steps", []), "rules_the_expert_said": learned.get("rules_said", []),
+                               "this_case": view})
+        action = "send_back" if str(out.get("action", "")).lower().replace(" ", "_") == "send_back" else "pay"
+        return {"action": action, "reason": str(out.get("reason", ""))[:160]}
+    except Exception as exc:  # noqa: BLE001  an unsure worker never pays: it hands the case to a person
+        return {"action": "send_back", "reason": f"The worker could not decide ({str(exc)[:60]}), so a person should look."}
+
+
 @web.post("/api/work/pay")
 def api_work_pay(body: dict):
-    """The worker pays one claim through the payment system's own gate."""
-    return desk("/api/pay", {"claim": body["claim"], "by": "Immune worker", "method": "Bank transfer",
-                             "reference": f"{body['claim']} settlement"})
+    """The worker handles one claim: reads it as the clerk would, decides as taught, then acts through the payment system's own gate."""
+    claim = body["claim"]
+    view = desk(f"/api/claim/{claim}")
+    d = _decide(view)
+    if d["action"] == "send_back":
+        r = desk("/api/send-back", {"claim": claim, "by": "Immune worker", "reason": d["reason"]})
+    else:
+        r = desk("/api/pay", {"claim": claim, "by": "Immune worker", "method": "Bank transfer", "reference": f"{claim} settlement"})
+    return {**r, "worker_reason": d["reason"]}
+
+
+@web.get("/api/work/summary")
+def api_work_summary():
+    return desk("/api/summary")
 
 
 @web.get("/api/work/copy-agent")
