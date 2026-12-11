@@ -19,7 +19,15 @@ DATA = json.loads((Path(__file__).parent / "desk_data.json").read_text())
 CLAIMS = {c["claim"]: c for c in DATA["claims"]}
 web = FastAPI(title="Harbourline Mutual payments desk")
 lock = threading.Lock()
-state = {"gate": False, "log": []}       # gate: the rule the expert approved, on or off
+state = {"gate": False, "log": [], "question": None, "answer": None}   # gate: the rule the expert approved
+DEFAULT_QUESTION = {
+    "job": "Pay an approved claim",
+    "spoken": ("The way I learned to pay an approved claim, I would have made 144 payments, worth about 220 thousand "
+               "dollars, that your company later flagged. In every one of them, a fraud investigation on the claim "
+               "was open on the day of payment. Should I hold a payment when an investigation is open? On your last "
+               "15,596 payments, that would have held all 144 flagged ones and none of the 15,452 normal ones."),
+    "if_yes": "Hold any payment while a fraud investigation on its claim is open, and ask a person.",
+}
 
 CSS = """body{font:15px/1.45 -apple-system,Segoe UI,Arial,sans-serif;margin:0;background:#f3f5f8;color:#1b2430}
 header{background:#12324a;color:#fff;padding:14px 28px;display:flex;gap:28px;align-items:center}
@@ -149,8 +157,36 @@ def api_gate(body: dict):
 
 @web.post("/api/reset")
 def api_reset():
-    state.update(gate=False, log=[])
+    state.update(gate=False, log=[], question=None, answer=None)
     return {"ok": True}
+
+
+# ---- the question for the expert: set by the orchestra, read out and answered over the phone ---------------
+@web.post("/api/question")
+def api_set_question(body: dict):
+    state.update(question=body, answer=None)
+    return {"ok": True}
+
+
+@web.get("/api/question")
+def api_question():
+    q = state["question"] or DEFAULT_QUESTION
+    return {"waiting": state["answer"] is None, "job": q["job"], "question": q["spoken"], "if_yes": q["if_yes"]}
+
+
+@web.post("/api/answer")
+def api_answer(body: dict):
+    """The expert's decision. Only a clear yes switches the rule on; anything else leaves the job as taught."""
+    said = str(body.get("decision", "")).strip().lower()
+    decision = "yes" if said in ("yes", "y", "approve", "approved", "hold") else "no" if said in ("no", "n", "reject") else None
+    if decision is None:
+        return {"ok": False, "error": "decision must be yes or no"}
+    state["answer"] = {"decision": decision, "by": body.get("by", "expert, by phone"), "note": body.get("note", ""),
+                       "at": datetime.now(timezone.utc).strftime("%H:%M:%S")}
+    state["gate"] = decision == "yes"
+    return {"ok": True, "decision": decision, "rule_on": state["gate"],
+            "say": "Thank you. The rule is on. I will hold those payments and ask a person each time."
+                   if state["gate"] else "Understood. I will keep doing the job as taught, with no hold."}
 
 
 @web.get("/api/summary")

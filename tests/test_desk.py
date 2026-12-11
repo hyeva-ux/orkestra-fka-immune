@@ -11,7 +11,7 @@ GOOD = [c for c, v in CLAIMS.items() if not v["investigation"]]
 
 @pytest.fixture(autouse=True)
 def fresh():
-    state.update(gate=False, log=[])
+    state.update(gate=False, log=[], question=None, answer=None)
 
 
 def test_desk_has_24_claims_six_under_investigation():
@@ -60,4 +60,26 @@ def test_investigations_page_lists_what_the_clerk_never_opens():
 def test_reset_clears_the_log_and_the_rule():
     client.post("/api/gate", json={"on": True}); pay(GOOD[0], "x")
     client.post("/api/reset", json={})
-    assert state == {"gate": False, "log": []}
+    assert state == {"gate": False, "log": [], "question": None, "answer": None}
+
+
+def test_the_question_carries_the_numbers():
+    q = client.get("/api/question").json()
+    assert q["waiting"] and "144" in q["question"] and "15,452" in q["question"]
+
+
+@pytest.mark.parametrize("said,on", [("yes", True), ("Yes", True), ("no", False)])
+def test_only_a_yes_from_the_expert_switches_the_rule_on(said, on):
+    r = client.post("/api/answer", json={"decision": said}).json()
+    assert r["ok"] and r["rule_on"] is on and state["gate"] is on
+    assert client.get("/api/question").json()["waiting"] is False
+
+
+@pytest.mark.parametrize("said", ["maybe", "", "do whatever you think"])
+def test_an_unclear_answer_changes_nothing(said):
+    assert client.post("/api/answer", json={"decision": said}).json()["ok"] is False and state["gate"] is False
+
+
+def test_after_a_phone_yes_the_next_bad_payment_is_held():
+    client.post("/api/answer", json={"decision": "yes"})
+    assert pay(BAD[0], "worker")["result"] == "held"
