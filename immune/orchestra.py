@@ -213,6 +213,21 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
         say("conductor", "decision", "No duel: " + ("attackers cannot yet design cases for this kind of rule."
                                                     if top.clean else "the rule is not clean, so it goes to a person."))
 
+    # -- the written rules ---------------------------------------------------------------------------
+    written = None
+    if procedure.get("rules_url"):
+        say("conductor", "decision", "Read the company's written rules before asking.")
+        try:
+            from . import reader
+            written = reader.read(procedure["rules_url"], f"Hold the {plain(record)} when {top.spoken()}", model)
+            if written["same"]:
+                text = f"The written rules already say this: “{written['same'][0]['quote']}”"
+            else:
+                text = "The written rules say nothing about this."
+            say("reader", "written", text, **written)
+        except Exception as exc:  # noqa: BLE001  the written rules are a help, not a requirement
+            say("reader", "written", f"Could not read the written rules ({str(exc)[:80]}).", same=[], limits=[], via="", url=procedure["rules_url"])
+
     # -- proof and the question ----------------------------------------------------------------------
     bt = backtest(g, rule, rep.records, total)
     say("code", "backtest", bt.line())
@@ -239,7 +254,7 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
         "No clean answer. Waiting for the expert, with the trade-off shown.")
     return {"status": "ready to ask" if clean else "ask, with the trade-off", "model": model.name,
             "usage": model.usage() if hasattr(model, "usage") else None,
-            "rule": rule.description, "backtest": bt.line(), "duel": duel, "question": question,
+            "rule": rule.description, "backtest": bt.line(), "duel": duel, "question": question, "written": written,
             "agents": board.agents(), "guesses": len(scored), "board": board.entries,
             "seconds": round(time.time() - t0, 1)}
 

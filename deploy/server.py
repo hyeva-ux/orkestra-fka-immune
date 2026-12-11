@@ -114,9 +114,29 @@ def api_status():
 _ear = None
 
 
+def _fal(wav_b64: str) -> str | None:
+    """Speech to text on fal (Whisper). Returns None when fal is not available, and the caller uses its own model."""
+    from immune.reader import secret
+    key = secret("FAL_KEY")
+    if not key:
+        return None
+    try:
+        req = urllib.request.Request("https://fal.run/fal-ai/wizper", data=json.dumps({"audio_url": "data:audio/wav;base64," + wav_b64}).encode(),
+                                     headers={"Authorization": "Key " + key, "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            return (json.load(resp).get("text") or "").strip() or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def transcribe(wav_b64: str) -> str:
     """Speech in an uploaded video, as text. Runs on this server; nothing leaves it."""
     global _ear
+    heard = _fal(wav_b64)
+    if heard:
+        flow["heard_by"] = "fal"
+        return heard
+    flow["heard_by"] = "this server"
     try:
         from faster_whisper import WhisperModel
         if _ear is None:
@@ -154,6 +174,8 @@ def api_recording(body: dict):
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": f"The watcher could not read the recording ({str(exc)[:120]}). Use the saved recording."}
     learned["source"] = f"your recording, {len(frames)} screens" + (" and what you said" if narration.strip() else "")
+    if body.get("audio") and narration.strip():
+        learned["source"] += f" (voice turned into text by {flow.get('heard_by', 'this server')})"
     flow.update(learned=learned, confirmed=False)
     return {"ok": True, "learned": learned}
 
@@ -207,7 +229,8 @@ def api_run(body: dict | None = None):
             return {"ok": False, "error": "A run is already going."}
         learned = flow["learned"] or json.loads((ROOT / "procedures" / "learned_pay_claim.json").read_text())
         job = str(learned.get("job") or "the job").strip().rstrip(".")
-        procedure = {"job": job[0].upper() + job[1:], "company": "insurance_claims", "record": "ClaimPayment",
+        procedure = {"rules_url": DESK_URL + "/handbook",
+                     "job": job[0].upper() + job[1:], "company": "insurance_claims", "record": "ClaimPayment",
                      "date": "issued_date", "steps": learned.get("steps", [])}
         live = bool(_key()) and not (body or {}).get("scripted")
         board.update(run=board["run"] + 1, entries=[], running=True)

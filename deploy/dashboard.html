@@ -374,13 +374,14 @@ const NODES={
   explorer:[85,11,"Explorer","Finds past records"],
   records:[85,37,"Company records","Every past payment","outside"],
   questioner:[12,40,"Questioner","Asks you to decide"],
+  reader:[12,63,"Reader","Reads the written rules"],
   detectives:[50,45,"Detectives","Guess what went wrong before","",5],
   scoring:[85,63,"Scoring code","Checks every guess on real records"],
   worker:[12,86,"Worker","Does the job once approved"],
   fixer:[40,86,"Fixer","Turns the best guess into a rule"],
   attackers:[66,86,"Attackers","Try to beat the rule","",5],
 };
-const WIRES=[["expert","watcher"],["watcher","conductor"],["conductor","explorer"],["explorer","records"],["conductor","detectives"],["detectives","scoring"],["scoring","records"],["conductor","fixer"],["fixer","attackers"],["attackers","scoring"],["conductor","questioner"],["questioner","expert"],["questioner","worker"]];
+const WIRES=[["conductor","reader"],["expert","watcher"],["watcher","conductor"],["conductor","explorer"],["explorer","records"],["conductor","detectives"],["detectives","scoring"],["scoring","records"],["conductor","fixer"],["fixer","attackers"],["attackers","scoring"],["conductor","questioner"],["questioner","expert"],["questioner","worker"]];
 let S,seen=0,run=null,watching=false,answerState=null,learned=null,reached=new Set();
 
 /* ---------- navigation ---------- */
@@ -540,6 +541,8 @@ function apply(e){
   if(e.kind==="attack"&&at){appear("attackers");pip("attackers",at-1,e.won?"won":"best");S.atk+=e.cases||1;if(e.won){S.won++;S.roundWon++}
     lit("attackers",S.roundWon?`${S.roundWon} beat the rule this round`:"The rule is holding",!S.roundWon);wire("attackers","scoring");
     tell(`<strong>Attacker ${at}</strong> tried: ${esc(cap((e.story||"a new case").replace(/\.$/,"")))}.`,e.won?"This beat the rule.":"The rule got it right.")}
+  if(e.kind==="written"){S.written=e;appear("reader");lit("reader",e.same&&e.same.length?"Found it in writing":"Nothing in writing",true);wire("conductor","reader");
+    tell(`<strong>Reader</strong> read the company's staff handbook${e.via?" with "+esc(e.via):""}${e.chars?", "+e.chars.toLocaleString()+" characters":""}.`,esc(e.text))}
   if(e.kind==="backtest"){const m=e.text.match(/stopped (\d+) of (\d+).*wrongly blocked ([\d,]+) of ([\d,]+)/)||[];S.bt={stopped:m[1],flagged:m[2],wrong:m[3],normal:m[4]};
     lit("scoring","Tested the final rule",true);wire("scoring","records");
     tell(`<strong>Scoring code</strong> tested the final rule on all of history: it would have held <strong>${m[1]} of ${m[2]}</strong> flagged records and <strong>${m[3]}</strong> of ${m[4]} normal ones.`)}
@@ -555,6 +558,8 @@ function decision(){const b=S.bt||{};
   const why=`<div class="why"><b>Why I am asking</b>
     <p><span>What you taught me</span>${esc(((learned&&learned.rules_said)||[])[0]||"Pay the claim once the steps are done.")}${never.length?` You never opened ${esc(never.join(" or "))}.`:""}</p>
     <p><span>What your history shows</span>${S.flagged??"Some"} past payments${S.amount?`, worth $${Math.round(S.amount).toLocaleString()},`:""} were later flagged by the company.${cond?` In every one, ${esc(cond)}.`:""} Doing the job exactly as taught would repeat them.</p>
+    ${S.written?`<p><span>What your written rules say${S.written.via?" (read with "+esc(S.written.via)+")":""}</span>${(S.written.same||[]).length?S.written.same.map(q=>`“${esc(q.quote)}”${q.heading?" <i>"+esc(q.heading)+"</i>":""}`).join("<br>")+"<br>So the rule already exists on paper. The past payments broke it, and the job as you taught it would too.":"Nothing in the staff handbook covers this."}
+      ${(S.written.limits||[]).length?"<br>Keep in mind: "+S.written.limits.map(q=>`“${esc(q.quote)}”${q.why?" "+esc(q.why):""}`).join("<br>"):""}</p>`:""}
     <p><span>What I suggest</span>One extra check before paying. Everything else stays as you taught it.</p></div>`;
   const ask=why+`<h2 style="margin-top:14px">${esc(S.rule&&/^Hold /.test(S.rule)?"Should I h"+S.rule.slice(1).replace(/\.$/,"")+"?":"Should I change how I do this job?")}</h2>
    <div class="pair"><div><strong class="${b.stopped===b.flagged?"good":""}">${b.stopped??"?"} of ${b.flagged??"?"}</strong><span>flagged records it would have held</span></div>

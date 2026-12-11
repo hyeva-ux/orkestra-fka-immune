@@ -174,3 +174,15 @@ def test_browser_agent_must_look_where_the_expert_looked():
     assert looked_first(steps, things, "Issue payment", {"payment queue"}) == ["Decision", "Bank account"]
     assert looked_first(steps, things, "Send back to claims team", {"payment queue"}) == ["Decision"]
     assert looked_first(steps, things, "Issue payment", {"payment queue", "decision", "bank account"}) == []
+
+
+def test_reader_keeps_only_quotes_that_are_really_on_the_page(monkeypatch):
+    from immune import reader
+
+    class Fake:
+        def ask(self, role, instructions, payload):
+            return {"same": [{"quote": "Indemnity is not released while an SIU referral is open.", "heading": "Standard"},
+                             {"quote": "Never pay anyone on a Tuesday.", "heading": "Invented"}], "limits": []}
+    monkeypatch.setattr(reader, "fetch", lambda url: ("## Standard\n\n- **No payment.** Indemnity is not released while an SIU referral is open.", "a test"))
+    out = reader.read("http://x", "hold it", Fake())
+    assert [q["heading"] for q in out["same"]] == ["Standard"] and out["dropped"] == 1

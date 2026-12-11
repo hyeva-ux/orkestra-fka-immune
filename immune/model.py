@@ -140,6 +140,8 @@ class ScriptedModel:
                     {"story": "payment the day before the investigation opened", "linked": [{"opened_days_before": -1, "ended_days_after": None}], "expect_held": False},
                     {"story": "one closed investigation and one still open", "linked": [{"opened_days_before": 90, "ended_days_after": -30}, {"opened_days_before": 5, "ended_days_after": None}], "expect_held": True}]
             return {"cases": [menu[payload["seat"] % 5]]}
+        if role == "reader":
+            return {"same": [], "limits": []}
         if role == "fixer":
             return {"repairs": ["blank_end_is_open"], "why": "a blank end date means it never closed"}
         if role == "watcher":

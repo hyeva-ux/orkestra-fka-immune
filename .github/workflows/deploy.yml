@@ -11,6 +11,8 @@ jobs:
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
       FEATHERLESS_API_KEY: ${{ secrets.FEATHERLESS_API_KEY }}
+      FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+      FAL_KEY: ${{ secrets.FAL_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,7 +25,9 @@ jobs:
           export MODAL_TOKEN_SECRET="$(printf %s "$MODAL_TOKEN_SECRET" | tr -d '[:space:]')"
           echo "id length ${#MODAL_TOKEN_ID}, secret length ${#MODAL_TOKEN_SECRET}"
           KEY="$(printf %s "$FEATHERLESS_API_KEY" | tr -d '[:space:]')"
-          modal secret create immune-keys FEATHERLESS_API_KEY="${KEY:-missing}" --force > /dev/null
-          echo "model key present: $([ -n "$KEY" ] && echo yes || echo no)"
+          FC="$(printf %s "$FIRECRAWL_API_KEY" | tr -d '[:space:]')"
+          FAL="$(printf %s "$FAL_KEY" | tr -d '[:space:]')"
+          modal secret create immune-keys FEATHERLESS_API_KEY="${KEY:-missing}" FIRECRAWL_API_KEY="${FC:-missing}" FAL_KEY="${FAL:-missing}" --force > /dev/null
+          echo "model key present: $([ -n "$KEY" ] && echo yes || echo no), firecrawl: $([ -n "$FC" ] && echo yes || echo no), fal: $([ -n "$FAL" ] && echo yes || echo no)"
           modal deploy deploy/modal_payments.py
           modal deploy deploy/modal_app.py
