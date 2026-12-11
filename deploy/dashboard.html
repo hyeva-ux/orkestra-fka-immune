@@ -212,6 +212,13 @@ h1.t{font-size:clamp(26px,2.6vw,36px)}
 .node{width:140px;padding:10px 11px 11px}.node b{font-size:14.5px}.node small,.node .st{font-size:12px}
 .two{grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr)}
 .pair{gap:28px}
+.nowline{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #A9C6F5;box-shadow:0 0 0 3px #EEF4FE;border-radius:12px;padding:13px 18px;margin-bottom:12px;font-size:16px;min-height:50px}
+.nowline::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--play);box-shadow:0 0 0 4px #DCE8FD;flex:none;animation:pulse 1.1s ease-in-out infinite}
+.nowline b{font-weight:500}.nowline span{color:var(--soft)}
+.node{opacity:.55}.node.hid{opacity:0}
+.node.done{opacity:.8}
+.node.active{opacity:1;border-color:var(--play);border-width:2px;background:var(--playbg);box-shadow:0 0 0 5px #DCE8FD,0 10px 24px rgba(36,86,230,.18);scale:1.06;z-index:2}
+.node.active b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--play);margin-left:7px;vertical-align:middle;animation:pulse 1s ease-in-out infinite}
 </style>
 
 <section id="welcome">
@@ -314,7 +321,7 @@ h1.t{font-size:clamp(26px,2.6vw,36px)}
       <h1 class="t">Agents are checking the job</h1>
       <p class="lede">Each box is an agent. Lines show who hands work to whom. Agents propose, code checks every claim against the company's records, and you decide.</p>
       <div class="two">
-        <div class="map" id="map"><svg id="wires" aria-hidden="true"></svg></div>
+        <div><div class="nowline" id="nowLine"><b>Starting</b><span>The conductor is about to pick who works first</span></div><div class="map" id="map"><svg id="wires" aria-hidden="true"></svg></div></div>
         <div class="panel"><h2>What has happened so far</h2><ol class="story" id="story"></ol><div id="storyAsk"></div></div>
       </div>
       <details><summary>Every guess the detectives made</summary><div class="panel" style="margin-top:10px"><table><thead><tr><th>Round</th><th>Detective</th><th>Guess</th><th class="num">Flagged caught</th><th class="num">Normal wrongly held</th></tr></thead><tbody id="guessRows"></tbody></table></div></details>
@@ -424,7 +431,7 @@ function wires(){const box=$("map").getBoundingClientRect();if(!box.width)return
   const hot=new Set([...document.querySelectorAll(".map path.hot")].map(p=>p.id));
   $("wires").innerHTML=WIRES.filter(([a,b])=>vis(a)&&vis(b)).map(([a,b])=>{const [x1,y1]=c(a),[x2,y2]=c(b),id=`w-${a}-${b}`;return `<path id="${id}" class="${hot.has(id)?"hot":""}" d="M${x1},${y1} L${x2},${y2}"/>`}).join("")}
 function appear(k){const n=$("n-"+k);if(n&&n.classList.contains("hid")){n.classList.remove("hid");wires()}}
-function lit(node,text,done){appear(node);document.querySelectorAll(".node.active").forEach(n=>n.classList.remove("active"));const n=$("n-"+node);n.classList.add("active");if(done)n.classList.add("done");if(text!==undefined)$("st-"+node).textContent=text;wires()}
+function lit(node,text,done){appear(node);document.querySelectorAll(".node.active").forEach(n=>n.classList.remove("active"));const n=$("n-"+node);n.classList.add("active");if(done)n.classList.add("done");if(text!==undefined)$("st-"+node).textContent=text;$("nowLine").innerHTML="<b>"+esc(NODES[node][2])+"</b>"+(text?"<span>"+esc(text)+"</span>":"");wires()}
 function wire(a,b){appear(a);appear(b);const id=$(`w-${a}-${b}`)?`w-${a}-${b}`:`w-${b}-${a}`,w=$(id);if(!w)return;w.classList.add("hot");setTimeout(()=>{const x=$(id);x&&x.classList.remove("hot")},1800)}
 function tell(html,sub){const st=$("story");st.querySelectorAll("li.new").forEach(l=>l.classList.remove("new"));
   const li=document.createElement("li");li.className="new";li.innerHTML=`<span class="n">${++S.n}</span><div><p>${html}</p><p class="sub">${sub||""}</p></div>`;st.appendChild(li);st.scrollTop=st.scrollHeight;return li}
@@ -507,9 +514,12 @@ async function copyAgent(){const r=await (await fetch("/api/work/copy-agent")).j
 
 async function poll(){if(!watching)return;try{
   const r=await (await fetch("/api/board?since="+seen)).json();if(r.run!==run)return;
-  if(r.entries.length){r.entries.forEach(apply);seen+=r.entries.length}
-  if(!r.running&&seen>0){status(false,S.question&&!S.answered?"Waiting for your answer":"Agents finished");document.querySelectorAll(".pips i.think").forEach(p=>p.className="out")}
+  if(r.entries.length){Q.push(...r.entries);seen+=r.entries.length}
+  live=r.running;
 }catch(x){}}
+let Q=[],live=false;
+setInterval(()=>{if(Q.length){apply(Q.shift());if(Q.length||live)status(true,"Agents running")}
+  else if(!live&&seen>0&&watching){status(false,S.question&&!S.answered?"Waiting for your answer":"Agents finished");document.querySelectorAll(".pips i.think").forEach(p=>p.className="out")}},900);
 setInterval(poll,600);addEventListener("resize",wires);document.fonts&&document.fonts.ready.then(wires);
 </script>
 </html>
