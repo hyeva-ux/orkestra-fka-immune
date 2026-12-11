@@ -196,6 +196,7 @@ def api_answer(body: dict):
 # ---- teaching and running: the page records a screen, the watcher learns, the orchestra runs here ----------
 ROOT = Path(__file__).parent.parent
 flow = {"learned": None, "db": "starting", "note": ""}
+db_lock = threading.Lock()
 FINDING_FOR_JOB = "f_hold"      # which flagged records this job is tested against. One job, one set, for now.
 
 
@@ -208,31 +209,39 @@ def _key() -> str | None:
     return _key_from_file()
 
 
-def ensure_db() -> bool:
-    """Start TuringDB in this container and load the insurer, once. Returns True when it answers."""
-    import os
-    import subprocess
-    import time
+def _db_has_graph() -> bool:
     from immune.db import Graph
     try:
-        Graph("insurance_claims")
-        flow["db"] = "ready"
-        return True
+        return int(Graph("insurance_claims").q("MATCH (p:ClaimPayment) RETURN count(p) AS n").iloc[0]["n"]) > 0
     except Exception:  # noqa: BLE001
-        pass
-    data = Path(os.getenv("IMMUNE_DATASETS", "/root/datasets"))
-    try:
-        subprocess.run(["turingdb", "start", "-turing-dir", "/tmp/turing", "-p", "6666", "-i", "127.0.0.1", "-demon"],
-                       cwd=data, capture_output=True, timeout=60)
-        time.sleep(4)
-        out = subprocess.run(["python", "scripts/load_graphs.py", "--port", "6666", "insurance_claims"],
-                             cwd=data, capture_output=True, text=True, timeout=300)
-        Graph("insurance_claims")
-        flow["db"] = "ready"
-        return True
-    except Exception as exc:  # noqa: BLE001
-        flow["db"], flow["note"] = "failed", f"{exc} {locals().get('out', '')}"[:400]
         return False
+
+
+def ensure_db() -> bool:
+    """Start TuringDB in this container and load the insurer, once. Returns True when the records answer."""
+    import os
+    import subprocess
+    import sys
+    import time
+    with db_lock:
+        if _db_has_graph():
+            flow["db"] = "ready"
+            return True
+        data = Path(os.getenv("IMMUNE_DATASETS", "/root/datasets"))
+        log = []
+        try:
+            r = subprocess.run(["turingdb", "start", "-turing-dir", "/tmp/turing", "-p", "6666", "-i", "127.0.0.1", "-demon"],
+                               cwd=data, capture_output=True, text=True, timeout=60)
+            log.append("start: " + (r.stdout + r.stderr)[-150:])
+            time.sleep(4)
+            r = subprocess.run([sys.executable, "scripts/load_graphs.py", "--port", "6666", "insurance_claims"],
+                               cwd=data, capture_output=True, text=True, timeout=600)
+            log.append("load: " + (r.stdout + r.stderr)[-300:])
+        except Exception as exc:  # noqa: BLE001
+            log.append(f"error: {exc}")
+        ok = _db_has_graph()
+        flow["db"], flow["note"] = ("ready", "") if ok else ("failed", " | ".join(log)[-600:])
+        return ok
 
 
 def _warm():
