@@ -1,49 +1,53 @@
 {
-  "job": "Pay approved insurance claims",
-  "system": "Harbourline Mutual claims payments system",
+  "job": "process claims in the payment queue",
+  "system": "Harbourline Mutual Claims payments",
   "steps": [
-    "Open the payment queue and select claim CM004285 for Robert Brown.",
-    "Open the Approval tab and confirm the claim is approved for payment.",
-    "Open the Bank details tab and confirm the account name matches the payee.",
-    "Enter 'CM004285 settlement' as the payment reference.",
-    "Tick the box confirming the approval and bank details have been checked.",
-    "Issue the $10,521.80 bank transfer payment.",
-    "Return to the payment queue and open claim CM003871 for Michael Johnson.",
-    "Check the Approval tab and see the claim is awaiting a second approval.",
-    "Send the claim back to the claims manager as not fully approved.",
-    "Return to the payment queue and open claim CM001099 for Amanda Singleton.",
-    "Check the Bank details tab and see the account name J. Hartley does not match the payee.",
-    "Send the claim back to the claims manager because the bank details do not match the payee.",
-    "Return to the payment queue and review the updated claim statuses."
+    "Open the payment queue.",
+    "Open claim CM000869.",
+    "Check the Decision tab and confirm the claim is approved for $1,247.15.",
+    "Check the Bank account tab for James Anderson's BANK-00561 bank transfer details.",
+    "Enter CM000869 as the payment reference.",
+    "Tick the box confirming the decision and bank account were checked.",
+    "Click Issue payment.",
+    "Return to the payment queue and open claim CM002575.",
+    "Check the Decision tab and see it is under review with no decision yet.",
+    "Select 'No decision yet' and send the claim back to the claims team.",
+    "Open claim CM005538.",
+    "Check the Decision tab and see the claim was denied.",
+    "Select 'Claim was denied' and send the claim back to the claims team.",
+    "Return to the payment queue and confirm the updated statuses."
   ],
   "rules_said": [
-    "If a claim isn't fully approved I send it back to the claims manager.",
-    "If the account name doesn't match the payee I don't pay, I send it back."
+    "It's approved, so I can pay the approved amount.",
+    "If a claim hasn't been approved I never pay it, I send it back to the claims team.",
+    "A denied claim is never paid, so I send it back."
   ],
   "visible_but_never_opened": [
-    "Claims payments",
     "Payments and returns",
     "Special investigations",
-    "Summary"
+    "Summary",
+    "Policy",
+    "Documents"
   ],
   "decision_inputs": [
-    "Approval tab: decision status, first and second approver, and amount",
-    "Bank details tab: account name compared with the payee listed in the payment queue",
-    "Payment reference field and the 'I have checked the approval and the bank details' checkbox",
-    "Amount shown on the Issue payment button"
+    "Decision tab showing Approved, decided on 2025-09-03, amount claimed $1,363.33 and amount approved $1,247.15",
+    "Bank account tab showing account holder James Anderson, account BANK-00561, payment method bank transfer",
+    "Amount to pay field showing $1,247.15",
+    "Payment reference field showing CM000869",
+    "Checked confirmation box stating the decision and bank account were checked"
   ],
   "frames": 10,
   "watched_by": "MiniMaxAI/MiniMax-M3.1-Flash",
   "usage": {
-    "prompt_tokens": 11707,
-    "completion_tokens": 2276,
-    "total_tokens": 13983,
-    "cost": 0.00312165,
+    "prompt_tokens": 11704,
+    "completion_tokens": 2119,
+    "total_tokens": 13823,
+    "cost": 0.003027,
     "cached_tokens": 0,
     "prompt_tokens_details": {
       "cached_tokens": 0
     }
   },
   "heard": true,
-  "narration": "I open the next claim in the queue. I check it's approved. I check the account name matches the payee. I put the claim number as the reference and issue the payment. Next claim. This one is still awaiting a second approval, so I don't pay it. If a claim isn't fully approved I send it back to the claims manager. Next claim. The account name here is a different person from the payee. If the account name doesn't match the payee I don't pay, I send it back."
+  "narration": "I open the next claim in the queue. I check the decision. It's approved, so I can pay the approved amount. I check which bank account it goes to. I put the claim number as the reference and issue the payment. Next claim. There's no decision yet, it's still under review. If a claim hasn't been approved I never pay it, I send it back to the claims team. Next claim. This one was denied. A denied claim is never paid, so I send it back."
 }

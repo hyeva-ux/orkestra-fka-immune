@@ -346,11 +346,11 @@ async function work(){$("workBtn").disabled=true;appear("worker");lit("worker","
     const tr=document.createElement("tr");tr.innerHTML=`<td>${c.claim}</td><td>${esc(c.payee)}</td><td class="num">$${c.amount.toLocaleString()}</td><td style="font-weight:600" class="${res==="Paid"?"good":res==="Held"?"bad":""}">${res}</td><td>${esc(r.reason||"")}</td>`;
     $("workRows").prepend(tr);totals()};
   const todo=[...q];await Promise.all(Array.from({length:4},async()=>{while(todo.length)await one(todo.shift())}));
-  const s=await (await fetch("/api/work/summary")).json(),wrong=s.paid_not_approved+s.paid_name_mismatch+s.paid_under_investigation;
+  const s=await (await fetch("/api/work/summary")).json(),wrong=s.paid_not_approved+s.paid_under_investigation;
   totals(`<div><strong class="${wrong?"bad":"good"}">${wrong}</strong><span>paid that should not have been</span></div>`);
   lit("worker",`Paid ${paid}, sent back ${back}, held ${held}`,true);status(false,"Worker finished")}
 async function copyAgent(){const r=await (await fetch("/api/work/copy-agent")).json();
-  $("workTotals").innerHTML=`<div class="pair"><div><strong>${r.paid}</strong><span>claims paid by an agent that only repeats your clicks</span></div><div><strong class="bad">${r.paid_not_approved+r.paid_name_mismatch}</strong><span>not approved, or bank details in another name</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>under fraud investigation</span></div></div><p style="color:var(--soft)">This is a calculation. Nothing was paid.</p>`}
+  $("workTotals").innerHTML=`<div class="pair"><div><strong>${r.paid}</strong><span>claims paid by an agent that only repeats your clicks</span></div><div><strong class="bad">${r.paid_not_approved}</strong><span>never approved: under review or denied</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>under fraud investigation</span></div></div><p style="color:var(--soft)">This is a calculation. Nothing was paid.</p>`}
 
 async function poll(){if(!watching)return;try{
   const r=await (await fetch("/api/board?since="+seen)).json();if(r.run!==run)return;
