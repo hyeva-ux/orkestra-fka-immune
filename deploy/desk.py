@@ -230,7 +230,7 @@ def ensure_db() -> bool:
         data = Path(os.getenv("IMMUNE_DATASETS", "/root/datasets"))
         log = []
         try:
-            r = subprocess.run(["turingdb", "start", "-turing-dir", "/tmp/turing", "-p", "6666", "-i", "127.0.0.1", "-demon"],
+            r = subprocess.run(["turingdb", "start", "-turing-dir", str(data / ".turing"), "-p", "6666", "-i", "127.0.0.1", "-demon"],
                                cwd=data, capture_output=True, text=True, timeout=60)
             log.append("start: " + (r.stdout + r.stderr)[-150:])
             time.sleep(4)
