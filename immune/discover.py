@@ -81,6 +81,12 @@ def neighbours(g: Graph, record: str, hops: int = 2, cap: int = 20) -> list[tupl
     return paths
 
 
+def date_fields(g: Graph, labels: set[str]) -> dict[str, list[str]]:
+    """Which date fields each kind of record carries. Detectives need these to guess about timing."""
+    dates = _date_props(g)
+    return {lab: [p for p in dates if _count(g, f"(n:{lab}) WHERE n.{p} IS NOT NULL") > 0] for lab in sorted(labels)}
+
+
 def discover(g: Graph, record: str, date_prop: str, bad: set[str], hops: int = 2, top: int = 10) -> list[Condition]:
     """Score every candidate condition against the flagged records. Best first."""
     universe = g.q(f"MATCH (r:{record}) RETURN r.sid AS record, r.{date_prop} AS date")

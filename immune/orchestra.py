@@ -16,21 +16,39 @@ from . import redteam
 from .backtest import backtest, count_records
 from .board import Board
 from .db import Graph
-from .discover import Condition, neighbours, score_guess, to_rule
+from .discover import Condition, date_fields, neighbours, score_guess, to_rule
 from .model import LiveModel, ScriptedModel
 from .reproduce import reproduce
 
 ROLES = {
     "watcher": "You watch a recording of a person doing a job and list the steps they took, in order.",
-    "detective": ("You are one of several detectives. Some past records were later flagged by the company. Guess what "
-                  "the flagged ones have in common that normal ones lack. Read the other detectives' scored guesses "
-                  "and build on the best or try a new angle. Reply as JSON: {path: [labels walked from the record], "
-                  "kind: exists|started|open|count, start, end, min_count, why}."),
+    "detective": (
+        "You are one of several detectives working on the same case. A company has past records of one kind. Some "
+        "were later flagged as a problem. Guess what the flagged ones have in common that normal ones lack.\n"
+        "You get: `record` (the kind of record), `paths` (kinds of record reachable from it; a path [A, B] means "
+        "record -> A -> B), `date_fields` (date fields on each kind), and `scored_so_far` (other detectives' guesses "
+        "with how many flagged records each caught and how many normal ones it wrongly held).\n"
+        "Make ONE guess from your `angle`. Never repeat a guess that is already in scored_so_far. If a scored guess "
+        "caught most flagged records but held too many normal ones, make it stricter (for count, raise min_count; "
+        "if it caught too few, lower it). If all are poor, try a different path. Think briefly.\n"
+        "A guess is JSON with: path (one of the given paths), kind, why (one short sentence).\n"
+        "kind is one of: exists (such a linked record exists); started (needs start: a date field of the last kind "
+        "in the path; true when that date is on or before the record's date); open (needs start and end date "
+        "fields; true when start is on or before the record's date and end is missing or later); count (needs "
+        "min_count >= 2; true when that many different linked records exist).\n"
+        'Example shape only: {"path": ["Order", "Dispute"], "kind": "open", "start": "raised_date", '
+        '"end": "resolved_date", "why": "a dispute was unresolved when it shipped"}'),
     "attacker": ("You try to get a bad record past the rule you are shown, or to make it hold a good one. "
                  "Reply as JSON: {attack: one sentence, seed: integer}."),
     "questioner": "You phone the expert. Ask one clear question with the numbers. Never blame anyone.",
 }
 SEATS, MAX_ROUNDS, CALM_ROUNDS = 5, 3, 2
+ANGLES = ["timing: was something linked still open, or already started, on the record's date? (kind open or started)",
+          "sharing: do unusually many different people or things link to the same place? (kind count; try a path "
+          "that ends in a kind of person, and pick min_count with care)",
+          "who was involved: is a particular kind of party linked at all? (kind exists)",
+          "where the money went: follow the path the money takes, then count or check what sits at the far end",
+          "anything the others have not tried: pick a path no scored guess has used"]
 
 
 def balance(c: Condition) -> float:
@@ -48,7 +66,7 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
     say = board.post
 
     # -- learn ---------------------------------------------------------------------------------------
-    steps = model.ask("watcher", ROLES["watcher"], {"steps": procedure["steps"]})["steps"]
+    steps = procedure["steps"]          # typed by hand until the recording step exists
     say("watcher", "steps", f"Learned '{procedure['job']}' as {len(steps)} steps.", steps=steps)
     say("conductor", "decision", "Before doing this job, test it on the company's history.")
 
@@ -64,14 +82,15 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
 
     # -- detectives, in parallel, in rounds ----------------------------------------------------------
     paths = [list(p) for p in neighbours(g, record)]
+    fields = {k: v for k, v in date_fields(g, {p[-1] for p in paths}).items() if v}
     scored: list[Condition] = []
     for rnd in range(1, MAX_ROUNDS + 1):
         say("conductor", "decision", f"Round {rnd}: {SEATS} detectives, what do the flagged records have in common?")
         seen = [{"guess": c.words(), "stopped": c.stopped, "missed": c.missed, "wrong": c.wrongly_blocked}
                 for c in sorted(scored, key=Condition.score, reverse=True)[:8]]
         asks = [pool.submit(model.ask, "detective", ROLES["detective"],
-                            {"round": rnd, "seat": i, "record": record, "paths": paths, "flagged": len(flagged),
-                             "total": total, "scored_so_far": seen}) for i in range(SEATS)]
+                            {"round": rnd, "seat": i, "angle": ANGLES[i % len(ANGLES)], "record": record, "paths": paths, "date_fields": fields,
+                             "flagged": len(flagged), "total": total, "scored_so_far": seen}) for i in range(SEATS)]
         for i, fut in enumerate(asks):
             who = f"detective {i + 1}"
             try:
@@ -108,8 +127,12 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
                                 {"round": duel["rounds"], "seat": i, "rule": rule.description}) for i in range(SEATS)]
             wins = 0
             for i, fut in enumerate(asks):
-                plan = fut.result()
-                rt = redteam.run(g, rule, n_bad=4, n_clean=6, seed=int(plan.get("seed", i)))
+                try:
+                    plan = fut.result()
+                except Exception:  # noqa: BLE001  an attacker that returns nonsense still gets a random batch
+                    plan = {}
+                plan.setdefault("seed", duel["rounds"] * 10 + i)
+                rt = redteam.run(g, rule, n_bad=4, n_clean=6, seed=int(plan["seed"]) if str(plan["seed"]).lstrip("-").isdigit() else i)
                 duel["attacks"] += rt.planted_bad + rt.planted_clean
                 won = rt.missed > 0 or rt.false_alarms > 0
                 wins += won
@@ -135,12 +158,13 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
              f"{rep.amount:,.0f}, that were later flagged. In them, {top.words()}. Should I hold a record when that "
              f"is the case? On your last {total:,} records it would have held {bt.stopped} of the {len(flagged)} "
              f"flagged ones and {bt.wrongly_blocked} of the {normal:,} normal ones.")
-    question = model.ask("questioner", ROLES["questioner"], {"draft": draft}).get("question", draft)
+    question = draft                    # the questioner agent will reword this for a phone call
     clean = bt.passes and duel["attacker_wins"] == 0
     say("questioner", "question", question)
     say("conductor", "decision", "Waiting for the expert's answer." if clean else
         "No clean answer. Waiting for the expert, with the trade-off shown.")
     return {"status": "ready to ask" if clean else "ask, with the trade-off", "model": model.name,
+            "usage": model.usage() if hasattr(model, "usage") else None,
             "rule": rule.description, "backtest": bt.line(), "duel": duel, "question": question,
             "agents": board.agents(), "guesses": len(scored), "board": board.entries,
             "seconds": round(time.time() - t0, 1)}
@@ -160,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     print(board.transcript())
     print(f"\nStatus: {res['status']}   model: {res.get('model')}   agents: {len(res.get('agents', []))}   "
-          f"{res['seconds']} s")
+          f"{res['seconds']} s   usage: {res.get('usage')}")
     return 0
 
 

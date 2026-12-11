@@ -9,28 +9,58 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
+import time
 import urllib.request
 
 
-class LiveModel:
-    name = "live"
+def _key_from_file() -> str | None:
+    """Read the key from keys.env (KEY=value lines). The key is never printed or logged."""
+    for path in (os.getenv("IMMUNE_KEYS_FILE"), "keys.env", ".env"):
+        if path and os.path.exists(path):
+            for line in open(path):
+                name, _, value = line.partition("=")
+                if name.strip() in ("FEATHERLESS_API_KEY", "IMMUNE_MODEL_KEY") and value.strip():
+                    return value.strip().strip('"').strip("'")
+    return None
 
+
+class LiveModel:
     def __init__(self, base_url: str | None = None, key: str | None = None, model: str | None = None):
         self.base_url = (base_url or os.getenv("IMMUNE_MODEL_URL", "https://api.featherless.ai/v1")).rstrip("/")
-        self.key = key or os.getenv("IMMUNE_MODEL_KEY") or os.getenv("FEATHERLESS_API_KEY")
-        self.model = model or os.getenv("IMMUNE_MODEL_NAME", "Qwen/Qwen3-32B")
+        self.key = key or os.getenv("IMMUNE_MODEL_KEY") or os.getenv("FEATHERLESS_API_KEY") or _key_from_file()
+        self.model = model or os.getenv("IMMUNE_MODEL_NAME", "Qwen/Qwen3.8-27B")
+        self.name = self.model
+        self.requests = self.tokens_in = self.tokens_out = 0
+        self._lock = threading.Lock()
         if not self.key:
-            raise RuntimeError("no model key: set IMMUNE_MODEL_KEY (or FEATHERLESS_API_KEY) in .env")
+            raise RuntimeError("no model key: put FEATHERLESS_API_KEY=... in keys.env")
 
     def ask(self, role: str, instructions: str, payload: dict) -> dict:
-        body = json.dumps({"model": self.model, "temperature": 0.7, "messages": [
+        """One retry: busy servers and chatty replies are common, and a lost turn is a lost guess."""
+        try:
+            return self._ask(instructions, payload)
+        except Exception:  # noqa: BLE001
+            time.sleep(3)
+            return self._ask(instructions, payload)
+
+    def _ask(self, instructions: str, payload: dict) -> dict:
+        body = json.dumps({"model": self.model, "temperature": 0.8, "max_tokens": 6000, "messages": [
             {"role": "system", "content": instructions + "\nReply with one JSON object and nothing else."},
             {"role": "user", "content": json.dumps(payload)}]}).encode()
         req = urllib.request.Request(self.base_url + "/chat/completions", data=body, headers={
             "Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            text = json.load(resp)["choices"][0]["message"]["content"]
-        return parse_json(text)
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            out = json.load(resp)
+        usage = out.get("usage") or {}
+        with self._lock:
+            self.requests += 1
+            self.tokens_in += usage.get("prompt_tokens", 0)
+            self.tokens_out += usage.get("completion_tokens", 0)
+        return parse_json(out["choices"][0]["message"].get("content") or "")
+
+    def usage(self) -> dict:
+        return {"requests": self.requests, "tokens_in": self.tokens_in, "tokens_out": self.tokens_out}
 
 
 def parse_json(text: str) -> dict:
