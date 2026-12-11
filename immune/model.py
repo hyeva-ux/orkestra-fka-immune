@@ -32,6 +32,7 @@ class LiveModel:
         self.model = model or os.getenv("IMMUNE_MODEL_NAME", "Qwen/Qwen3.8-27B")
         self.name = self.model
         self.requests = self.tokens_in = self.tokens_out = 0
+        self.timeout = int(os.getenv("IMMUNE_MODEL_TIMEOUT", "45"))
         self._lock = threading.Lock()
         if not self.key:
             raise RuntimeError("no model key: put FEATHERLESS_API_KEY=... in keys.env")
@@ -50,7 +51,7 @@ class LiveModel:
             {"role": "user", "content": json.dumps(payload)}]}).encode()
         req = urllib.request.Request(self.base_url + "/chat/completions", data=body, headers={
             "Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=180) as resp:
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             out = json.load(resp)
         usage = out.get("usage") or {}
         with self._lock:
@@ -61,6 +62,30 @@ class LiveModel:
 
     def usage(self) -> dict:
         return {"requests": self.requests, "tokens_in": self.tokens_in, "tokens_out": self.tokens_out}
+
+
+class Ensemble:
+    """Different seats play different instruments: each seat gets its own model, so guesses differ and one slow
+    or busy model cannot hold up the round. Names come from IMMUNE_MODELS (comma-separated) or the default mix."""
+    DEFAULT = ("deepseek-ai/DeepSeek-V4.1-Flash,MiniMaxAI/MiniMax-M3.1-Flash,openai/gpt-oss-120b,"
+               "Qwen/Qwen4-35B-A3B,zai-org/GLM-5.3-Flash")
+
+    def __init__(self, names: str | None = None):
+        self.models = [LiveModel(model=n.strip()) for n in (names or os.getenv("IMMUNE_MODELS", self.DEFAULT)).split(",")]
+        self.name = "ensemble of " + ", ".join(m.model.split("/")[-1] for m in self.models)
+
+    def seat(self, i: int) -> LiveModel:
+        return self.models[i % len(self.models)]
+
+    def ask(self, role: str, instructions: str, payload: dict) -> dict:
+        return self.seat(int(payload.get("seat", 0))).ask(role, instructions, payload)
+
+    def usage(self) -> dict:
+        total = {"requests": 0, "tokens_in": 0, "tokens_out": 0}
+        for m in self.models:
+            for k, v in m.usage().items():
+                total[k] += v
+        return total
 
 
 def parse_json(text: str) -> dict:

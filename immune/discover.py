@@ -148,6 +148,9 @@ def score_guess(g: Graph, record: str, date_prop: str, bad: set[str], guess: dic
         props = [_ident(guess[k]) for k in ("start", "end") if guess.get(k)]
         if kind == "started" and len(props) < 1 or kind == "open" and len(props) < 2:
             raise ValueError(f"a '{kind}' guess needs its date fields")
+        unknown = [p for p in props if p not in _date_props(g)]
+        if unknown:
+            raise ValueError(f"not a date field in this company's records: {unknown[0]}")
         cols = "".join(f", n.{p} AS {p}" for p in props)
         rows = g.q(f"MATCH (r:{_ident(record)}){walk} RETURN r.sid AS record, r.{_ident(date_prop)} AS date{cols}")
         if rows.empty:

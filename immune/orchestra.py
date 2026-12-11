@@ -10,14 +10,14 @@ from __future__ import annotations
 import json
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 
 from . import redteam
 from .backtest import backtest, count_records
 from .board import Board
 from .db import Graph
 from .discover import Condition, date_fields, neighbours, score_guess, to_rule
-from .model import LiveModel, ScriptedModel
+from .model import Ensemble, LiveModel, ScriptedModel
 from .reproduce import reproduce
 
 ROLES = {
@@ -42,7 +42,8 @@ ROLES = {
                  "Reply as JSON: {attack: one sentence, seed: integer}."),
     "questioner": "You phone the expert. Ask one clear question with the numbers. Never blame anyone.",
 }
-SEATS, MAX_ROUNDS, CALM_ROUNDS = 5, 3, 2
+SEATS, MAX_ROUNDS, CALM_ROUNDS, PATIENCE = 5, 6, 2, 2
+ROUND_SECONDS = 12                   # the conductor does not wait for a slow player: its guess joins the next round
 ANGLES = ["timing: was something linked still open, or already started, on the record's date? (kind open or started)",
           "sharing: do unusually many different people or things link to the same place? (kind count; try a path "
           "that ends in a kind of person, and pick min_count with care)",
@@ -62,7 +63,7 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
     t0, model, board = time.time(), model or ScriptedModel(), board or Board()
     g = Graph(procedure["company"])
     record, date = procedure["record"], procedure["date"]
-    pool = ThreadPoolExecutor(max_workers=SEATS)
+    pool = ThreadPoolExecutor(max_workers=SEATS * 2)
     say = board.post
 
     # -- learn ---------------------------------------------------------------------------------------
@@ -84,17 +85,32 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
     paths = [list(p) for p in neighbours(g, record)]
     fields = {k: v for k, v in date_fields(g, {p[-1] for p in paths}).items() if v}
     scored: list[Condition] = []
+    tried, best_so_far, stale, asks = set(), 0.0, 0, {}
     for rnd in range(1, MAX_ROUNDS + 1):
         say("conductor", "decision", f"Round {rnd}: {SEATS} detectives, what do the flagged records have in common?")
-        seen = [{"guess": c.words(), "stopped": c.stopped, "missed": c.missed, "wrong": c.wrongly_blocked}
-                for c in sorted(scored, key=Condition.score, reverse=True)[:8]]
-        asks = [pool.submit(model.ask, "detective", ROLES["detective"],
-                            {"round": rnd, "seat": i, "angle": ANGLES[i % len(ANGLES)], "record": record, "paths": paths, "date_fields": fields,
-                             "flagged": len(flagged), "total": total, "scored_so_far": seen}) for i in range(SEATS)]
-        for i, fut in enumerate(asks):
-            who = f"detective {i + 1}"
+        seen = [{"guess": c.words(), "path": list(c.path), "kind": c.kind, "min_count": c.min_count,
+                 "stopped": c.stopped, "missed": c.missed, "wrong": c.wrongly_blocked}
+                for c in sorted(scored, key=balance, reverse=True)[:10]]
+        for i in range(SEATS):
+            if i not in asks:           # a seat still thinking from last round keeps its turn
+                asks[i] = pool.submit(model.ask, "detective", ROLES["detective"],
+                                      {"round": rnd, "seat": i, "angle": ANGLES[i % len(ANGLES)], "record": record,
+                                       "paths": paths, "date_fields": fields, "flagged": len(flagged),
+                                       "total": total, "scored_so_far": seen})
+        wait(list(asks.values()), timeout=ROUND_SECONDS)
+        for i in range(SEATS):
+            who, fut = f"detective {i + 1}", asks[i]
+            if not fut.done():
+                say(who, "late", "Still thinking: this guess joins the next round.")
+                continue
+            del asks[i]
             try:
                 guess = fut.result()
+                key = json.dumps({k: guess.get(k) for k in ("path", "kind", "start", "end", "min_count")}, sort_keys=True)
+                if key in tried:
+                    say(who, "repeat", "Repeated a guess already on the board: turn skipped.")
+                    continue
+                tried.add(key)
                 c = score_guess(g, record, date, flagged, guess)
             except Exception as exc:  # noqa: BLE001  a bad guess costs that detective its turn, nothing more
                 say(who, "rejected", f"Guess rejected: {exc}")
@@ -104,6 +120,12 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
             say("code", "score", f"stops {c.stopped} of {len(flagged)}, wrongly holds {c.wrongly_blocked}",
                 stopped=c.stopped, missed=c.missed, wrongly_blocked=c.wrongly_blocked, by=who)
         if any(c.clean for c in scored):
+            break
+        now = max((balance(c) for c in scored), default=0.0)
+        stale = stale + 1 if now <= best_so_far else 0
+        best_so_far = max(best_so_far, now)
+        if stale >= PATIENCE:
+            say("conductor", "decision", f"No better guess for {PATIENCE} rounds. Stopping the search.")
             break
     if not scored:
         say("conductor", "decision", "No usable guess. Ask the expert what these records have in common.")
@@ -123,15 +145,9 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None) -
         calm = 0
         while calm < CALM_ROUNDS and duel["rounds"] < 6:
             duel["rounds"] += 1
-            asks = [pool.submit(model.ask, "attacker", ROLES["attacker"],
-                                {"round": duel["rounds"], "seat": i, "rule": rule.description}) for i in range(SEATS)]
             wins = 0
-            for i, fut in enumerate(asks):
-                try:
-                    plan = fut.result()
-                except Exception:  # noqa: BLE001  an attacker that returns nonsense still gets a random batch
-                    plan = {}
-                plan.setdefault("seed", duel["rounds"] * 10 + i)
+            for i in range(SEATS):      # each attacker plants its own random batch; attack design by agents comes next
+                plan = {"seed": duel["rounds"] * 10 + i}
                 rt = redteam.run(g, rule, n_bad=4, n_clean=6, seed=int(plan["seed"]) if str(plan["seed"]).lstrip("-").isdigit() else i)
                 duel["attacks"] += rt.planted_bad + rt.planted_clean
                 won = rt.missed > 0 or rt.false_alarms > 0
@@ -178,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
     with open(argv[0]) as fh:
         procedure = json.load(fh)
     board = Board()
-    res = run(procedure, argv[1], LiveModel() if "--live" in argv else ScriptedModel(), board)
+    res = run(procedure, argv[1], (Ensemble() if "--live" in argv else LiveModel() if "--one" in argv else ScriptedModel()), board)
     if "--json" in argv:
         print(json.dumps(res, indent=2, default=str))
         return 0
