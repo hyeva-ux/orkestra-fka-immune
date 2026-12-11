@@ -295,12 +295,6 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
           <div class="mini line"><span>CM002575</span><em style="color:var(--soft)">Sent back</em></div>
         </div><div class="txt"><i>06</i><h3>Ask you, then do the work</h3><p>Immune asks before any rule changes. Then an agent does the job in your real system, clicking through the same screens you used.</p></div></div>
     </div>
-    <h2 style="margin-top:72px">Measured, not claimed</h2>
-    <div class="benchp"><table><thead><tr><th>Problem hidden in the insurer's history</th><th class="num">Runs</th><th class="num">Clean rule found</th><th class="num">Bad payments caught</th><th class="num">Good ones held by mistake</th><th class="num">Time</th></tr></thead><tbody>
-      <tr><td>Paid while a fraud investigation was open</td><td class="num">5</td><td class="num good">5 of 5</td><td class="num">144 of 144</td><td class="num">0</td><td class="num">42 s</td></tr>
-      <tr><td>Paid into a bank account shared by a ring</td><td class="num">5</td><td class="num">0 of 5</td><td class="num">180 of 180</td><td class="num">369</td><td class="num">73 s</td></tr>
-      <tr><td>Paid after a manual override</td><td class="num">5</td><td class="num">0 of 5</td><td class="num">2 of 31</td><td class="num">626</td><td class="num">37 s</td></tr></tbody></table>
-      <p>15 full runs with the real agents on 15,596 past payments, nothing tuned between runs. Immune proved a clean rule for one problem. For the other two it could not, said so, and handed the decision to a person. In 15 of 15 runs it never switched on a rule that holds good payments.</p></div>
   </div></div>
 </section>
 
@@ -512,6 +506,8 @@ function apply(e){
     if(/^Before doing/.test(e.text)){lit("conductor","Test it on history first");wire("conductor","explorer");tell(`<strong>Conductor</strong> decided: before doing this job for real, test it on the company's past records.`)}
     else if(r){S.round=+r[1];lit("conductor",`Asked the detectives, round ${r[1]}`);wire("conductor","detectives");for(let i=0;i<5;i++)pip("detectives",i,"think");$("st-detectives").textContent="Thinking";
       S.roundLi=tell(`<strong>Conductor</strong> asked five detectives the same question: what do the ${S.flagged} flagged records have in common?`+(S.round>1?` This is round ${S.round}, and they can see each other's scores.`:""),"Waiting for their guesses.")}
+    else if(/^Next move/.test(e.text)){const stop=e.move==="stop";lit("conductor",stop?"Stopped the search":"Steering the next round");
+      tell(`<strong>Conductor</strong> read the scores and decided: ${stop?"stop here and use the best guess":"go another round"}.`,esc(e.text.replace(/^Next move: [a-z ]+\. ?/,""))+(e.hint?` Its hint to the detectives: “${esc(e.hint)}”`:""))}
     else if(/^No better guess/.test(e.text)){lit("conductor","Stopped the search");tell(`<strong>Conductor</strong> stopped the search: no detective improved on the best guess for two rounds.`)}
     else if(/^No duel/.test(e.text)){lit("conductor","Sent it to you");tell(`<strong>Conductor</strong> skipped the attack stage, because the rule also holds normal records. It goes to you with the trade-off shown.`)}}
   if(e.kind==="history"){S.total=e.total;S.flagged=e.flagged;S.amount=e.amount;lit("explorer",`Found ${e.total.toLocaleString()}`,true);wire("explorer","records");

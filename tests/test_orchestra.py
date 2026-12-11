@@ -123,7 +123,7 @@ def test_parse_json_refuses_prose():
 
 
 def test_every_role_has_instructions():
-    assert set(ROLES) == {"watcher", "detective", "attacker", "questioner"}
+    assert set(ROLES) == {"watcher", "detective", "conductor", "attacker", "questioner"}
 
 
 def test_balance_prefers_catching_everything_cleanly():

@@ -38,6 +38,14 @@ ROLES = {
         "min_count >= 2; true when that many different linked records exist).\n"
         'Example shape only: {"path": ["Order", "Dispute"], "kind": "open", "start": "raised_date", '
         '"end": "resolved_date", "why": "a dispute was unresolved when it shipped"}'),
+    "conductor": (
+        "You conduct a team of detectives. After each round you see every guess with its score: how many flagged "
+        "records it caught, how many it missed, and how many normal records it wrongly held. Decide the next move.\n"
+        "another_round: the detectives guess again. Give one short hint, in plain words, telling them what to try "
+        "next based on the scores (for example: which guess is close and how to tighten it, or which idea to drop).\n"
+        "stop: use the best guess so far. Choose this when more rounds are unlikely to help.\n"
+        "Reply as JSON: {\"next\": \"another_round\" or \"stop\", \"hint\": one short sentence or empty, "
+        "\"why\": one short plain sentence}."),
     "attacker": ("You try to get a bad record past the rule you are shown, or to make it hold a good one. "
                  "Reply as JSON: {attack: one sentence, seed: integer}."),
     "questioner": "You phone the expert. Ask one clear question with the numbers. Never blame anyone.",
@@ -57,6 +65,10 @@ def balance(c: Condition) -> float:
     caught = c.stopped / max(c.stopped + c.missed, 1)
     right = c.stopped / max(c.stopped + c.wrongly_blocked, 1)
     return 0.0 if caught + right == 0 else 2 * caught * right / (caught + right)
+
+
+def useful_now(scored: list) -> bool:
+    return any(c.stopped > 0 for c in scored)
 
 
 def run(procedure: dict, finding: str, model=None, board: Board | None = None, desk: str | None = None) -> dict:
@@ -88,7 +100,7 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
     paths = [list(p) for p in neighbours(g, record)]
     fields = {k: v for k, v in date_fields(g, {p[-1] for p in paths}).items() if v}
     scored: list[Condition] = []
-    tried, best_so_far, stale, asks = set(), 0.0, 0, {}
+    tried, best_so_far, stale, asks, hint = set(), 0.0, 0, {}, ""
     for rnd in range(1, MAX_ROUNDS + 1):
         say("conductor", "decision", f"Round {rnd}: {SEATS} detectives, what do the flagged records have in common?")
         seen = [{"guess": c.words(), "path": list(c.path), "kind": c.kind, "min_count": c.min_count,
@@ -99,7 +111,7 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
                 asks[i] = pool.submit(model.ask, "detective", ROLES["detective"],
                                       {"round": rnd, "seat": i, "angle": ANGLES[i % len(ANGLES)], "record": record,
                                        "paths": paths, "date_fields": fields, "flagged": len(flagged),
-                                       "total": total, "scored_so_far": seen})
+                                       "total": total, "scored_so_far": seen, "conductor_says": hint})
         wait(list(asks.values()), timeout=ROUND_SECONDS)
         for i in range(SEATS):
             who, fut = f"detective {i + 1}", asks[i]
@@ -131,6 +143,28 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
         if stale >= PATIENCE:
             say("conductor", "decision", f"No better guess for {PATIENCE} rounds. Stopping the search.")
             break
+        if rnd < MAX_ROUNDS:            # the conductor reads the scores and steers the next round; code keeps the limits above
+            try:
+                board_now = [{"guess": c.spoken(), "kind": c.kind, "min_count": c.min_count, "caught": c.stopped, "missed": c.missed,
+                              "wrongly_held": c.wrongly_blocked} for c in sorted(scored, key=balance, reverse=True)[:8]]
+                move = pool.submit(model.ask, "conductor", ROLES["conductor"],
+                                   {"seat": 0, "round": rnd, "rounds_left": MAX_ROUNDS - rnd, "flagged": len(flagged),
+                                    "normal": total - len(flagged), "scores": board_now}).result(timeout=ROUND_SECONDS)
+                hint = str(move.get("hint") or "").strip()[:200]
+                why = str(move.get("why") or "").strip()[:200]
+                if str(move.get("next", "")).lower().startswith("stop") and useful_now(scored):
+                    lead = max((c for c in scored if c.stopped > 0), key=lambda c: (balance(c), -c.wrongly_blocked))
+                    stricter = any(c.kind == "count" and c.path == lead.path and c.min_count == lead.min_count + 1 for c in scored)
+                    if lead.kind == "count" and lead.missed == 0 and not stricter:   # code rule: never stop one step short
+                        hint = f"Test exactly {lead.min_count + 1} or more on the same path as the best guess."
+                        say("conductor", "decision", "Next move: another round. The conductor wanted to stop, but a stricter "
+                            "version of the best guess has not been tested yet.", move="another_round", hint=hint)
+                        continue
+                    say("conductor", "decision", f"Next move: stop. {why}", move="stop")
+                    break
+                say("conductor", "decision", f"Next move: another round. {why}", move="another_round", hint=hint)
+            except Exception:  # noqa: BLE001  no answer from the conductor: carry on with no hint
+                hint = ""
     if not scored:
         say("conductor", "decision", "No usable guess. Ask the expert what these records have in common.")
         return {"status": "no usable guess", "board": board.entries, "seconds": round(time.time() - t0, 1)}
