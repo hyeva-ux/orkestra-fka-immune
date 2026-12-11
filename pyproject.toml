@@ -1,0 +1,12 @@
+[project]
+name = "immune"
+version = "0.1.0"
+description = "Reproduce a company's control failure, build the fix, prove it on history."
+requires-python = ">=3.11"
+dependencies = ["turingdb==3.1", "pandas"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

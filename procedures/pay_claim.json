@@ -1,0 +1,13 @@
+{
+  "job": "Pay an approved claim",
+  "company": "insurance_claims",
+  "record": "ClaimPayment",
+  "date": "issued_date",
+  "taught_by": "placeholder: typed by hand until the recording step is built",
+  "steps": [
+    "Open the claim from the payment queue",
+    "Confirm the claim is approved",
+    "Confirm the payee and the amount",
+    "Issue the payment"
+  ]
+}
