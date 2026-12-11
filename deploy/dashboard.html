@@ -244,6 +244,14 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 .rulelink input{width:100%;max-width:640px;font:inherit;padding:10px 12px;border:1px solid #D6D5D0;border-radius:10px;background:#fff}.rulelink input:focus{outline:2px solid var(--play);outline-offset:1px}
 .rulelink small{display:block;color:var(--soft);margin-top:6px;font-size:13.5px}
 .win .row{grid-template-columns:104px 1fr auto;transition:border-color .3s}.win .row span{min-height:1.4em}.win .body{min-height:440px}
+@keyframes cardin{0%,4%{opacity:0;transform:translateY(7px)}10%,88%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(7px)}}
+@keyframes press{0%,52%{transform:none;box-shadow:none}58%{transform:scale(.93);box-shadow:0 0 0 5px #DCE8FD}66%,100%{transform:none;box-shadow:none}}
+@keyframes dotthink{0%,100%{opacity:.35;transform:none}50%{opacity:1;transform:scale(1.35)}}
+.an{animation:cardin 7s both infinite}.an.d1{animation-delay:.2s}.an.d2{animation-delay:.8s}.an.d3{animation-delay:1.4s}.an.d4{animation-delay:2s}.an.d5{animation-delay:2.7s}
+.yn .press{animation:press 7s infinite;display:inline-block}
+.dots.think i{animation:dotthink 1.5s ease-in-out infinite}.dots.think i:nth-child(2){animation-delay:.2s}.dots.think i:nth-child(3){animation-delay:.4s}.dots.think i:nth-child(4){animation-delay:.6s}.dots.think i:nth-child(5){animation-delay:.8s}
+.mini .ls>div{line-height:1.75}
+@media (prefers-reduced-motion:reduce){.an,.yn .press,.dots.think i{animation:none}}
 </style>
 
 <section id="welcome">
@@ -269,28 +277,28 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
     <h2>How it works</h2>
     <div class="cards">
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini pill"><u></u>Recording <s>00:42</s><b>Done</b></div>
-          <div class="mini"><small>You, speaking</small>"It's approved, so I check the bank account <span class="fade">and then I pay it."</span></div>
+          <div class="mini pill"><u></u>Recording <s data-timer>00:00</s><b>Done</b></div>
+          <div class="mini" style="min-height:92px"><small>You, speaking</small><span data-type="&quot;It's approved, so I check the bank account and then I pay it.&quot;"></span></div>
         </div><div class="txt"><i>01</i><h3>Show it the job</h3><p>Do the job once on your screen and say why as you go. No setup, no writing things down.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Is this the job?</small><div class="ls"><span>1</span>Open the claim<br><span>2</span>Check the decision is approved<br><span>3</span>Check the bank account<br><span>4</span>Issue the payment</div><div class="yn"><b>Yes, these steps are right</b></div></div>
+          <div class="mini"><small>Is this the job?</small><div class="ls"><div class="an d1"><span>1</span>Open the claim</div><div class="an d2"><span>2</span>Check the decision is approved</div><div class="an d3"><span>3</span>Check the bank account</div><div class="an d4"><span>4</span>Issue the payment</div></div><div class="yn an d5"><b class="press">Yes, these steps are right</b></div></div>
         </div><div class="txt"><i>02</i><h3>Approve the steps</h3><p>The watcher agent writes down the steps and rules it saw. You correct anything it got wrong.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Found in past payments</small><div class="nums"><div><strong>212</strong><span>paid during an open investigation</span></div><div><strong>$318,400</strong><span>paid out</span></div></div></div>
-          <div class="mini line"><span>Detectives</span><span class="dots"><i></i><i></i><i class="g"></i><i></i><i></i></span></div>
+          <div class="mini"><small>Found in past payments</small><div class="nums"><div><strong data-count="212">212</strong><span>paid during an open investigation</span></div><div><strong data-count="318400" data-pre="$">$318,400</strong><span>paid out</span></div></div></div>
+          <div class="mini line"><span>Detectives</span><span class="dots think"><i></i><i></i><i class="g"></i><i></i><i></i></span></div>
         </div><div class="txt"><i>03</i><h3>Agents search your history</h3><p>Five detective agents look through the company's past records for where this job went wrong before, and each proposes a rule.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good">212 of 212</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 22,870 normal ones held</span></div></div></div>
+          <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good" data-count="212" data-post=" of 212">212 of 212</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 22,870 normal ones held</span></div></div></div>
         </div><div class="txt"><i>04</i><h3>Backtest the rule</h3><p>Code, not an agent, runs each proposed rule against every past record and keeps the one that stops the most and blocks the least.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Attacker 3 tried</small>"Still open, but the end date is stored as blank text."</div>
-          <div class="mini line"><span>Round 1</span><span style="color:var(--bad)">Beat the rule</span></div>
-          <div class="mini line"><span>Round 2, after the fixer's repair</span><em>Rule held</em></div>
+          <div class="mini an d1"><small>Attacker 3 tried</small>"Still open, but the end date is stored as blank text."</div>
+          <div class="mini line an d3"><span>Round 1</span><span style="color:var(--bad)">Beat the rule</span></div>
+          <div class="mini line an d5"><span>Round 2, after the fixer's repair</span><em>Rule held</em></div>
         </div><div class="txt"><i>05</i><h3>Attack it</h3><p>Five attacker agents design cases to beat the rule, planted on a safe copy of the data. When one gets through, a fixer agent repairs the rule and they try again.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Immune asks</small>Hold a payment while an investigation is open?<div class="yn"><b>Yes</b><b>No</b></div></div>
-          <div class="mini line"><span>Claim 10482</span><em>Paid</em></div>
-          <div class="mini line"><span>Claim 10497</span><em style="color:var(--soft)">Sent back</em></div>
+          <div class="mini"><small>Immune asks</small>Hold a payment while an investigation is open?<div class="yn"><b class="press">Yes</b><b>No</b></div></div>
+          <div class="mini line an d4"><span>Claim 10482</span><em>Paid</em></div>
+          <div class="mini line an d5"><span>Claim 10497</span><em style="color:var(--soft)">Sent back</em></div>
         </div><div class="txt"><i>06</i><h3>Ask you, then do the work</h3><p>Immune asks before any rule changes. Then an agent does the job in your real system, clicking through the same screens you used.</p></div></div>
     </div>
   </div></div>
@@ -382,6 +390,13 @@ function go(p){reached.add(p);$("welcome").style.display="none";$("app").classLi
   document.querySelectorAll(".side a.nav").forEach(a=>{a.classList.toggle("on",a.dataset.page===p);a.classList.toggle("reached",reached.has(a.dataset.page));if(a.dataset.page===p&&!window.jobName)$("crumb").textContent=a.querySelector("span").firstChild.textContent});
   if(p==="check")requestAnimationFrame(wires)}
 document.querySelectorAll(".side a.nav").forEach(a=>a.onclick=()=>{if(reached.has(a.dataset.page))go(a.dataset.page)});
+/* small loops inside the six cards: a timer, typed speech and numbers that count up, every 7 seconds */
+(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches){document.querySelectorAll("[data-type]").forEach(e=>e.textContent=e.dataset.type);return}
+  const t0=performance.now(),fmt=n=>Math.round(n).toLocaleString("en-US");
+  setInterval(()=>{if($("welcome").style.display==="none")return;const t=((performance.now()-t0)/1000)%7;
+    document.querySelectorAll("[data-timer]").forEach(e=>{const s=Math.floor(t*6);e.textContent="00:"+String(s).padStart(2,"0")});
+    document.querySelectorAll("[data-type]").forEach(e=>{const full=e.dataset.type;e.textContent=full.slice(0,Math.floor(Math.max(0,t-.4)/3.6*full.length))});
+    document.querySelectorAll("[data-count]").forEach(e=>{const k=Math.min(1,Math.max(0,(t-.6)/2.2)),v=(1-Math.pow(1-k,3))*+e.dataset.count;e.textContent=(e.dataset.pre||"")+fmt(v)+(e.dataset.post||"")})},80)})();
 /* the landing page's moving picture: one made-up job going through the agents, on a loop */
 const HERO=[["Watcher","Watching you do the job","Learned 9 steps and 3 rules"],["Explorer","Opening the company's past records","Found 22,870 past payments"],
   ["Detectives","Five models guessing what went wrong before","Best guess catches 212 of 212"],["Attackers","Designing cases to beat the rule","One got through"],
