@@ -132,6 +132,39 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
 @media (max-width:1100px){.two{grid-template-columns:1fr}#welcome .in{grid-template-columns:1fr}.win{display:none}}
 @media (max-width:760px){.app.on{grid-template-columns:1fr}.side{position:static;height:auto}}
+
+#welcome .sky{bottom:auto;height:100vh}
+#welcome .top{position:absolute;top:20px;left:clamp(24px,5vw,72px);right:clamp(24px,5vw,72px);display:flex;justify-content:space-between;align-items:center;z-index:2}
+#welcome .top .mark{position:static}
+#welcome .how{position:relative;background:var(--paper);border-top:1px solid var(--line);padding:clamp(40px,7vh,80px) clamp(24px,5vw,72px) 90px}
+#welcome .how .wrap{max-width:1320px;margin:0 auto}
+#welcome .how h2{font-size:clamp(28px,3vw,42px);font-weight:400;letter-spacing:-.035em;line-height:1.08;margin:0 0 36px;max-width:22ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.hc{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.hc .art{height:290px;padding:26px;border-bottom:1px solid var(--line);background-color:#F7F7F5;background-image:radial-gradient(#DDDCD8 1px,transparent 1px);background-size:18px 18px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.hc .txt{padding:28px 30px 34px}
+.hc .txt i{font-style:normal;color:#A3A29D;font-size:14px;font-variant-numeric:tabular-nums}
+.hc .txt h3{font-size:28px;font-weight:400;letter-spacing:-.03em;margin:14px 0 10px}
+#welcome .hc .txt p{font-size:17px;line-height:1.45;color:var(--soft);margin:0;max-width:none;letter-spacing:-.01em}
+.mini{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px rgba(30,50,90,.06);font-size:15px}
+.mini.pill{align-self:flex-start;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 14px;font-weight:500}
+.mini.pill u{width:10px;height:10px;border-radius:50%;background:#FF4A3D;display:block}
+.mini.pill s{text-decoration:none;color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}
+.mini.pill b{background:#000;color:#fff;border-radius:999px;padding:4px 13px;font-weight:500;font-size:14px}
+.mini small{display:block;color:var(--soft);font-size:13px;margin-bottom:6px}
+.mini .fade{color:#C4C3BE}
+.mini .nums{display:flex;gap:28px}
+.mini .nums strong{display:block;font-size:34px;font-weight:400;letter-spacing:-.04em;line-height:1.1}
+.mini .nums span{font-size:13px;color:var(--soft)}
+.mini .yn{display:flex;gap:8px;margin-top:12px}
+.mini .yn b{border-radius:8px;padding:6px 16px;font-weight:500;font-size:14px;border:1px solid var(--line)}
+.mini .yn b:first-child{background:#000;color:#fff;border-color:#000}
+.mini.line{display:flex;justify-content:space-between;padding:10px 16px;font-size:14px;font-variant-numeric:tabular-nums}
+.mini.line em{font-style:normal;color:var(--good)}
+@media (max-width:1100px){.cards{grid-template-columns:1fr}}
+.logo{width:24px;height:24px;flex:none}
+#welcome .top .mark{display:flex;align-items:center;gap:9px;font-size:23px;letter-spacing:-.035em}
+#welcome .top button{font-size:16px;padding:12px 22px;border-radius:12px}
 </style>
 
 <section id="welcome">
@@ -141,7 +174,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
     <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4"/>
       <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.5 0 0 0 -0.72"/></filter></defs>
     <rect width="1200" height="800" filter="url(#cloud)"/><rect width="1200" height="800" filter="url(#grain)" opacity=".55"/></svg></div>
-  <div class="mark">Immune</div>
+  <div class="top"><div class="mark"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.5V21M12 12.5L5.5 5M12 12.5L18.5 5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="3.6" r="1.9" fill="currentColor"/></svg>Immune</div><button class="primary" id="tryBtn">Try now</button></div>
   <div class="in">
     <div class="left">
       <h1>Teach it once.<br>Trust it after.</h1>
@@ -159,11 +192,29 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
       </div>
     </div>
   </div>
+  <div class="how"><div class="wrap">
+    <h2>An agent team that learns the job, then proves it.</h2>
+    <div class="cards">
+      <div class="hc"><div class="art" aria-hidden="true">
+          <div class="mini pill"><u></u>Recording <s>00:42</s><b>Done</b></div>
+          <div class="mini"><small>You, speaking</small>"It's approved, so I check the bank account <span class="fade">and then I pay it."</span></div>
+        </div><div class="txt"><i>01</i><h3>Teach</h3><p>Do the job once and say why as you go. Immune works out the steps and the rules you follow.</p></div></div>
+      <div class="hc"><div class="art" aria-hidden="true">
+          <div class="mini"><small>Tested on past payments</small><div class="nums"><div><strong class="good">144 of 144</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 15,452 normal ones held</span></div></div></div>
+          <div class="mini line"><span>Attackers planted 100 new cases</span><em>All held</em></div>
+        </div><div class="txt"><i>02</i><h3>Test</h3><p>Before it touches live work, its agents check what they learned against your company's own history, then try to break it.</p></div></div>
+      <div class="hc"><div class="art" aria-hidden="true">
+          <div class="mini"><small>Immune asks</small>Hold a payment while an investigation is open?<div class="yn"><b>Yes</b><b>No</b></div></div>
+          <div class="mini line"><span>CM000869</span><em>Paid</em></div>
+          <div class="mini line"><span>CM002575</span><em style="color:var(--soft)">Sent back</em></div>
+        </div><div class="txt"><i>03</i><h3>Trust</h3><p>Immune asks you before any rule changes. Then it does the work and shows you every decision.</p></div></div>
+    </div>
+  </div></div>
 </section>
 
 <div class="app" id="app">
   <nav class="side" aria-label="Immune">
-    <a class="brand" href="/app" style="color:inherit;text-decoration:none;display:block">Immune</a>
+    <a class="brand" href="/app" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.5V21M12 12.5L5.5 5M12 12.5L18.5 5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="3.6" r="1.9" fill="currentColor"/></svg>Immune</a>
     <a class="nav" data-page="teach"><i>1</i>Show the job</a>
     <a class="nav" data-page="learned"><i>2</i>Approve the steps</a>
     <a class="nav" data-page="check"><i>3</i>Agents check it</a>
@@ -242,7 +293,7 @@ function go(p){reached.add(p);$("welcome").style.display="none";$("app").classLi
   document.querySelectorAll(".side a.nav").forEach(a=>{a.classList.toggle("on",a.dataset.page===p);a.classList.toggle("reached",reached.has(a.dataset.page))});
   if(p==="check")requestAnimationFrame(wires)}
 document.querySelectorAll(".side a.nav").forEach(a=>a.onclick=()=>{if(reached.has(a.dataset.page))go(a.dataset.page)});
-$("startBtn").onclick=()=>go("teach");
+$("startBtn").onclick=$("tryBtn").onclick=()=>{go("teach");scrollTo(0,0)};
 function status(on,text){$("status").className="status"+(on?" on":"");$("statusText").textContent=text}
 async function post(path,body){return (await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})).json()}
 
