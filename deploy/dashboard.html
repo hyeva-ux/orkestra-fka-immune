@@ -171,6 +171,47 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
 .mini .ls{line-height:1.75}.mini .ls span{color:#A3A29D;display:inline-block;width:20px;font-size:13px}
 .mini .nums>div{min-width:0}.mini .nums strong{white-space:nowrap}
 .mini .dots{display:flex;gap:6px;align-items:center}.mini .dots i{width:11px;height:11px;border-radius:50%;background:#A3A29D;display:block}.mini .dots i.g{background:var(--good)}
+
+/* app as one window */
+.app.on{grid-template-columns:268px 1fr;grid-template-rows:auto 1fr auto;min-height:100vh;background:#fff}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:#FBFBFA;font-size:17px;letter-spacing:-.015em;position:sticky;top:0;z-index:5}
+.bar .brand{display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none;font-weight:500}
+.bar .tile{width:30px;height:30px;border-radius:8px;background:#111;color:#fff;display:grid;place-items:center}
+.bar .tile .logo{width:17px;height:17px}
+.bar .slash{color:#B5B4AF}.bar #crumb{color:var(--soft)}
+.bar .status{margin-left:auto;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#F1F0EC;color:var(--soft);font-size:14px;font-weight:500}
+.bar .status i{width:7px;height:7px;border-radius:50%;background:#A3A29D}
+.bar .status.on{background:var(--goodbg);color:var(--good)}
+.bar .status.on i{background:var(--good);animation:pulse 1.1s ease-in-out infinite}
+.side{position:static;height:auto;background:#fff;border-right:1px solid var(--line);padding:26px 18px;gap:6px}
+.sidelabel{color:#A3A29D;font-size:13px;padding:0 12px 10px}
+.side a.nav{align-items:flex-start;gap:13px;padding:12px 12px;border-radius:12px;border:1px solid transparent;color:#A3A29D;font-weight:500;font-size:16px}
+.side a.nav small{display:block;font-weight:400;font-size:13.5px;color:#A3A29D;margin-top:1px}
+.side a.nav i{width:9px;height:9px;border:0;border-radius:50%;background:#D0CFCA;margin-top:7px;font-size:0}
+.side a.nav.reached{color:var(--ink)}
+.side a.nav.reached i{background:var(--good);border:0}
+.side a.nav.on{background:#fff;border-color:#A9C6F5;color:var(--ink);box-shadow:0 0 0 3px #EEF4FE}
+.side a.nav.on i{background:var(--play);box-shadow:0 0 0 4px #DCE8FD}
+main{background:#EEF2F7;padding:36px clamp(22px,3.5vw,48px) 48px}
+h1.t{font-size:clamp(26px,2.6vw,36px)}
+.lede{font-size:16px;margin-bottom:24px}
+.panel{border-color:#DCE1E8;box-shadow:0 10px 30px rgba(40,60,100,.06)}
+.map{border-color:#DCE1E8;box-shadow:0 10px 30px rgba(40,60,100,.06)}
+.facts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:#fff;font-weight:500;letter-spacing:-.01em}
+.facts div{padding:16px 22px;border-left:1px solid var(--line)}.facts div:first-child{border-left:0}
+.facts small{display:block;font-weight:400;color:var(--soft);font-size:13.5px}
+#stepList{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:6px}
+#stepList li{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;font-size:15px;background:#FBFBFA;line-height:1.4}
+#stepList li:first-child{border-top:1px solid var(--line);padding-top:14px}
+#stepList li::before{display:block;margin-bottom:8px;font-size:13px;padding:0}
+#stepList li:hover,#stepList li:focus{border-color:#A9C6F5;background:#F5F9FF}
+.rule{border:1px solid #C9D8F2;border-radius:12px;padding:16px 20px;margin-top:18px;background:#fff}
+.rule b{color:#2A4A8F;font-weight:500;font-size:14.5px}
+.rule p{margin:6px 0 0;font-size:16px}
+@media (max-width:760px){.app.on{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+.node{width:140px;padding:10px 11px 11px}.node b{font-size:14.5px}.node small,.node .st{font-size:12px}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr)}
+.pair{gap:28px}
 </style>
 
 <section id="welcome">
@@ -185,7 +226,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
     <div class="left">
       <h1>Teach it once.<br>Trust it after.</h1>
       <p>Show Immune your job once. Its agents test what they learned on your own history before they do the work.</p>
-      <div class="cta"><button class="primary big" id="startBtn">Get started</button></div>
+      
     </div>
     <div class="win" aria-hidden="true">
       <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span style="margin-left:8px">A job, being checked</span><span class="chip">Running</span></div>
@@ -230,14 +271,16 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
 </section>
 
 <div class="app" id="app">
-  <nav class="side" aria-label="Immune">
-    <a class="brand" href="/app" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.5V21M12 12.5L5.5 5M12 12.5L18.5 5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="3.6" r="1.9" fill="currentColor"/></svg>Immune</a>
-    <a class="nav" data-page="teach"><i>1</i>Show the job</a>
-    <a class="nav" data-page="learned"><i>2</i>Approve the steps</a>
-    <a class="nav" data-page="check"><i>3</i>Agents check it</a>
-    <a class="nav" data-page="work"><i>4</i>Put it to work</a>
-    <div class="gap"></div>
+  <header class="bar">
+    <a class="brand" href="/app"><span class="tile"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.5V21M12 12.5L5.5 5M12 12.5L18.5 5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="3.6" r="1.9" fill="currentColor"/></svg></span>Immune</a><span class="slash">/</span><span id="crumb">New job</span>
     <div class="status" id="status"><i></i><span id="statusText">No agents running</span></div>
+  </header>
+  <nav class="side" aria-label="Steps">
+    <div class="sidelabel">Steps</div>
+    <a class="nav" data-page="teach"><i></i><span>Show the job<small>Screen and voice</small></span></a>
+    <a class="nav" data-page="learned"><i></i><span>Approve the steps<small>You correct what it learned</small></span></a>
+    <a class="nav" data-page="check"><i></i><span>Agents check it<small>Tested on your history</small></span></a>
+    <a class="nav" data-page="work"><i></i><span>Put it to work<small>Agents do the job</small></span></a>
   </nav>
 
   <main>
@@ -264,7 +307,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
     <section class="page" id="p-learned">
       <h1 class="t">Is this the job?</h1>
       <p class="lede">These are the steps Immune saw you do. Click any step to correct it, then approve.</p>
-      <div class="panel narrow" id="learnedBody"></div>
+      <div class="panel" id="learnedBody" style="max-width:1100px"></div>
     </section>
 
     <section class="page" id="p-check">
@@ -284,6 +327,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
       <div class="panel" id="workBody"></div>
     </section>
   </main>
+  <footer class="facts"><div><small>Learns from</small>Your screen and voice</div><div><small>Tested on</small>Your company's own history</div><div><small>Oversight</small>You approve every rule</div></footer>
 </div>
 
 <script>
@@ -307,10 +351,10 @@ let S,seen=0,run=null,watching=false,answerState=null,learned=null,reached=new S
 /* ---------- navigation ---------- */
 function go(p){reached.add(p);$("welcome").style.display="none";$("app").classList.add("on");
   document.querySelectorAll(".page").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));
-  document.querySelectorAll(".side a.nav").forEach(a=>{a.classList.toggle("on",a.dataset.page===p);a.classList.toggle("reached",reached.has(a.dataset.page))});
+  document.querySelectorAll(".side a.nav").forEach(a=>{a.classList.toggle("on",a.dataset.page===p);a.classList.toggle("reached",reached.has(a.dataset.page));if(a.dataset.page===p&&!window.jobName)$("crumb").textContent=a.querySelector("span").firstChild.textContent});
   if(p==="check")requestAnimationFrame(wires)}
 document.querySelectorAll(".side a.nav").forEach(a=>a.onclick=()=>{if(reached.has(a.dataset.page))go(a.dataset.page)});
-$("startBtn").onclick=$("tryBtn").onclick=()=>{go("teach");scrollTo(0,0)};
+$("tryBtn").onclick=()=>{go("teach");scrollTo(0,0)};
 function status(on,text){$("status").className="status"+(on?" on":"");$("statusText").textContent=text}
 async function post(path,body){return (await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})).json()}
 
@@ -357,8 +401,8 @@ async function finish(){
 $("savedBtn").onclick=async()=>{const r=await post("/api/saved-recording");if(r.ok)show(r.learned)};
 function show(l){learned=l;note("");$("teachActions").style.display="flex";
   const never=(l.visible_but_never_opened||[]).filter(x=>!/payments? desk|claims payments|payment queue/i.test(x));
-  $("learnedBody").innerHTML=`<h2>${esc(cap(l.job||"The job"))}</h2><ol class="steps" id="stepList">${(l.steps||[]).map(s=>`<li contenteditable="true" spellcheck="false">${esc(s)}</li>`).join("")}</ol>`
-    +((l.rules_said||[]).length?`<p class="sublabel">Rules you said aloud</p><ol class="steps plain">${l.rules_said.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:"")
+  window.jobName=cap(l.job||"");if(window.jobName)$("crumb").textContent=window.jobName;$("learnedBody").innerHTML=`<h2>${esc(cap(l.job||"The job"))}</h2><ol class="steps" id="stepList">${(l.steps||[]).map(s=>`<li contenteditable="true" spellcheck="false">${esc(s)}</li>`).join("")}</ol>`
+    +((l.rules_said||[]).length?`<div class="rule"><b>Rules from what you said</b>${l.rules_said.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:"")
     +(never.length?`<p class="sublabel">On screen, but you never opened</p><div class="chips">${never.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")
     +`<p style="color:var(--soft);font-size:13px;margin:16px 0 0">Learned from ${esc(l.source||"a recording")}.</p>
      <div class="actions" id="learnedActions"><button class="primary" id="okBtn">Yes, these steps are right</button><button id="againBtn">Record again</button></div><div id="runNote"></div>`;
