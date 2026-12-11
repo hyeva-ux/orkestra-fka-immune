@@ -180,7 +180,8 @@ def api_run(body: dict | None = None):
         if board["running"]:
             return {"ok": False, "error": "A run is already going."}
         learned = flow["learned"] or json.loads((ROOT / "procedures" / "learned_pay_claim.json").read_text())
-        procedure = {"job": "Pay an approved claim", "company": "insurance_claims", "record": "ClaimPayment",
+        job = str(learned.get("job") or "the job").strip().rstrip(".")
+        procedure = {"job": job[0].upper() + job[1:], "company": "insurance_claims", "record": "ClaimPayment",
                      "date": "issued_date", "steps": learned.get("steps", [])}
         live = bool(_key()) and not (body or {}).get("scripted")
         board.update(run=board["run"] + 1, entries=[], running=True)

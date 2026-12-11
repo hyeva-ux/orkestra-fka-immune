@@ -20,6 +20,7 @@ from .model import _key_from_file, parse_json
 INSTRUCTIONS = (
     "These are screenshots, in order, of a person doing one job in a company system. "
     "Work out the job and list the steps they took, one short imperative sentence each, in order. "
+    "Name the job as a short verb phrase of at most six words, such as 'pay an approved claim'. "
     "Only include what the screenshots show. Then list the menu tabs or pages that are visible on screen "
     "but that the person never opened. "
     'Reply with one JSON object and nothing else: {"job": "...", "system": "...", "steps": ["..."], '

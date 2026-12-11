@@ -1,35 +1,34 @@
 {
-  "job": "Payments clerk issuing an insurance claim settlement payment",
+  "job": "pay an approved claim",
   "system": "Harbourline Mutual Claims payments",
   "steps": [
-    "Open the payment queue and select claim CM004285 for Robert Brown.",
-    "Review the claim summary showing claimant Robert Brown, policy HM-190017, single vehicle claim type, amount to pay $10,521.80, and approved status.",
-    "Open the Approval tab to confirm the claim was approved for payment by S. Rahman, Claims manager, on 2026-12-01 for $10,521.80.",
-    "Open the Bank details tab to verify the account name Robert Brown, Calder Bank, sort code 74-64-59, account number ****5553, and verified status.",
-    "Enter the payment reference \"CM004285 settlement\".",
-    "Tick the checkbox confirming the approval and bank details have been checked.",
-    "Click \"Issue payment of $10,521.80\".",
-    "Return to the payment queue and confirm CM004285 now shows status \"paid\"."
+    "Open claim CM004285 from the payment queue.",
+    "Review the claim summary.",
+    "Check the approval details.",
+    "Verify the bank details.",
+    "Enter the payment reference CM004285 settlement.",
+    "Tick the approval and bank details confirmation box.",
+    "Issue the payment of $10,521.80.",
+    "Return to the payment queue."
   ],
   "visible_but_never_opened": [
     "Payments made",
     "Special investigations"
   ],
   "decision_inputs": [
-    "Summary tab: claimant Robert Brown, policy HM-190017, claim type single vehicle, amount to pay $10,521.80, status approved.",
-    "Approval tab: decision \"Approved for payment\", approved by S. Rahman, Claims manager, approved on 2026-12-01, approved amount $10,521.80.",
-    "Bank details tab: account name Robert Brown, bank Calder Bank, sort code 74-64-59, account number ****5553, verified \"Yes, at first notification\".",
-    "Payment method set to Bank transfer.",
-    "Payment reference entered as \"CM004285 settlement\".",
-    "Confirmation checkbox \"I have checked the approval and the bank details\" ticked before issuing the payment."
+    "Claim summary showing claimant Robert Brown, policy HM-190017, single vehicle, amount to pay $10,521.80, status approved",
+    "Approval tab showing decision approved for payment by S. Rahman, Claims manager, on 2026-12-01, approved amount $10,521.80",
+    "Bank details tab showing account name Robert Brown, Calder Bank, sort code 74-64-59, account number ****5553, verified at first notification",
+    "Payment method set to bank transfer and payment reference entered as CM004285 settlement",
+    "Confirmation checkbox ticked stating the approval and bank details were checked"
   ],
   "frames": 8,
   "watched_by": "MiniMaxAI/MiniMax-M3.1-Flash",
   "usage": {
-    "prompt_tokens": 9255,
-    "completion_tokens": 1727,
-    "total_tokens": 10982,
-    "cost": 0.00242445,
+    "prompt_tokens": 9277,
+    "completion_tokens": 1287,
+    "total_tokens": 10564,
+    "cost": 0.00216375,
     "cached_tokens": 0,
     "prompt_tokens_details": {
       "cached_tokens": 0

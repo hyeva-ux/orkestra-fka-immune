@@ -133,19 +133,13 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
 
   <main>
     <section class="page" id="p-teach">
-      <h1 class="t">Show Immune the job</h1>
-      <p class="lede">Today's job is paying an approved claim in Harbourline's payment system. Do it once while Immune records your screen.</p>
+      <h1 class="t">Show Immune a job</h1>
+      <p class="lede">Do the job once, the way you normally would. Immune records your screen and works out the steps by watching.</p>
       <div class="panel narrow">
-        <h2>Before you record</h2>
-        <p style="margin:0 0 6px">Open the payment system in its own tab, so you can pick that tab when recording starts.</p>
-        <div class="actions" style="margin-top:8px"><a class="btn" href="__DESK_URL__" target="_blank" rel="noopener">Open Harbourline payments</a></div>
-        <h2 style="margin-top:24px">The job, in five steps</h2>
         <ol class="steps">
-          <li>Open the next claim in the payment queue.</li>
-          <li>Open the Approval tab and check it is approved.</li>
-          <li>Open the Bank details tab and check the account name matches the payee.</li>
-          <li>Choose the payment method and type a reference.</li>
-          <li>Tick the confirmation and press Issue payment.</li>
+          <li>Have the system you work in open in another tab.</li>
+          <li>Press Record screen and choose that tab.</li>
+          <li>Do the job once, then come back here and press Done.</li>
         </ol>
         <div class="actions" id="teachActions">
           <button class="rec" id="recBtn">Record screen</button>
@@ -218,7 +212,7 @@ $("recBtn").onclick=async()=>{
   try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:5},audio:false})}catch(e){
     const quick=Date.now()-asked<400, why=e&&e.name||"unknown";
     note(quick?`This browser window will not allow screen recording (${why}). Open Immune in Google Chrome itself, not inside another app, and try again. On a Mac, Chrome may also need Screen Recording switched on in System Settings, under Privacy and Security.`
-      :`Recording was not started (${why}). Press Record screen again, choose the Chrome Tab option, pick the Harbourline payments tab and press Share.`,quick);return}
+      :`Recording was not started (${why}). Press Record screen again, choose the Chrome Tab option, pick the tab you work in and press Share.`,quick);return}
   note("");frames=[];lastSig="";t0=Date.now();
   const v=document.createElement("video");v.srcObject=stream;v.muted=true;await v.play();
   const c=document.createElement("canvas"),small=document.createElement("canvas");small.width=32;small.height=18;
