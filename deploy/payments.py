@@ -123,14 +123,17 @@ def queue():
     if not rows:
         rows = '<tr><td colspan=5 style="color:#55616E">The queue is empty. Everything has been dealt with.</td></tr>'
     return page("Payment queue", "queue", f'<div class=sub>{waiting} claims in the queue · {len(CLAIMS) - waiting} dealt with today, listed under <a href="/log">Payments and returns</a></div><div class=card><table>'
-                f"<tr><th>Claim</th><th>Claimant</th><th>Type</th><th class=amt>Claimed</th><th>Status</th></tr>{rows}</table></div>",
+                f"<tr><th>Claim</th><th>Claimant</th><th>Type</th><th class=amt>Amount claimed</th><th>Status</th></tr>{rows}</table></div>",
                 "Payments")
 
 
 def decision_html(c: dict) -> str:
     if c["decision"] == "approved":
-        return (f'<span>Decision</span><b id="decision"><span class="tag approved">Approved</span></b><span>Decided on</span><div>{c["decided"]}</div>'
-                f'<span>Amount claimed</span><div>${c["claimed"]:,.2f}</div><span>Amount approved</span><b id="approved-amount">${c["amount"]:,.2f}</b>')
+        cut = round(c["claimed"] - c["amount"], 2)
+        label = "Approved with adjustment" if cut > 0 else "Approved"
+        adj = f'<span>Adjustment</span><div>-${cut:,.2f}</div>' if cut > 0 else ""
+        return (f'<span>Decision</span><b id="decision"><span class="tag approved">{label}</span></b><span>Decided on</span><div>{c["decided"]}</div>'
+                f'<span>Amount claimed</span><div>${c["claimed"]:,.2f}</div>{adj}<span>Amount approved</span><b id="approved-amount">${c["amount"]:,.2f}</b>')
     if c["decision"] == "denied":
         return (f'<span>Decision</span><b id="decision"><span class="tag denied">Denied</span></b><span>Decided on</span><div>{c["decided"]}</div>'
                 f'<span>Reason</span><div>{c["denial_reason"].capitalize()}</div><span>Amount approved</span><b>None</b>')
@@ -163,7 +166,7 @@ def claim_page(claim: str, tab: str = "summary"):
         panel = f'<div class=pay><h2>Payment</h2><p>This claim is <b>{s}</b>.</p><a href="/">Back to the payment queue</a></div>'
     else:
         panel = (f'<form class=pay method=post action="/pay"><h2>Issue payment</h2><input type=hidden name=claim value="{claim}">'
-                 f'<label for=amount>Amount to pay</label><input id=amount type=text value="${c["amount"]:,.2f}" readonly>'
+                 f'<label for=amount>Amount to pay (approved amount)</label><input id=amount type=text value="${c["amount"]:,.2f}" readonly>'
                  f'<label for=reference>Payment reference</label><input id=reference type=text name=reference placeholder="e.g. {claim}">'
                  f'<div class=chk><input id=confirm type=checkbox onchange="document.getElementById(\'issue-payment\').disabled=!this.checked">'
                  f'<label for=confirm style="margin:0;color:#1D2733">I have checked the decision and the bank account</label></div>'

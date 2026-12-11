@@ -476,13 +476,13 @@ function apply(e){
 }
 function guesses(){$("guessRows").innerHTML=S.rows.map(g=>`<tr><td>${g.round}</td><td>Detective ${g.d}</td><td>${esc(cap(g.why))}${g.condition?`<div style="color:var(--soft);font-size:13px">Tested as: ${esc(g.condition)}</div>`:""}</td><td class="num">${g.stopped===null?"":g.stopped+" of "+S.flagged}</td><td class="num">${g.stopped===null?"":g.wrong.toLocaleString()}</td></tr>`).join("")}
 function decision(){const b=S.bt||{};
-  const ask=`<h2 style="margin-top:0">${esc(S.best&&S.best.why?cap(S.best.why)+". Should I hold these?":"Should I change how I do this job?")}</h2>
+  const ask=`<h2 style="margin-top:0">${esc(S.rule&&/^Hold /.test(S.rule)?"Should I h"+S.rule.slice(1).replace(/\.$/,"")+"?":"Should I change how I do this job?")}</h2>
    <div class="pair"><div><strong class="${b.stopped===b.flagged?"good":""}">${b.stopped??"?"} of ${b.flagged??"?"}</strong><span>flagged records it would have held</span></div>
    <div><strong class="${b.wrong==="0"?"good":"bad"}">${b.wrong??"?"}</strong><span>of ${b.normal??"?"} normal ones wrongly held</span></div></div>`;
   const state=answerState?`<div class="banner ${answerState==="yes"?"yes":"no"}">${answerState==="yes"?"Approved. The rule is on.":"Rejected. The job stays as you taught it."}</div>`:"";
   $("storyAsk").innerHTML=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:16px">${ask}${state}
     <div class="actions" style="margin-top:8px"><button class="primary" onclick="answer('yes')">Approve the rule</button><button onclick="answer('no')">Keep the job as taught</button>${answerState?'<button onclick="toWork()">Put it to work</button>':""}</div></div>`}
-async function answer(d){const r=await post("/api/answer",{decision:d,by:"expert, in the app"});
+async function answer(d){S.answered=true;status(false,"Agents finished");const r=await post("/api/answer",{decision:d,by:"expert, in the app"});
   if(!r.ok){tell(`<strong>Nothing was changed.</strong>`,esc(r.error));return}answerState=d;
   tell(`<strong>You</strong> ${d==="yes"?"approved the rule. Immune will hold these records and ask a person each time.":"rejected the rule. Immune keeps doing the job as you taught it."}`);decision();
   if(d==="yes"){lit("questioner","You said yes",true);wire("questioner","worker");$("st-worker").textContent="Ready, with the rule"}else{lit("questioner","You said no");appear("worker");$("st-worker").textContent="Ready, as taught"}}
@@ -508,7 +508,7 @@ async function copyAgent(){const r=await (await fetch("/api/work/copy-agent")).j
 async function poll(){if(!watching)return;try{
   const r=await (await fetch("/api/board?since="+seen)).json();if(r.run!==run)return;
   if(r.entries.length){r.entries.forEach(apply);seen+=r.entries.length}
-  if(!r.running&&seen>0){status(false,"Agents finished");document.querySelectorAll(".pips i.think").forEach(p=>p.className="out")}
+  if(!r.running&&seen>0){status(false,S.question&&!S.answered?"Waiting for your answer":"Agents finished");document.querySelectorAll(".pips i.think").forEach(p=>p.className="out")}
 }catch(x){}}
 setInterval(poll,600);addEventListener("resize",wires);document.fonts&&document.fonts.ready.then(wires);
 </script>
