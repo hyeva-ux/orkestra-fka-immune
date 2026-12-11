@@ -16,4 +16,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install modal
-      - run: modal deploy deploy/modal_app.py
+      - name: Deploy
+        run: |
+          export MODAL_TOKEN_ID="$(printf %s "$MODAL_TOKEN_ID" | tr -d '[:space:]')"
+          export MODAL_TOKEN_SECRET="$(printf %s "$MODAL_TOKEN_SECRET" | tr -d '[:space:]')"
+          echo "id length ${#MODAL_TOKEN_ID}, secret length ${#MODAL_TOKEN_SECRET}"
+          modal deploy deploy/modal_app.py
