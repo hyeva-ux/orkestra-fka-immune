@@ -1,6 +1,6 @@
 # Immune
 
-**Teach it once. Trust it after.**
+**Teach it once. Done right forever.**
 
 Show Immune a job once, on your screen, saying why as you go. Its agents work out the steps, test what they
 learned against the company's own history, attack the fix, ask you before anything changes, and then do the
