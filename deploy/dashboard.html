@@ -312,6 +312,18 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--soft);margin-bottom:8px}.legend i{width:12px;height:12px;border-radius:3px;margin-left:10px}.legend i:first-child{margin-left:0}.legend span{margin-left:14px}
 .heldbtns a.btn{padding:5px 12px;font-size:13.5px;border-radius:8px}
 @media (max-width:900px){.cmp{grid-template-columns:1fr}}
+.oseat{position:absolute;transform:translate(-50%,-50%);margin-top:-26px;width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid #D6D5D0;display:grid;place-items:center;font-size:12px;font-weight:500;color:var(--soft);transition:border-color .3s,background .3s,box-shadow .3s,scale .3s,color .3s}
+.oseat.done{border-color:var(--good);color:var(--good)}.oseat.on{border-color:var(--play);background:var(--playbg);color:var(--play);box-shadow:0 0 0 5px #DCE8FD;scale:1.12;z-index:2}
+.oseat.atk.on{border-color:var(--bad);background:var(--badbg);color:var(--bad);box-shadow:0 0 0 5px #FBE3E0}
+.oseat.on:nth-of-type(odd){transition-delay:.08s}
+.osec{position:absolute;font-size:12.5px;font-weight:500;line-height:1.25}.osec small{display:block;font-weight:400;color:var(--soft);font-size:11.5px}
+.node .pips{gap:5px;counter-reset:seat}.node .pips i{width:22px;height:22px;border-width:1.5px;display:grid;place-items:center;counter-increment:seat;font-style:normal}
+.node .pips i::after{content:counter(seat);font-size:11px;font-weight:500;color:var(--soft)}
+.node .pips i.ok{background:#EFEEEA;border-color:#C9C8C3}.node .pips i.best{background:var(--goodbg);border-color:var(--good)}.node .pips i.best::after{color:var(--good)}
+.node .pips i.won{background:var(--badbg);border-color:var(--bad)}.node .pips i.won::after{color:var(--bad)}.node .pips i.think{background:var(--playbg)}.node .pips i.think::after{color:var(--play)}
+.node:has(.pips){width:168px}
+.node{opacity:.85}.node.hid{opacity:0}.node.done{opacity:1}.node.active{opacity:1}
+.osec{top:4%!important}
 </style>
 
 <section id="welcome">
@@ -329,8 +341,8 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
       
     </div>
     <div class="win" aria-hidden="true">
-      <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span style="margin-left:8px" id="heroTitle">Your job, with the orchestra on it</span><span class="chip" id="heroChip">Running</span></div>
-      <div class="body orch" id="heroRows"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="heroWires"></svg><div class="onode lead" style="left:50%;top:50%"><b>Conductor</b><small>Decides who plays next</small></div><div class="ocap" id="heroCap"></div></div>
+      <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span style="margin-left:8px" id="heroTitle">Your job, with 17 agents on it</span><span class="chip" id="heroChip">Running</span></div>
+      <div class="body orch" id="heroRows"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="heroWires"></svg><div class="onode lead" style="left:50%;top:50%"><b>Conductor</b><small>Decides who plays next</small></div><div class="osec" style="left:4%;top:6%">Detectives<small>five models</small></div><div class="osec" style="right:4%;top:6%;text-align:right">Attackers<small>five models</small></div><div class="ocap" id="heroCap"></div></div>
     </div>
   </div>
   <div class="how"><div class="wrap">
@@ -429,7 +441,7 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 
     <section class="page" id="p-check">
       <h1 class="t">Agents are checking the job</h1>
-      <p class="lede">Each box is an agent. Lines show who hands work to whom. Agents propose, code checks every claim against the company's records, and you decide.</p>
+      <p class="lede">17 agents. They propose, code checks, you decide.</p>
       <div class="two">
         <div><div class="nowline" id="nowLine"><b>Starting</b><span>The conductor is about to pick who works first</span></div><div class="map" id="map"><svg id="wires" aria-hidden="true"></svg></div></div>
         <div class="panel"><h2>What has happened so far</h2><ol class="story" id="story"></ol><div id="storyAsk"></div></div>
@@ -479,21 +491,18 @@ document.querySelectorAll(".side a.nav").forEach(a=>a.onclick=()=>{if(reached.ha
     document.querySelectorAll("[data-type]").forEach(e=>{const full=e.dataset.type;e.textContent=full.slice(0,Math.floor(Math.max(0,t-.4)/3.6*full.length))});
     document.querySelectorAll("[data-count]").forEach(e=>{const k=Math.min(1,Math.max(0,(t-.6)/2.2)),v=(1-Math.pow(1-k,3))*+e.dataset.count;e.textContent=(e.dataset.pre||"")+fmt(v)+(e.dataset.post||"")})},80)})();
 /* the landing page's moving picture: one made-up job going through the agents, on a loop */
-const HERO=[["Watcher","Learns the job from your recording"],["Explorer","Opens the company's past records"],["Detectives","Five models guess what went wrong before",5],
-  ["Attackers","Design cases to break the fix",5],["Fixer","Repairs the rule, and the attackers go again"],["Reader","Checks the company's written rules"],
-  ["Questioner","Asks you before anything changes"],["Worker","Does the job in your system, on screen"]];
-(function(){const box=$("heroRows"),wires=$("heroWires"),ang=[-135,-90,-45,0,45,90,135,180];
-  HERO.forEach((r,i)=>{const x=50+37*Math.cos(ang[i]*Math.PI/180),y=50+35*Math.sin(ang[i]*Math.PI/180);
-    wires.insertAdjacentHTML("beforeend",`<line x1="50" y1="50" x2="${x}" y2="${y}" id="hw${i}" vector-effect="non-scaling-stroke"/>`);
-    box.insertAdjacentHTML("beforeend",`<div class="onode" id="hn${i}" style="left:${x}%;top:${y}%"><b>${r[0]}</b>${r[2]?'<span class="pips">'+"<i></i>".repeat(r[2])+"</span>":""}</div>`)});
-  wires.insertAdjacentHTML("beforeend",`<line x1="${50+37}" y1="50" x2="${50+37*Math.cos(Math.PI/4)}" y2="${50+35*Math.sin(Math.PI/4)}" id="hwx" vector-effect="non-scaling-stroke"/>`);
-  const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const STEPS=[[[0],"<b>Watcher</b> learns the job from your recording"],[[1,5],"<b>Explorer and Reader</b> read the past records and the written rules, at the same time"],
-    [[2],"<b>Five detectives</b> on five different models guess at the same time"],[[3,4],"<b>Attackers and Fixer</b> play against each other until the rule holds"],
-    [[6],"<b>Questioner</b> asks you before anything changes"],[[7],"<b>Worker</b> does the job in your system, on screen"]];
+(function(){const box=$("heroRows"),wires=$("heroWires"),S1={Watcher:[34,15],Explorer:[50,13],Reader:[66,15],Questioner:[33,90],Worker:[50,92],Fixer:[66,90]},seats={};
+  const put=(id,x,y,html,cls)=>{wires.insertAdjacentHTML("beforeend",`<line x1="50" y1="50" x2="${x}" y2="${y}" id="hw-${id}" vector-effect="non-scaling-stroke"/>`);
+    box.insertAdjacentHTML("beforeend",`<div class="${cls}" id="hn-${id}" style="left:${x}%;top:${y}%">${html}</div>`);seats[id]=cls};
+  for(const [n,[x,y]] of Object.entries(S1))put(n,x,y,`<b>${n}</b>`,"onode");
+  for(let i=0;i<5;i++){const a=(-38+19*i)*Math.PI/180,dx=38*Math.cos(a),y=52+40*Math.sin(a);put("D"+i,50-dx,y,i+1,"oseat");put("A"+i,50+dx,y,i+1,"oseat atk")}
+  const D=[0,1,2,3,4].map(i=>"D"+i),A=[0,1,2,3,4].map(i=>"A"+i),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const STEPS=[[["Watcher"],"<b>Watcher</b> learns the job from your recording"],[["Explorer","Reader"],"<b>Explorer and Reader</b> read the past records and the written rules, together"],
+    [D,"<b>Five detectives</b> on five different models guess at the same time"],[[...A,"Fixer"],"<b>Five attackers and the Fixer</b> play against each other until the rule holds"],
+    [["Questioner"],"<b>Questioner</b> asks you before anything changes"],[["Worker"],"<b>Worker</b> does the job in your system, on screen"]];
   function draw(k){const on=new Set(k<STEPS.length?STEPS[k][0]:[]),done=new Set(STEPS.slice(0,k).flatMap(x=>x[0]));
-    HERO.forEach((r,i)=>{$("hn"+i).className="onode"+(on.has(i)?" on":done.has(i)?" done":"");$("hw"+i).setAttribute("class",on.has(i)?"hot":done.has(i)?"did":"")});
-    $("hwx").setAttribute("class",on.has(3)?"hot":"");$("heroCap").innerHTML=k<STEPS.length?STEPS[k][1]:"<b>Done</b> Every step checked, and you approved the change";
+    for(const id in seats){$("hn-"+id).className=seats[id]+(on.has(id)?" on":done.has(id)?" done":"");$("hw-"+id).setAttribute("class",on.has(id)?"hot":done.has(id)?"did":"")}
+    $("heroCap").innerHTML=k<STEPS.length?STEPS[k][1]:"<b>Done</b> Every step checked, and you approved the change";
     $("heroChip").textContent=k>=STEPS.length?"Done":k===4?"Waiting for you":"Running"}
   let k=still?2:0;draw(k);if(still)return;
   setInterval(()=>{if($("welcome").style.display==="none")return;k=k>=STEPS.length+1?0:k+1;draw(Math.min(k,STEPS.length))},2100)})();
