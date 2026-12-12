@@ -162,7 +162,16 @@ def claim_page(claim: str, tab: str = "summary"):
         body = (f'<div class=kv><span>Claimant</span><b id="payee">{c["payee"]}</b><span>Claim type</span><div>{c["kind"].replace("_", " ").capitalize()}</div>'
                 f'<span>Date of incident</span><div>{c["incident"]}</div><span>Amount claimed</span><div>${c["claimed"]:,.2f}</div>'
                 f'<span>Queue status</span><div>{tag(claim)}</div></div>')
-    if s:
+    if s == "held":
+        e = next(x for x in reversed(state["log"]) if x["claim"] == claim)
+        decided = e.get("by_person")
+        panel = (f'<div class=pay><h2>Payment on hold</h2><p>{e["reason"]}.</p>'
+                 + ('<p>A person has decided to keep it on hold.</p>' if decided else
+                    f'<form method=post action="/held" style="padding:0"><input type=hidden name=claim value="{claim}">'
+                    f'<button name=decision value=keep class=alt style="margin-bottom:8px">Keep on hold</button>'
+                    f'<button name=decision value=release>Release the payment</button></form>')
+                 + '<p><a href="/investigations">See the investigation</a> · <a href="/">Payment queue</a></p></div>')
+    elif s:
         panel = f'<div class=pay><h2>Payment</h2><p>This claim is <b>{s}</b>.</p><a href="/">Back to the payment queue</a></div>'
     else:
         panel = (f'<form class=pay method=post action="/pay"><h2>Issue payment</h2><input type=hidden name=claim value="{claim}">'
@@ -183,6 +192,12 @@ def claim_page(claim: str, tab: str = "summary"):
 def pay_form(request: Request, claim: str = Form(...), reference: str = Form("")):
     pay(claim, request.headers.get("x-operator", "Payments clerk")[:40], "Bank transfer", reference)
     return RedirectResponse(f"/result/{claim}", status_code=303)
+
+
+@site.post("/held")
+def held_form(request: Request, claim: str = Form(...), decision: str = Form("keep")):
+    api_held_decision({"claim": claim, "decision": decision, "by": request.headers.get("x-operator", "Payments clerk")[:40]})
+    return RedirectResponse(f"/claim/{claim}?tab=decision", status_code=303)
 
 
 @site.post("/send-back")
@@ -216,7 +231,7 @@ def investigations():
 
 @site.get("/log", response_class=HTMLResponse)
 def log_page():
-    rows = "".join(f'<tr><td>{e["at"]}</td><td>{e["claim"]}</td><td>{e["payee"]}</td><td class=amt>${e["amount"]:,.2f}</td><td>{e["by"]}</td>'
+    rows = "".join(f'<tr><td>{e["at"]}</td><td><a href="/claim/{e["claim"]}?tab=decision">{e["claim"]}</a></td><td>{e["payee"]}</td><td class=amt>${e["amount"]:,.2f}</td><td>{e["by"]}</td>'
                    f'<td><span class="tag {"sent" if e["result"] == "sent back" else e["result"]}">{e["result"]}</span></td><td>{e["reason"]}</td></tr>'
                    for e in reversed(state["log"]))
     table = (f"<div class=card><table><tr><th>Time</th><th>Claim</th><th>Claimant</th><th class=amt>Amount</th><th>By</th>"

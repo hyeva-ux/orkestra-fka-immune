@@ -338,6 +338,11 @@ def _audit() -> list[dict]:
     return rows
 
 
+@web.get("/api/work/log")
+def api_work_log():
+    return desk("/api/log")
+
+
 @web.get("/api/audit")
 def api_audit(fmt: str = "json"):
     rows = _audit()

@@ -300,6 +300,18 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 @media (prefers-reduced-motion:reduce){.par *{animation:none!important}.par.atk .bad1,.par.atk .r1{display:none}}
 .par.atk .rr{position:relative;display:block;height:1.3em}.par.atk .rr em{position:absolute;right:0;margin:0}
 .par.atk .prow span.res{animation:none;opacity:1}
+.duel{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px;background:#fff}
+.drow{display:grid;grid-template-columns:12px 1fr auto;gap:9px;align-items:center;padding:7px 11px;border-top:1px solid #F0EFEB;font-size:13.5px;color:var(--soft)}.drow:first-child{border-top:0}
+.drow i{width:8px;height:8px;border-radius:50%;background:var(--play);animation:pulse 1s ease-in-out infinite}.drow b{font-weight:500;font-size:13px}
+.drow.held{color:var(--ink)}.drow.held i{background:var(--good);animation:none}.drow.held b{color:var(--good)}
+.drow.lost{color:var(--ink);background:var(--badbg)}.drow.lost i{background:var(--bad);animation:none}.drow.lost b{color:var(--bad)}.drow.none i{background:#D6D5D0;animation:none}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 8px}.cmp>div{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff}
+.cmp b{font-weight:500;font-size:17px;display:block}.cmp small{color:var(--soft);display:block;margin-bottom:12px}.cmp strong{display:block;font-size:34px;font-weight:400;letter-spacing:-.04em;margin-top:12px;line-height:1}.cmp span{color:var(--soft);font-size:13.5px}
+.sq{display:flex;flex-wrap:wrap;gap:5px;max-width:330px}.sq i,.legend i{width:22px;height:22px;border-radius:5px;display:block}
+.sq .ok,.legend .ok{background:#35B37E}.sq .back,.legend .back{background:#C9C8C3}.sq .hold,.legend .hold{background:#F2A93B}.sq .wrong,.legend .wrong{background:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--soft);margin-bottom:8px}.legend i{width:12px;height:12px;border-radius:3px;margin-left:10px}.legend i:first-child{margin-left:0}.legend span{margin-left:14px}
+.heldbtns a.btn{padding:5px 12px;font-size:13.5px;border-radius:8px}
+@media (max-width:900px){.cmp{grid-template-columns:1fr}}
 </style>
 
 <section id="welcome">
@@ -630,15 +642,16 @@ function apply(e){
   else if(e.kind==="rule"){lit("fixer","Could not repair it");tell(`<strong>Fixer</strong> could not repair the rule.`,esc(e.text))}
   const dr=e.agent==="conductor"&&e.text.match(/^Duel round (\d+): (\d+) attackers design/);
   if(dr){S.duel=+dr[1];S.roundWon=0;appear("attackers");lit("conductor",`Asked the attackers, round ${dr[1]}`);wire("conductor","attackers");for(let i=0;i<5;i++)pip("attackers",i,"think");$("st-attackers").textContent="Designing attacks";
-    tell(`<strong>Conductor</strong> asked five attackers to design cases that beat the rule${S.duel>1?", again, against the repaired rule":""}.`,"Each case is planted on a safe copy. Nothing is planted in the real records.")}
+    const li=tell(`<strong>Attackers against the rule</strong>, round ${S.duel}${S.duel>1?", after the repair":""}`,"");
+    li.querySelector(".sub").innerHTML=`<div class="duel">${[1,2,3,4,5].map(i=>`<div class="drow" id="du-${S.duel}-${i}"><i></i><span>Attacker ${i} is designing a case</span><b></b></div>`).join("")}</div><div style="margin-top:6px">Planted on a safe copy. Your real records are untouched.</div>`}
   const de=e.agent==="conductor"&&e.text.match(/^Duel round (\d+): (\d+) of/);
   if(de){lit("conductor",+de[2]?"Sent the rule back to the fixer":"The rule survived");if(+de[2])wire("conductor","fixer");
     tell(+de[2]?`<strong>Conductor</strong> sent the rule back to the fixer: ${de[2]} of 5 attackers beat it.`:`<strong>Conductor</strong> closed the duel: no attacker could beat the rule this round.`)}
   const at=+(e.agent.match(/^attacker (\d)/)||[])[1];
-  if(at&&e.kind!=="attack"){pip("attackers",at-1,"out")}
+  if(at&&e.kind!=="attack"){pip("attackers",at-1,"out");const row=$(`du-${S.duel}-${at}`);if(row){row.className="drow none";row.querySelector("span").textContent=`Attacker ${at} had no case this round`}}
   if(e.kind==="attack"&&at){appear("attackers");pip("attackers",at-1,e.won?"won":"best");S.atk+=e.cases||1;if(e.won){S.won++;S.roundWon++}
     lit("attackers",S.roundWon?`${S.roundWon} beat the rule this round`:"The rule is holding",!S.roundWon);wire("attackers","scoring");
-    tell(`<strong>Attacker ${at}</strong> tried: ${esc(cap((e.story||"a new case").replace(/\.$/,"")))}.`,e.won?"This beat the rule.":"The rule got it right.")}
+    const row=$(`du-${S.duel}-${at}`);if(row){row.className="drow "+(e.won?"lost":"held");row.querySelector("span").textContent=cap((e.story||"a new case").replace(/\.$/,""));row.querySelector("b").textContent=e.won?"Got through":"Rule held"}}
   if(e.kind==="written"){S.written=e;appear("reader");lit("reader",e.same&&e.same.length?"Found it in writing":"Nothing in writing",true);wire("conductor","reader");
     tell(`<strong>Reader</strong> read the company's staff handbook${e.via?" with "+esc(e.via):""}${e.chars?", "+e.chars.toLocaleString()+" characters":""}.`,esc(e.text))}
   if(e.kind==="backtest"){const m=e.text.match(/stopped (\d+) of (\d+).*wrongly blocked ([\d,]+) of ([\d,]+)/)||[];S.bt={stopped:m[1],flagged:m[2],wrong:m[3],normal:m[4]};
@@ -681,7 +694,7 @@ async function answer(d){S.answered=true;status(false,"Agents finished");const r
   tell(`<strong>You</strong> ${d==="yes"?"approved the rule. Immune will hold these records and ask a person each time.":"rejected the rule. Immune keeps doing the job as you taught it."}`);decision();
   if(d==="yes"){lit("questioner","You said yes",true);wire("questioner","worker");$("st-worker").textContent="Ready, with the rule"}else{lit("questioner","You said no");appear("worker");$("st-worker").textContent="Ready, as taught"}}
 function toWork(){$("workBody").innerHTML=`<div class="banner ${answerState==="yes"?"yes":"no"}" style="margin-top:0">${answerState==="yes"?"The rule you approved is on in the payment system.":"No rule is on. Immune will do the job exactly as you taught it."}</div>
-  <div class="actions" style="margin-top:14px"><button class="primary" id="screenBtn" onclick="watchScreen()">Watch Immune do the next claim on screen</button><button id="workBtn" onclick="work()">Let Immune work the rest of the queue</button><button onclick="copyAgent()">What would a copying agent have done?</button><a class="btn" href="__DESK_URL__/log" target="_blank" rel="noopener">Open the payment system's list</a></div>
+  <div class="actions" style="margin-top:14px"><button class="primary" id="screenBtn" onclick="watchScreen()">Watch Immune do the next claim on screen</button><button id="workBtn" onclick="work()">Let Immune work the rest of the queue</button><button onclick="copyAgent()">Compare with a click-copier</button><a class="btn" href="__DESK_URL__/log" target="_blank" rel="noopener">Open the payment system's list</a></div>
   <div id="screenBox"></div><div id="workTotals"></div><div id="copyResult"></div><div id="heldBox"></div><div id="workResult"></div>
   <details id="auditBox" ontoggle="if(this.open)audit()"><summary>Audit trail: every decision, who made it and on what evidence</summary><div style="margin:10px 0"><a class="btn" href="/api/audit?fmt=csv" style="padding:6px 14px;font-size:14px">Download as a spreadsheet file</a></div><table class="fit"><thead><tr><th>When</th><th>Stage</th><th>Who</th><th>What</th></tr></thead><tbody id="auditRows"></tbody></table></details>`;go("work")}
 async function audit(){const r=await (await fetch("/api/audit")).json();$("auditRows").innerHTML=r.map(x=>`<tr><td>${esc(x.when)}</td><td>${esc(x.stage)}</td><td>${esc(x.who)}</td><td style="white-space:normal">${esc(x.what)}</td></tr>`).join("")}
@@ -709,19 +722,27 @@ async function work(){$("workBtn").disabled=true;appear("worker");lit("worker","
   const totals=x=>$("workTotals").innerHTML=`<div class="pair"><div><strong>${paid}</strong><span>paid</span></div><div><strong>${back}</strong><span>sent back, as you taught it</span></div><div><strong class="${held?"good":""}">${held}</strong><span>held by the rule you approved</span></div>${x||""}</div>`;
   const one=async c=>{const r=await post("/api/work/pay",{claim:c.claim});const res=r.result==="held"?"Held":r.result==="sent back"?"Sent back":"Paid";
     if(res==="Held")held++;else if(res==="Sent back")back++;else paid++;
-    const tr=document.createElement("tr");tr.innerHTML=`<td>${c.claim}</td><td>${esc(c.payee)}</td><td class="num">$${c.amount.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td style="font-weight:600" class="${res==="Paid"?"good":res==="Held"?"hold":""}">${res==="Held"?"Held for you":res}</td><td>${esc(r.reason||"")}${res==="Held"?`<div class="heldbtns"><button onclick="heldDecide(this,'${c.claim}','keep')">Keep on hold</button><button onclick="heldDecide(this,'${c.claim}','release')">Pay anyway</button></div>`:""}</td>`;
+    const tr=document.createElement("tr");tr.dataset.claim=c.claim;if(res==="Held")tr.dataset.held="1";tr.innerHTML=`<td>${c.claim}</td><td>${esc(c.payee)}</td><td class="num">$${c.amount.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td style="font-weight:600" class="${res==="Paid"?"good":res==="Held"?"hold":""}">${res==="Held"?"Held for you":res}</td><td>${esc(r.reason||"")}${res==="Held"?`<div class="heldbtns"><button onclick="heldDecide(this,'${c.claim}','keep')">Keep on hold</button><button onclick="heldDecide(this,'${c.claim}','release')">Pay anyway</button><a class="btn" href="__DESK_URL__/claim/${c.claim}?tab=decision" target="_blank" rel="noopener">Open the case</a></div>`:""}</td>`;
     if(res==="Held")$("heldBox").innerHTML=`<div class="rule" style="margin:14px 0 6px"><b>What "held" means</b><p>Immune did not pay these claims and did not reject them. A fraud investigation is open on each one, so the rule you approved stopped the payment and left the decision to a person. For each one you can keep it on hold, which passes it to the investigations team, or pay it anyway.</p>${S.written&&(S.written.limits||[]).length?`<p style="color:var(--soft);font-size:14.5px">Decide soon. Your handbook also says: “${esc(S.written.limits[0].quote)}”</p>`:""}</div>`;
     $("workRows").prepend(tr);totals()};
   const todo=[...q];await Promise.all(Array.from({length:4},async()=>{while(todo.length)await one(todo.shift())}));
   const s=await (await fetch("/api/work/summary")).json(),wrong=s.paid_not_approved+s.paid_under_investigation;
   totals(`<div><strong class="${wrong?"bad":"good"}">${wrong}</strong><span>paid that should not have been</span></div>`);
-  lit("worker",`Paid ${paid}, sent back ${back}, held ${held}`,true);status(false,"Worker finished")}
+  lit("worker",`Paid ${paid}, sent back ${back}, held ${held}`,true);status(false,"Worker finished");copyAgent()}
+setInterval(async()=>{const open=[...document.querySelectorAll("#workRows tr[data-held]")].filter(t=>t.querySelector(".heldbtns button"));if(!open.length)return;
+  try{const log=await (await fetch("/api/work/log")).json();for(const tr of open){const e=[...log].reverse().find(x=>x.claim===tr.dataset.claim&&x.by_person);if(!e)continue;
+    const paid=e.result==="paid";tr.querySelector(".heldbtns").innerHTML=`<span style="color:var(--soft)">${paid?"Released":"Kept on hold"} by ${esc(e.by==="You, in Immune"?"you":"a person in the payment system")}.</span>`;
+    if(paid){const r=tr.children[3];r.textContent="Paid by a person";r.className="good"}}}catch(x){}},3000);
 async function heldDecide(b,claim,d){const cell=b.closest("td"),r=await post("/api/work/held",{claim,decision:d});
   if(!r.ok){cell.querySelector(".heldbtns").innerHTML=esc(r.error||"Could not record that.");return}
   cell.querySelector(".heldbtns").innerHTML=`<span style="color:var(--soft)">${d==="release"?"You released this payment.":"You kept it on hold. Passed to Special investigations."}</span>`;
   if(d==="release"){const res=cell.previousElementSibling;res.textContent="Paid by you";res.className="good"}}
-async function copyAgent(){const r=await (await fetch("/api/work/copy-agent")).json();
-  $("copyResult").innerHTML=`<div class="rule" style="margin:14px 0 6px"><b>For comparison: an agent that only repeats your clicks</b><div class="pair"><div><strong>${r.paid}</strong><span>claims paid by an agent that only repeats your clicks</span></div><div><strong class="bad">${r.paid_not_approved}</strong><span>never approved: under review or denied</span></div><div><strong class="bad">${r.paid_under_investigation}</strong><span>under fraud investigation</span></div></div><p style="color:var(--soft);font-size:14px">It would pay every claim in the queue, because paying is what it saw you do. This is a calculation. Nothing was paid.</p></div>`}
+function squares(parts){return `<div class="sq">${parts.map(([n,c])=>`<i class="${c}"></i>`.repeat(n)).join("")}</div>`}
+async function copyAgent(){const r=await (await fetch("/api/work/copy-agent")).json(),m=await (await fetch("/api/work/summary")).json();
+  const cw=r.paid_not_approved+r.paid_under_investigation,mw=m.paid_not_approved+m.paid_under_investigation,done=m.paid+m.sent_back+m.held;
+  $("copyResult").innerHTML=`<div class="cmp"><div><b>Immune</b><small>Learned why you pay, and checked it</small>${done?squares([[m.paid-mw,"ok"],[m.sent_back,"back"],[m.held,"hold"],[mw,"wrong"]]):'<div class="sq" style="color:var(--soft)">Run the queue to fill this in</div>'}<strong class="${mw?"bad":"good"}">${done?mw:"–"}</strong><span>paid wrongly</span></div>
+    <div><b>A click-copier</b><small>Repeats your clicks: it saw you pay, so it pays every claim</small>${squares([[r.paid-cw,"ok"],[cw,"wrong"]])}<strong class="bad">${cw}</strong><span>paid wrongly: ${r.paid_not_approved} never approved, ${r.paid_under_investigation} under investigation</span></div></div>
+    <div class="legend"><i class="ok"></i>Paid correctly<i class="back"></i>Sent back<i class="hold"></i>Held for a person<i class="wrong"></i>Paid wrongly<span>The click-copier column is a calculation. Nothing was paid.</span></div>`}
 
 async function poll(){if(!watching)return;try{
   const r=await (await fetch("/api/board?since="+seen)).json();if(r.run!==run)return;
