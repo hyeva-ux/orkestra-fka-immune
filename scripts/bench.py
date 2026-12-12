@@ -30,7 +30,7 @@ def one(finding: str) -> dict:
             "guesses": res.get("guesses", 0), "rule": res.get("rule", ""),
             "caught": int(m.group(1)) if m else 0, "flagged": int(m.group(2)) if m else None,
             "wrong": int(m.group(3).replace(",", "")) if m else None, "normal": int(m.group(4).replace(",", "")) if m else None,
-            "duel": res.get("duel"), "usage": res.get("usage"), "at": time.strftime("%Y-%m-%d %H:%M:%S")}
+            "duel": res.get("duel"), "alike": res.get("alike"), "usage": res.get("usage"), "at": time.strftime("%Y-%m-%d %H:%M:%S")}
 
 
 def table() -> str:
@@ -38,8 +38,8 @@ def table() -> str:
     lines = ["# Immune-Bench", "",
              f"{len(runs)} full runs of the agent loop with the real model ensemble on the insurer's records "
              "(15,596 past claim payments). Nothing was tuned between runs. Raw rows: `bench/runs.jsonl`.", "",
-             "| Problem in the company's history | Runs | Clean rule found | Median caught | Median good ones held by mistake | Attacks designed (median) | Rule repaired after an attack | Median time | Median tokens |",
-             "|---|---|---|---|---|---|---|---|---|"]
+             "| Problem in the company's history | Runs | Clean rule found | Median caught | Median unflagged ones also held | Of those, same place as a flagged one | Attacks designed (median) | Rule repaired after an attack | Median time | Median tokens |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for f, name in NAMES.items():
         rs = [r for r in runs if r["finding"] == f]
         if not rs:
@@ -49,6 +49,7 @@ def table() -> str:
         clean = sum(r["status"] == "ready to ask" for r in rs)
         tokens = statistics.median([(r["usage"] or {}).get("tokens_in", 0) + (r["usage"] or {}).get("tokens_out", 0) for r in rs])
         lines.append(f"| {name} | {len(rs)} | {clean} of {len(rs)} | {med('caught'):g} of {flagged} | {med('wrong'):g} | "
+                     f"{statistics.median([(r.get('alike') or {}).get('same_place', 0) for r in rs]):g} | "
                      f"{statistics.median([(r['duel'] or {}).get('attacks', 0) for r in rs]):g} | "
                      f"{sum(bool((r['duel'] or {}).get('repairs')) for r in rs)} of {len(rs)} | {med('seconds'):.0f} s | {tokens:,.0f} |")
     safe = sum(r["status"] in ("ready to ask", "ask, with the trade-off", "no usable guess") and

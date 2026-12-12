@@ -225,6 +225,7 @@ h1.t{font-size:clamp(26px,2.6vw,36px)}
 .why p span{display:block;color:var(--soft);font-size:12.5px}
 table.fit td:first-child,table.fit th:first-child,table.fit td:last-child{white-space:nowrap}
 #logRows td:last-child{white-space:normal}
+#auditRows td{white-space:nowrap}#auditBox{margin-top:22px}
 #workRows td:nth-child(4){white-space:nowrap}
 #logRows td:nth-child(2){white-space:nowrap}
 .hold{color:#B25E09}
@@ -639,7 +640,9 @@ async function answer(d){S.answered=true;status(false,"Agents finished");const r
   if(d==="yes"){lit("questioner","You said yes",true);wire("questioner","worker");$("st-worker").textContent="Ready, with the rule"}else{lit("questioner","You said no");appear("worker");$("st-worker").textContent="Ready, as taught"}}
 function toWork(){$("workBody").innerHTML=`<div class="banner ${answerState==="yes"?"yes":"no"}" style="margin-top:0">${answerState==="yes"?"The rule you approved is on in the payment system.":"No rule is on. Immune will do the job exactly as you taught it."}</div>
   <div class="actions" style="margin-top:14px"><button class="primary" id="screenBtn" onclick="watchScreen()">Watch Immune do the next claim on screen</button><button id="workBtn" onclick="work()">Let Immune work the rest of the queue</button><button onclick="copyAgent()">What would a copying agent have done?</button><a class="btn" href="__DESK_URL__/log" target="_blank" rel="noopener">Open the payment system's list</a></div>
-  <div id="screenBox"></div><div id="workTotals"></div><div id="copyResult"></div><div id="heldBox"></div><div id="workResult"></div>`;go("work")}
+  <div id="screenBox"></div><div id="workTotals"></div><div id="copyResult"></div><div id="heldBox"></div><div id="workResult"></div>
+  <details id="auditBox" ontoggle="if(this.open)audit()"><summary>Audit trail: every decision, who made it and on what evidence</summary><div style="margin:10px 0"><a class="btn" href="/api/audit?fmt=csv" style="padding:6px 14px;font-size:14px">Download as a spreadsheet file</a></div><table class="fit"><thead><tr><th>When</th><th>Stage</th><th>Who</th><th>What</th></tr></thead><tbody id="auditRows"></tbody></table></details>`;go("work")}
+async function audit(){const r=await (await fetch("/api/audit")).json();$("auditRows").innerHTML=r.map(x=>`<tr><td>${esc(x.when)}</td><td>${esc(x.stage)}</td><td>${esc(x.who)}</td><td style="white-space:normal">${esc(x.what)}</td></tr>`).join("")}
 async function watchScreen(){const b=$("screenBtn");b.disabled=true;
   const r=await post("/api/work/screen",{learned});if(!r.ok){$("screenBox").innerHTML=`<div class="note warn">${esc(r.error)}</div>`;b.disabled=false;return}
   appear("worker");lit("worker","Working in the browser");status(true,"Browser agent working");
@@ -664,7 +667,7 @@ async function work(){$("workBtn").disabled=true;appear("worker");lit("worker","
   const one=async c=>{const r=await post("/api/work/pay",{claim:c.claim});const res=r.result==="held"?"Held":r.result==="sent back"?"Sent back":"Paid";
     if(res==="Held")held++;else if(res==="Sent back")back++;else paid++;
     const tr=document.createElement("tr");tr.innerHTML=`<td>${c.claim}</td><td>${esc(c.payee)}</td><td class="num">$${c.amount.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td style="font-weight:600" class="${res==="Paid"?"good":res==="Held"?"hold":""}">${res==="Held"?"Held for you":res}</td><td>${esc(r.reason||"")}${res==="Held"?`<div class="heldbtns"><button onclick="heldDecide(this,'${c.claim}','keep')">Keep on hold</button><button onclick="heldDecide(this,'${c.claim}','release')">Pay anyway</button></div>`:""}</td>`;
-    if(res==="Held")$("heldBox").innerHTML=`<div class="rule" style="margin:14px 0 6px"><b>What "held" means</b><p>Immune did not pay these claims and did not reject them. A fraud investigation is open on each one, so the rule you approved stopped the payment and left the decision to a person. For each one you can keep it on hold, which passes it to the investigations team, or pay it anyway.</p></div>`;
+    if(res==="Held")$("heldBox").innerHTML=`<div class="rule" style="margin:14px 0 6px"><b>What "held" means</b><p>Immune did not pay these claims and did not reject them. A fraud investigation is open on each one, so the rule you approved stopped the payment and left the decision to a person. For each one you can keep it on hold, which passes it to the investigations team, or pay it anyway.</p>${S.written&&(S.written.limits||[]).length?`<p style="color:var(--soft);font-size:14.5px">Decide soon. Your handbook also says: “${esc(S.written.limits[0].quote)}”</p>`:""}</div>`;
     $("workRows").prepend(tr);totals()};
   const todo=[...q];await Promise.all(Array.from({length:4},async()=>{while(todo.length)await one(todo.shift())}));
   const s=await (await fetch("/api/work/summary")).json(),wrong=s.paid_not_approved+s.paid_under_investigation;

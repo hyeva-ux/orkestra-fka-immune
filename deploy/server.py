@@ -320,6 +320,39 @@ def api_work_pay(body: dict):
     return {**r, "worker_reason": d["reason"]}
 
 
+def _audit() -> list[dict]:
+    """Every decision in order: which agent, piece of code or person made it, and on what evidence."""
+    who = {"code": "Scoring code", "conductor": "Conductor agent", "watcher": "Watcher agent", "explorer": "Explorer (code)",
+           "fixer": "Fixer agent", "reader": "Reader agent", "questioner": "Questioner"}
+    rows = [{"when": f"+{e['t']:.1f}s", "stage": "Checking the job", "who": who.get(e["agent"], e["agent"].capitalize() + " agent"),
+             "what": e["text"][:300]} for e in board["entries"]]
+    if flow["answer"]:
+        rows.append({"when": flow["answer"]["at"], "stage": "Decision", "who": "You",
+                     "what": "Approved the rule" if flow["answer"]["decision"] == "yes" else "Kept the job as taught"})
+    try:
+        for e in desk("/api/log"):
+            rows.append({"when": e["at"], "stage": "Doing the job", "who": e["by"],
+                         "what": f"{e['claim']} ({e['payee']}, ${e['amount']:,.2f}): {e['result']}" + (f". {e['reason']}" if e["reason"] else "")})
+    except Exception:  # noqa: BLE001
+        pass
+    return rows
+
+
+@web.get("/api/audit")
+def api_audit(fmt: str = "json"):
+    rows = _audit()
+    if fmt != "csv":
+        return rows
+    import csv
+    import io
+    out = io.StringIO()
+    w = csv.DictWriter(out, fieldnames=["when", "stage", "who", "what"])
+    w.writeheader()
+    w.writerows(rows)
+    from fastapi.responses import Response
+    return Response(out.getvalue(), media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="immune-audit-trail.csv"'})
+
+
 screens: dict = {}
 
 

@@ -15,19 +15,19 @@ def fresh():
 
 
 def test_24_claims_six_under_investigation():
-    assert (len(CLAIMS), len(BAD)) == (24, 6)
+    assert (len(CLAIMS), len(BAD)) == (24, 2)
 
 
-def test_without_the_rule_every_claim_is_paid_including_the_six():
+def test_without_the_rule_every_claim_is_paid_including_the_two():
     for c in CLAIMS:
         pay(c, "copy")
     s = client.get("/api/summary").json()
-    assert (s["paid"], s["held"], s["paid_under_investigation"]) == (24, 0, 6)
+    assert (s["paid"], s["held"], s["paid_under_investigation"]) == (24, 0, 2)
 
 
 def test_copy_agent_dry_run_pays_nothing():
     r = client.get("/api/copy-agent").json()
-    assert r["paid"] == 24 and r["paid_under_investigation"] == 6 and state["log"] == []
+    assert r["paid"] == 24 and r["paid_under_investigation"] == 2 and state["log"] == []
 
 
 def test_with_the_rule_the_six_are_held_and_nothing_else():
@@ -90,10 +90,10 @@ def test_reset_clears_the_log_and_the_rule():
 
 
 # ---- claims that are not ready, and sending them back. All from real dataset fields. ----------------
-def test_queue_mix_is_13_ready_5_not_approved_6_under_investigation():
+def test_queue_mix_is_17_ready_5_not_approved_2_under_investigation():
     kinds = [c["decision"] for c in DATA["claims"]]
     assert (kinds.count("approved"), kinds.count("under review"), kinds.count("denied")) == (19, 3, 2)
-    assert len(GOOD) == 13 and len(NOT_APPROVED) == 5 and not NOT_APPROVED & set(BAD)
+    assert len(GOOD) == 17 and len(NOT_APPROVED) == 5 and not NOT_APPROVED & set(BAD)
 
 
 def test_the_six_under_investigation_are_all_approved_claims():
@@ -144,12 +144,12 @@ def test_summary_counts_payments_that_should_not_have_been_made():
     for c in CLAIMS:
         pay(c, "careless")
     s = client.get("/api/summary").json()
-    assert (s["paid_not_approved"], s["paid_under_investigation"]) == (5, 6)
+    assert (s["paid_not_approved"], s["paid_under_investigation"]) == (5, 2)
 
 
 def test_copy_agent_figures_match_paying_everything():
     r = client.get("/api/copy-agent").json()
-    assert (r["paid"], r["paid_not_approved"], r["paid_under_investigation"]) == (24, 5, 6)
+    assert (r["paid"], r["paid_not_approved"], r["paid_under_investigation"]) == (24, 5, 2)
 
 
 def test_every_value_on_a_claim_comes_from_the_dataset_extract():

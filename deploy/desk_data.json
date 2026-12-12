@@ -334,80 +334,60 @@
    }
   },
   {
-   "claim": "CM008694",
-   "payee": "Paige Larson",
-   "kind": "parking_lot",
+   "claim": "CM005846",
+   "payee": "Megan Lawrence",
+   "kind": "multi_vehicle_pileup",
    "decision": "approved",
-   "amount": 2612.53,
-   "claimed": 2623.49,
-   "decided": "2025-11-24",
+   "amount": 3036.67,
+   "claimed": 3057.26,
+   "decided": "2023-12-05",
    "denial_reason": null,
-   "incident": "2025-09-16",
+   "incident": "2023-11-07",
    "coverage": "liability",
-   "policy": "HM-AU-OH-102842",
-   "policy_status": "non_renewed",
-   "inception": "2023-12-30",
-   "expiry": "2026-06-29",
-   "account": "BANK-02634",
+   "policy": "HM-AU-GA-101416",
+   "policy_status": "active",
+   "inception": "2022-09-20",
+   "expiry": "2026-09-18",
+   "account": "BANK-01339",
    "documents": [
     {
      "type": "repair estimate",
-     "received": "2025-09-24"
+     "received": "2023-11-14"
     },
     {
      "type": "medical bill",
-     "received": "2025-10-22"
-    },
-    {
-     "type": "letter of representation",
-     "received": "2025-09-21"
+     "received": "2023-11-20"
     }
    ],
-   "investigation": {
-    "id": "00401",
-    "opened": "2025-09-28",
-    "source": "adjuster"
-   }
+   "investigation": null
   },
   {
-   "claim": "CM008713",
-   "payee": "Brian Rosario",
-   "kind": "single_vehicle",
+   "claim": "CM008328",
+   "payee": "William Robinson",
+   "kind": "rear_end_collision",
    "decision": "approved",
-   "amount": 4937.59,
-   "claimed": 5236.59,
-   "decided": "2025-11-24",
+   "amount": 2420.43,
+   "claimed": 2544.69,
+   "decided": "2023-07-28",
    "denial_reason": null,
-   "incident": "2025-09-21",
-   "coverage": "collision",
-   "policy": "HM-AU-GA-101704",
-   "policy_status": "non_renewed",
-   "inception": "2019-03-07",
-   "expiry": "2026-03-03",
-   "account": "BANK-01605",
+   "incident": "2023-06-08",
+   "coverage": "liability",
+   "policy": "HM-AU-MI-102536",
+   "policy_status": "active",
+   "inception": "2022-08-25",
+   "expiry": "2026-02-21",
+   "account": "BANK-02363",
    "documents": [
     {
-     "type": "police report",
-     "received": "2025-09-24"
-    },
-    {
      "type": "repair estimate",
-     "received": "2025-10-03"
+     "received": "2023-06-13"
     },
     {
      "type": "medical bill",
-     "received": "2025-11-04"
-    },
-    {
-     "type": "letter of representation",
-     "received": "2025-09-27"
+     "received": "2023-07-17"
     }
    ],
-   "investigation": {
-    "id": "00420",
-    "opened": "2025-09-28",
-    "source": "fraud model"
-   }
+   "investigation": null
   },
   {
    "claim": "CM004948",
@@ -614,72 +594,64 @@
    }
   },
   {
-   "claim": "CM008692",
-   "payee": "Laura Myers",
-   "kind": "sideswipe",
+   "claim": "CM001887",
+   "payee": "Pamela Cox",
+   "kind": "single_vehicle",
    "decision": "approved",
-   "amount": 12955.85,
-   "claimed": 13299.4,
-   "decided": "2025-11-07",
+   "amount": 2633.93,
+   "claimed": 2786.62,
+   "decided": "2025-11-27",
    "denial_reason": null,
-   "incident": "2025-09-09",
+   "incident": "2025-11-09",
    "coverage": "liability",
-   "policy": "HM-AU-TX-100448",
-   "policy_status": "non_renewed",
-   "inception": "2022-04-06",
-   "expiry": "2026-04-04",
-   "account": "BANK-00429",
+   "policy": "HM-AU-OH-102304",
+   "policy_status": "active",
+   "inception": "2022-06-20",
+   "expiry": "2026-06-18",
+   "account": "BANK-02156",
    "documents": [
     {
      "type": "repair estimate",
-     "received": "2025-09-16"
+     "received": "2025-11-17"
     },
     {
      "type": "medical bill",
-     "received": "2025-09-15"
+     "received": "2025-12-26"
     },
     {
      "type": "letter of representation",
-     "received": "2025-09-12"
+     "received": "2025-12-06"
     }
    ],
-   "investigation": {
-    "id": "00399",
-    "opened": "2025-09-16",
-    "source": "fraud model"
-   }
+   "investigation": null
   },
   {
-   "claim": "CM005436",
-   "payee": "Dylan Smith",
+   "claim": "CM007191",
+   "payee": "Shannon Richardson",
    "kind": "multi_vehicle_pileup",
    "decision": "approved",
-   "amount": 3278.12,
-   "claimed": 3516.24,
-   "decided": "2025-12-31",
+   "amount": 8403.58,
+   "claimed": 8567.21,
+   "decided": "2023-11-22",
    "denial_reason": null,
-   "incident": "2025-11-28",
-   "coverage": "collision",
-   "policy": "HM-AU-FL-100844",
+   "incident": "2023-11-13",
+   "coverage": "liability",
+   "policy": "HM-AU-IL-101522",
    "policy_status": "active",
-   "inception": "2013-03-18",
-   "expiry": "2026-03-12",
-   "account": "BANK-00804",
+   "inception": "2021-04-26",
+   "expiry": "2026-04-24",
+   "account": "BANK-01436",
    "documents": [
     {
      "type": "police report",
-     "received": "2025-11-29"
+     "received": "2023-11-15"
     },
     {
-     "type": "repair estimate",
-     "received": "2025-12-02"
+     "type": "medical bill",
+     "received": "2023-12-14"
     }
    ],
-   "investigation": {
-    "id": "00124",
-    "opened": "2025-12-08",
-    "source": "fraud model"
-   }
+   "investigation": null
   }
  ]
 }

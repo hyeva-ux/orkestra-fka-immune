@@ -262,6 +262,23 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
         except Exception as exc:  # noqa: BLE001  the written rules are a help, not a requirement
             say("reader", "written", f"Could not read the written rules ({str(exc)[:80]}).", same=[], limits=[], via="", url=procedure["rules_url"])
 
+    # -- when the rule also holds unflagged records: are they the same kind of case? ------------------
+    alike = None
+    if not top.clean and top.wrongly_blocked:
+        try:
+            anchor = top.path[0]
+            where = g.q(f"MATCH (r:{record})--(a:{anchor}) RETURN r.sid AS record, a.sid AS place")
+            held = set(rule.blocked(g)["record"])
+            where = where[where["record"].isin(held)]
+            hot = set(where[where["record"].isin(flagged)]["place"])
+            extra = where[~where["record"].isin(flagged)].drop_duplicates("record")
+            alike = {"also_held": int(len(extra)), "same_place": int(extra["place"].isin(hot).sum()), "places": len(hot),
+                     "place_kind": plain(anchor)}
+            say("code", "alike", f"The rule also holds {alike['also_held']:,} records nobody flagged. {alike['same_place']:,} of them "
+                f"involve the same {alike['places']} {alike['place_kind']} records as the flagged ones.", **alike)
+        except Exception:  # noqa: BLE001
+            alike = None
+
     # -- proof and the question ----------------------------------------------------------------------
     bt = backtest(g, rule, rep.records, total)
     say("code", "backtest", bt.line())
@@ -277,6 +294,9 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
               f"later flagged. In them, {top.spoken()}. Should I hold a {thing} when that is the case? On your last "
               f"{total:,} records, that would have held {bt.stopped} of the {len(flagged)} flagged ones and "
               f"{bt.wrongly_blocked} of the {normal:,} normal ones.")
+    if alike and alike["same_place"]:
+        spoken += (f" Of those {bt.wrongly_blocked} unflagged ones, {alike['same_place']} involve the same {alike['places']} "
+                   f"{alike['place_kind']} records as the flagged ones. That does not prove anything about them, so a person should look.")
     question = spoken
     if desk:
         _post(desk, "/api/question", {"job": procedure["job"], "spoken": spoken, "if_yes": rule.description,
@@ -288,7 +308,7 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
         "No clean answer. Waiting for the expert, with the trade-off shown.")
     return {"status": "ready to ask" if clean else "ask, with the trade-off", "model": model.name,
             "usage": model.usage() if hasattr(model, "usage") else None,
-            "rule": rule.description, "backtest": bt.line(), "duel": duel, "question": question, "written": written,
+            "rule": rule.description, "backtest": bt.line(), "duel": duel, "question": question, "written": written, "alike": alike,
             "agents": board.agents(), "guesses": len(scored), "board": board.entries,
             "seconds": round(time.time() - t0, 1)}
 

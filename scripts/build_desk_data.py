@@ -28,10 +28,11 @@ pick = lambda df, n, seed: df.sample(n, random_state=seed)  # noqa: E731
 approved = pick(ok, 13, 7)
 review = pick(claims[(claims.status == "under_review") & ~claims.claim.isin(ever)], 3, 7)
 denied = pick(claims[(claims.status == "denied") & ~claims.claim.isin(ever) & claims.denial.notna()], 2, 7)
-flagged = pick(claims[(claims.status == "paid") & claims.claim.isin(set(siu_open.claim))], 6, 7)
+flagged = pick(claims[(claims.status == "paid") & claims.claim.isin(set(siu_open.claim))], 6, 7).head(2)   # two in 24: still far above real life, but enough to show a hold
+more = pick(ok.drop(approved.index), 4, 8)
 
 rows = []
-for kind, df in (("approved", approved), ("under review", review), ("denied", denied), ("approved", flagged)):
+for kind, df in (("approved", approved), ("under review", review), ("denied", denied), ("approved", flagged), ("approved", more)):
     for r in df.itertuples():
         inv = siu_open[siu_open.claim == r.claim]
         rows.append({
