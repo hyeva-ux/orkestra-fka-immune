@@ -254,6 +254,25 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 @media (prefers-reduced-motion:reduce){.an,.yn .press,.dots.think i{animation:none}}
 /* cards stay still: no fading lists or pressed buttons */
 .an,.yn .press{animation:none!important;opacity:1;transform:none}
+.mscr{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(30,50,90,.07);font-size:13px;overflow:hidden}
+.mtop{display:flex;justify-content:space-between;padding:9px 14px;background:#12304D;color:#fff}.mtop span{opacity:.6}.mtop b{font-weight:500}
+.mtabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line)}.mtabs span{padding:6px 10px;border-radius:7px 7px 0 0;color:var(--soft)}
+.mbody{position:relative;height:62px}.pane{position:absolute;inset:0;padding:9px 14px;opacity:0}.pane div{display:flex;justify-content:space-between;padding:3px 0}.pane span{color:var(--soft)}.pane b{font-weight:500}.pane b.ok{color:var(--good)}
+.mfoot{padding:8px 14px 12px;display:flex;align-items:center;gap:10px}.mbtn{background:#0B5CAD;color:#fff;border-radius:7px;padding:6px 14px;font-weight:500}.mdone{color:var(--good);font-weight:500;opacity:0}
+.cur{position:absolute;left:0;top:0;display:flex;align-items:flex-start;gap:2px;pointer-events:none;z-index:3}.cur em{font-style:normal;font-size:11.5px;font-weight:500;background:#111;color:#fff;border-radius:999px;padding:2px 9px;margin-top:13px}
+.mscr.agent .cur em{background:var(--play)}
+@keyframes curmove{0%,6%{transform:translate(250px,150px)}16%,30%{transform:translate(132px,52px)}40%,56%{transform:translate(212px,52px)}68%,92%{transform:translate(58px,146px)}100%{transform:translate(250px,150px)}}
+@keyframes curclick{0%,19%,23%,43%,47%,73%,77%,100%{scale:1}21%,45%,75%{scale:.8}}
+@keyframes pane0{0%,20%{opacity:1}22%,100%{opacity:0}}@keyframes pane1{0%,20%{opacity:0}22%,44%{opacity:1}46%,100%{opacity:0}}@keyframes pane2{0%,44%{opacity:0}46%,100%{opacity:1}}
+@keyframes tab1{0%,20%,46%,100%{background:none;color:var(--soft)}22%,44%{background:#EEF3FA;color:#111}}@keyframes tab2{0%,44%{background:none;color:var(--soft)}46%,100%{background:#EEF3FA;color:#111}}
+@keyframes btnpress{0%,73%,79%,100%{filter:none;transform:none}75%{filter:brightness(.8);transform:scale(.96)}}@keyframes paid{0%,76%{opacity:0}80%,96%{opacity:1}100%{opacity:0}}
+.mscr .cur{animation:curmove 8s ease-in-out infinite}.mscr .cur svg{animation:curclick 8s infinite}
+.mscr .p0{animation:pane0 8s infinite}.mscr .p1{animation:pane1 8s infinite}.mscr .p2{animation:pane2 8s infinite}.mscr .t1{animation:tab1 8s infinite}.mscr .t2{animation:tab2 8s infinite}
+.mscr .mbtn{animation:btnpress 8s infinite}.mscr .mdone{animation:paid 8s infinite}
+.mscr.agent .cur,.mscr.agent .cur svg,.mscr.agent .pane,.mscr.agent .t1,.mscr.agent .t2,.mscr.agent .mbtn,.mscr.agent .mdone{animation-duration:5s}
+@media (prefers-reduced-motion:reduce){.mscr *{animation:none!important}.mscr .p1{opacity:1}.mscr .cur{transform:translate(132px,52px)}}
+.hc .art{height:300px;padding:20px 24px;gap:10px}
+.mini .nums strong{font-size:26px}
 </style>
 
 <section id="welcome">
@@ -279,18 +298,24 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
     <h2>How it works</h2>
     <div class="cards">
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini pill"><u></u>Recording <s data-timer>00:00</s><b>Done</b></div>
-          <div class="mini" style="min-height:92px"><small>You, speaking</small><span data-type="&quot;It's approved, so I check the bank account and then I pay it.&quot;"></span></div>
+          <div class="mini pill" style="padding:6px 8px 6px 12px;font-size:13.5px"><u></u>Recording <s data-timer>00:00</s><b>Done</b></div>
+          <div class="mscr "><div class="mtop"><b>Claim 10482</b><span>Payment queue</span></div>
+            <div class="mtabs"><span>Summary</span><span class="t1">Decision</span><span class="t2">Bank account</span></div>
+            <div class="mbody"><div class="pane p0"><div><span>Claimant</span><b>R. Okafor</b></div><div><span>Claim type</span><b>Rear-end collision</b></div></div>
+              <div class="pane p1"><div><span>Decision</span><b class="ok">Approved</b></div><div><span>Amount approved</span><b>$1,840.00</b></div></div>
+              <div class="pane p2"><div><span>Account holder</span><b>R. Okafor</b></div><div><span>Payment method</span><b>Bank transfer</b></div></div></div>
+            <div class="mfoot"><span class="mbtn">Issue payment</span><span class="mdone">Payment made</span></div>
+            <div class="cur"><svg viewBox="0 0 16 20" width="15" height="19"><path d="M1 1v15l4-3.6 2.6 6 2.4-1-2.6-6H13z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><em>You</em></div></div>
         </div><div class="txt"><i>01</i><h3>Show it the job</h3><p>Do the job once on your screen and say why as you go. No setup, no writing things down.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="mini"><small>Is this the job?</small><div class="ls"><div class="an d1"><span>1</span>Open the claim</div><div class="an d2"><span>2</span>Check the decision is approved</div><div class="an d3"><span>3</span>Check the bank account</div><div class="an d4"><span>4</span>Issue the payment</div></div><div class="yn an d5"><b class="press">Yes, these steps are right</b></div></div>
         </div><div class="txt"><i>02</i><h3>Approve the steps</h3><p>The watcher agent writes down the steps and rules it saw. You correct anything it got wrong.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Found in past payments</small><div class="nums"><div><strong data-count="212">212</strong><span>paid during an open investigation</span></div><div><strong data-count="318400" data-pre="$">$318,400</strong><span>paid out</span></div></div></div>
-          <div class="mini line"><span>Detectives</span><span class="dots think"><i></i><i></i><i class="g"></i><i></i><i></i></span></div>
+          <div class="mini"><small>Found in past payments</small><div class="nums"><div><strong>1,284</strong><span>paid during an open investigation</span></div><div><strong>$4.2m</strong><span>paid out</span></div></div></div>
+          <div class="mini line"><span>Detectives</span><span class="dots"><i></i><i></i><i class="g"></i><i></i><i></i></span></div>
         </div><div class="txt"><i>03</i><h3>Agents search your history</h3><p>Five detective agents look through the company's past records for where this job went wrong before, and each proposes a rule.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good" data-count="212" data-post=" of 212">212 of 212</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 22,870 normal ones held</span></div></div></div>
+          <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good">1,284 of 1,284</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 312,650 normal ones held</span></div></div></div>
         </div><div class="txt"><i>04</i><h3>Backtest the rule</h3><p>Code, not an agent, runs each proposed rule against every past record and keeps the one that stops the most and blocks the least.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="mini an d1"><small>Attacker 3 tried</small>"Still open, but the end date is stored as blank text."</div>
@@ -298,10 +323,15 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
           <div class="mini line an d5"><span>Round 2, after the fixer's repair</span><em>Rule held</em></div>
         </div><div class="txt"><i>05</i><h3>Attack it</h3><p>Five attacker agents design cases to beat the rule, planted on a safe copy of the data. When one gets through, a fixer agent repairs the rule and they try again.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Immune asks</small>Hold a payment while an investigation is open?<div class="yn"><b class="press">Yes</b><b>No</b></div></div>
-          <div class="mini line an d4"><span>Claim 10482</span><em>Paid</em></div>
-          <div class="mini line an d5"><span>Claim 10497</span><em style="color:var(--soft)">Sent back</em></div>
-        </div><div class="txt"><i>06</i><h3>Ask you, then do the work</h3><p>Immune asks before any rule changes. Then an agent does the job in your real system, clicking through the same screens you used.</p></div></div>
+          <div class="mini line" style="padding:8px 14px"><span>New check: hold payments under investigation</span><em>You approved</em></div>
+          <div class="mscr agent"><div class="mtop"><b>Claim 10482</b><span>Payment queue</span></div>
+            <div class="mtabs"><span>Summary</span><span class="t1">Decision</span><span class="t2">Bank account</span></div>
+            <div class="mbody"><div class="pane p0"><div><span>Claimant</span><b>R. Okafor</b></div><div><span>Claim type</span><b>Rear-end collision</b></div></div>
+              <div class="pane p1"><div><span>Decision</span><b class="ok">Approved</b></div><div><span>Amount approved</span><b>$1,840.00</b></div></div>
+              <div class="pane p2"><div><span>Account holder</span><b>R. Okafor</b></div><div><span>Payment method</span><b>Bank transfer</b></div></div></div>
+            <div class="mfoot"><span class="mbtn">Issue payment</span><span class="mdone">Payment made</span></div>
+            <div class="cur"><svg viewBox="0 0 16 20" width="15" height="19"><path d="M1 1v15l4-3.6 2.6 6 2.4-1-2.6-6H13z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><em>Immune</em></div></div>
+        </div><div class="txt"><i>06</i><h3>You decide, then it does the work</h3><p>Immune shows you what it found and asks whether to add the new check. Nothing changes without your yes. Then an agent does the job in your real system, clicking through the same screens you used.</p></div></div>
     </div>
   </div></div>
 </section>
@@ -400,10 +430,10 @@ document.querySelectorAll(".side a.nav").forEach(a=>a.onclick=()=>{if(reached.ha
     document.querySelectorAll("[data-type]").forEach(e=>{const full=e.dataset.type;e.textContent=full.slice(0,Math.floor(Math.max(0,t-.4)/3.6*full.length))});
     document.querySelectorAll("[data-count]").forEach(e=>{const k=Math.min(1,Math.max(0,(t-.6)/2.2)),v=(1-Math.pow(1-k,3))*+e.dataset.count;e.textContent=(e.dataset.pre||"")+fmt(v)+(e.dataset.post||"")})},80)})();
 /* the landing page's moving picture: one made-up job going through the agents, on a loop */
-const HERO=[["Watcher","Watching you do the job","Learned 9 steps and 3 rules"],["Explorer","Opening the company's past records","Found 22,870 past payments"],
-  ["Detectives","Five models guessing what went wrong before","Best guess catches 212 of 212"],["Attackers","Designing cases to beat the rule","One got through"],
+const HERO=[["Watcher","Watching you do the job","Learned 9 steps and 3 rules"],["Explorer","Opening the company's past records","Found 312,650 past payments"],
+  ["Detectives","Five models guessing what went wrong before","Best guess catches 1,284 of 1,284"],["Attackers","Designing cases to beat the rule","One got through"],
   ["Fixer","Repairing the rule","Repaired, attackers failed"],["Reader","Reading the written rules","Found it in the handbook"],
-  ["Questioner","Asking you before anything changes","You approved"],["Worker","Paying claims in your system","41 paid, 6 held for you"]];
+  ["Questioner","Asking you before anything changes","You approved"],["Worker","Paying claims in your system","412 paid, 37 held for you"]];
 function heroDraw(k){$("heroRows").innerHTML=HERO.map((r,i)=>`<div class="row${i===k?" now":""}"><b>${r[0]}</b><span>${i<k?r[2]:i===k?r[1]:""}</span><em${i>k?' style="color:#A3A29D"':""}>${i<k?"Done":i===k?"Working":"Next"}</em></div>`).join("");
   $("heroChip").textContent=k>=HERO.length?"Done":k===6?"Waiting for you":"Running"}
 (function(){let k=matchMedia("(prefers-reduced-motion:reduce)").matches?3:0;heroDraw(k);if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
