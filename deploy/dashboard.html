@@ -252,6 +252,8 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 .dots.think i{animation:dotthink 1.5s ease-in-out infinite}.dots.think i:nth-child(2){animation-delay:.2s}.dots.think i:nth-child(3){animation-delay:.4s}.dots.think i:nth-child(4){animation-delay:.6s}.dots.think i:nth-child(5){animation-delay:.8s}
 .mini .ls>div{line-height:1.75}
 @media (prefers-reduced-motion:reduce){.an,.yn .press,.dots.think i{animation:none}}
+/* cards stay still: no fading lists or pressed buttons */
+.an,.yn .press{animation:none!important;opacity:1;transform:none}
 </style>
 
 <section id="welcome">
