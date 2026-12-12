@@ -324,6 +324,16 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 .node:has(.pips){width:168px}
 .node{opacity:.85}.node.hid{opacity:0}.node.done{opacity:1}.node.active{opacity:1}
 .osec{top:4%!important}
+.ostage{position:absolute;left:0;right:0;top:0;bottom:52px;overflow:hidden}.orch svg{height:100%}
+.ostage .onode,.ostage .oseat{margin-top:0}.ostage .onode{padding:6px 11px;font-size:13px}
+.orch line.hot{stroke:var(--c)}
+.onode.on,.oseat.on,.oseat.atk.on{border-color:var(--c);background:var(--cb);color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 16%,transparent)}.onode.on b{color:var(--ink)}
+.onode.done,.oseat.done{border-color:var(--c);color:var(--c)}.onode.done b{color:var(--ink)}.orch line.did{stroke:color-mix(in srgb,var(--c) 45%,#fff)}
+.osec{position:absolute;top:50%!important;writing-mode:vertical-rl;font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--soft);white-space:nowrap}
+.osec.l{left:10px;transform:translateY(-50%) rotate(180deg)}.osec.r{right:10px;left:auto;transform:translateY(-50%)}
+.ocap{white-space:nowrap;overflow:hidden}.ocap b{flex:none}
+.prow span.res,.parh span,.mini.line span,.fixline,.mtop b,.mtop span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .nums span{white-space:nowrap}
 </style>
 
 <section id="welcome">
@@ -337,12 +347,12 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
   <div class="in">
     <div class="left">
       <h1>Teach it once.<br>Done right forever.</h1>
-      <p>Show Immune your job once. Its agents test what they learned on your own history before they do the work.</p>
+      <p>Show Immune a task once. Its agents test what they learned on your own history before they do the work.</p>
       
     </div>
     <div class="win" aria-hidden="true">
-      <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span style="margin-left:8px" id="heroTitle">Your job, with 17 agents on it</span><span class="chip" id="heroChip">Running</span></div>
-      <div class="body orch" id="heroRows"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="heroWires"></svg><div class="onode lead" style="left:50%;top:50%"><b>Conductor</b><small>Decides who plays next</small></div><div class="osec" style="left:4%;top:6%">Detectives<small>five models</small></div><div class="osec" style="right:4%;top:6%;text-align:right">Attackers<small>five models</small></div><div class="ocap" id="heroCap"></div></div>
+      <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span style="margin-left:8px" id="heroTitle">The orchestra at work</span><span class="chip" id="heroChip">Running</span></div>
+      <div class="body orch" id="heroRows"><div class="ostage" id="heroStage"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="heroWires"></svg><div class="onode lead" style="left:50%;top:50%"><b>Conductor</b></div><div class="osec l">Detectives</div><div class="osec r">Attackers</div></div><div class="ocap" id="heroCap"></div></div>
     </div>
   </div>
   <div class="how"><div class="wrap">
@@ -357,34 +367,34 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
               <div class="pane p2"><div><span>Account holder</span><b>R. Okafor</b></div><div><span>Payment method</span><b>Bank transfer</b></div></div></div>
             <div class="mfoot"><span class="mbtn">Issue payment</span><span class="mdone">Payment made</span></div>
             <div class="cur"><svg viewBox="0 0 16 20" width="15" height="19"><path d="M1 1v15l4-3.6 2.6 6 2.4-1-2.6-6H13z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><em>You</em></div></div>
-        </div><div class="txt"><i>01</i><h3>Show it the job</h3><p>Do the job once on your screen and say why as you go. No setup, no writing things down.</p></div></div>
+        </div><div class="txt"><i>01</i><h3>Show it the task</h3><p>Do it once on your screen and say why as you go. No setup, no writing things down.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Is this the job?</small><div class="ls"><div class="an d1"><span>1</span>Open the claim</div><div class="an d2"><span>2</span>Check the decision is approved</div><div class="an d3"><span>3</span>Check the bank account</div><div class="an d4"><span>4</span>Issue the payment</div></div><div class="yn an d5"><b class="press">Yes, these steps are right</b></div></div>
+          <div class="mini"><small>Is this right?</small><div class="ls"><div class="an d1"><span>1</span>Open the claim</div><div class="an d2"><span>2</span>Check the decision is approved</div><div class="an d3"><span>3</span>Check the bank account</div><div class="an d4"><span>4</span>Issue the payment</div></div><div class="yn an d5"><b class="press">Yes, these steps are right</b></div></div>
         </div><div class="txt"><i>02</i><h3>Approve the steps</h3><p>The watcher agent writes down the steps and rules it saw. You correct anything it got wrong.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="par"><div class="parh"><span>Five detectives, guessing at the same time</span><span>caught</span><span>wrongly held</span></div>
+          <div class="par"><div class="parh"><span>Five detectives at once</span><span>caught</span><span>wrongly held</span></div>
             <div class="prow win5"><i></i><span class="res">An investigation was open</span><b class="res">1,284</b><b class="res">0</b></div>
             <div class="prow"><i></i><span class="res">A law firm was involved</span><b class="res">890</b><b class="res">9,400</b></div>
-            <div class="prow"><i></i><span class="res">Five people share the bank account</span><b class="res">310</b><b class="res">2,100</b></div>
+            <div class="prow"><i></i><span class="res">Shared bank account</span><b class="res">310</b><b class="res">2,100</b></div>
             <div class="prow"><i></i><span class="res">A complaint came first</span><b class="res">96</b><b class="res">700</b></div>
-            <div class="prow"><i></i><span class="res">Paid within a day of approval</span><b class="res">0</b><b class="res">0</b></div>
+            <div class="prow"><i></i><span class="res">Paid within a day</span><b class="res">0</b><b class="res">0</b></div>
           </div>
-        </div><div class="txt"><i>03</i><h3>Agents search your history</h3><p>Five detective agents look through the company's past records for where this job went wrong before, and each proposes a rule.</p></div></div>
+        </div><div class="txt"><i>03</i><h3>Agents search your history</h3><p>Five detective agents look through the company's past records for where this task went wrong before, and each proposes a rule.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good">1,284 of 1,284</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 312,650 normal ones held</span></div></div></div>
+          <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good">1,284 of 1,284</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>good ones held, of 312,650</span></div></div></div>
         </div><div class="txt"><i>04</i><h3>Backtest the rule</h3><p>Code, not an agent, runs each proposed rule against every past record and keeps the one that stops the most and blocks the least.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="par atk"><div class="parh"><span>Five attackers, all at once</span><span class="rr"><em class="r1">Round 1</em><em class="r2">Round 2</em></span></div>
-            <div class="prow"><i></i><span class="res">Opened the same day as the payment</span><b class="res ok">Held</b></div>
+            <div class="prow"><i></i><span class="res">Opened the same day</span><b class="res ok">Held</b></div>
             <div class="prow"><i></i><span class="res">Closed the day before</span><b class="res ok">Held</b></div>
-            <div class="prow hit"><i></i><span class="res">End date saved as a blank</span><b class="res bad1">Got through</b><b class="res ok2">Held</b></div>
-            <div class="prow"><i></i><span class="res">Two investigations, one closed</span><b class="res ok">Held</b></div>
-            <div class="prow"><i></i><span class="res">Opened a day after the payment</span><b class="res ok">Held</b></div>
-            <div class="fixline">Fixer repaired the rule, and they all tried again</div>
+            <div class="prow hit"><i></i><span class="res">End date left blank</span><b class="res bad1">Got through</b><b class="res ok2">Held</b></div>
+            <div class="prow"><i></i><span class="res">Two cases, one closed</span><b class="res ok">Held</b></div>
+            <div class="prow"><i></i><span class="res">Opened a day later</span><b class="res ok">Held</b></div>
+            <div class="fixline">Fixer repaired the rule. All tried again.</div>
           </div>
         </div><div class="txt"><i>05</i><h3>Attack it</h3><p>Five attacker agents design cases to beat the rule, planted on a safe copy of the data. When one gets through, a fixer agent repairs the rule and they try again.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini line" style="padding:8px 14px"><span>New check: hold payments under investigation</span><em>You approved</em></div>
+          <div class="mini line" style="padding:8px 14px"><span>Hold payments under investigation</span><em>Approved</em></div>
           <div class="mscr agent"><div class="mtop"><b>Claim 10482</b><span>Payment queue</span></div>
             <div class="mtabs"><span>Summary</span><span class="t1">Decision</span><span class="t2">Bank account</span></div>
             <div class="mbody"><div class="pane p0"><div><span>Claimant</span><b>R. Okafor</b></div><div><span>Claim type</span><b>Rear-end collision</b></div></div>
@@ -392,7 +402,7 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
               <div class="pane p2"><div><span>Account holder</span><b>R. Okafor</b></div><div><span>Payment method</span><b>Bank transfer</b></div></div></div>
             <div class="mfoot"><span class="mbtn">Issue payment</span><span class="mdone">Payment made</span></div>
             <div class="cur"><svg viewBox="0 0 16 20" width="15" height="19"><path d="M1 1v15l4-3.6 2.6 6 2.4-1-2.6-6H13z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><em>Immune</em></div></div>
-        </div><div class="txt"><i>06</i><h3>You decide, then it does the work</h3><p>Immune shows you what it found and asks whether to add the new check. Nothing changes without your yes. Then an agent does the job in your real system, clicking through the same screens you used.</p></div></div>
+        </div><div class="txt"><i>06</i><h3>You decide, then it does the work</h3><p>Immune shows you what it found and asks whether to add the new check. Nothing changes without your yes. Then an agent does the work in your real system, clicking through the same screens you used.</p></div></div>
     </div>
   </div></div>
 </section>
@@ -491,18 +501,19 @@ document.querySelectorAll(".side a.nav").forEach(a=>a.onclick=()=>{if(reached.ha
     document.querySelectorAll("[data-type]").forEach(e=>{const full=e.dataset.type;e.textContent=full.slice(0,Math.floor(Math.max(0,t-.4)/3.6*full.length))});
     document.querySelectorAll("[data-count]").forEach(e=>{const k=Math.min(1,Math.max(0,(t-.6)/2.2)),v=(1-Math.pow(1-k,3))*+e.dataset.count;e.textContent=(e.dataset.pre||"")+fmt(v)+(e.dataset.post||"")})},80)})();
 /* the landing page's moving picture: one made-up job going through the agents, on a loop */
-(function(){const box=$("heroRows"),wires=$("heroWires"),S1={Watcher:[34,15],Explorer:[50,13],Reader:[66,15],Questioner:[33,90],Worker:[50,92],Fixer:[66,90]},seats={};
-  const put=(id,x,y,html,cls)=>{wires.insertAdjacentHTML("beforeend",`<line x1="50" y1="50" x2="${x}" y2="${y}" id="hw-${id}" vector-effect="non-scaling-stroke"/>`);
-    box.insertAdjacentHTML("beforeend",`<div class="${cls}" id="hn-${id}" style="left:${x}%;top:${y}%">${html}</div>`);seats[id]=cls};
-  for(const [n,[x,y]] of Object.entries(S1))put(n,x,y,`<b>${n}</b>`,"onode");
-  for(let i=0;i<5;i++){const a=(-38+19*i)*Math.PI/180,dx=38*Math.cos(a),y=52+40*Math.sin(a);put("D"+i,50-dx,y,i+1,"oseat");put("A"+i,50+dx,y,i+1,"oseat atk")}
+(function(){const box=$("heroStage"),wires=$("heroWires"),seats={};
+  const S1={Watcher:[26,11,"#7A5AF8","#F1EDFF"],Explorer:[50,11,"#0E9384","#E3F6F3"],Reader:[74,11,"#0B7FAB","#E2F3FA"],Questioner:[26,89,"#B4399A","#FBEAF6"],Worker:[50,89,"#0B8A4D","#E6F6EC"],Fixer:[74,89,"#C77A0A","#FDF1E0"]};
+  const put=(id,x,y,html,cls,c,cb)=>{wires.insertAdjacentHTML("beforeend",`<line x1="50" y1="50" x2="${x}" y2="${y}" id="hw-${id}" style="--c:${c}" vector-effect="non-scaling-stroke"/>`);
+    box.insertAdjacentHTML("beforeend",`<div class="${cls}" id="hn-${id}" style="left:${x}%;top:${y}%;--c:${c};--cb:${cb}">${html}</div>`);seats[id]=cls};
+  for(const [n,[x,y,c,cb]] of Object.entries(S1))put(n,x,y,`<b>${n}</b>`,"onode",c,cb);
+  for(let i=0;i<5;i++){const a=(-40+20*i)*Math.PI/180,dx=36*Math.cos(a),y=50+34*Math.sin(a);put("D"+i,50-dx,y,i+1,"oseat","#2456E6","#EEF3FF");put("A"+i,50+dx,y,i+1,"oseat","#D03A2F","#FCEEEC")}
   const D=[0,1,2,3,4].map(i=>"D"+i),A=[0,1,2,3,4].map(i=>"A"+i),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const STEPS=[[["Watcher"],"<b>Watcher</b> learns the job from your recording"],[["Explorer","Reader"],"<b>Explorer and Reader</b> read the past records and the written rules, together"],
-    [D,"<b>Five detectives</b> on five different models guess at the same time"],[[...A,"Fixer"],"<b>Five attackers and the Fixer</b> play against each other until the rule holds"],
-    [["Questioner"],"<b>Questioner</b> asks you before anything changes"],[["Worker"],"<b>Worker</b> does the job in your system, on screen"]];
+  const STEPS=[[["Watcher"],"<b>Watcher</b> learns the task from a recording"],[["Explorer","Reader"],"<b>Explorer and Reader</b> read the records and the rules"],
+    [D,"<b>Five detectives</b> guess at the same time"],[[...A,"Fixer"],"<b>Attackers and Fixer</b> duel until the rule holds"],
+    [["Questioner"],"<b>Questioner</b> asks before anything changes"],[["Worker"],"<b>Worker</b> does the work on screen"]];
   function draw(k){const on=new Set(k<STEPS.length?STEPS[k][0]:[]),done=new Set(STEPS.slice(0,k).flatMap(x=>x[0]));
     for(const id in seats){$("hn-"+id).className=seats[id]+(on.has(id)?" on":done.has(id)?" done":"");$("hw-"+id).setAttribute("class",on.has(id)?"hot":done.has(id)?"did":"")}
-    $("heroCap").innerHTML=k<STEPS.length?STEPS[k][1]:"<b>Done</b> Every step checked, and you approved the change";
+    $("heroCap").innerHTML=k<STEPS.length?STEPS[k][1]:"<b>Done</b> Every step checked and approved";
     $("heroChip").textContent=k>=STEPS.length?"Done":k===4?"Waiting for you":"Running"}
   let k=still?2:0;draw(k);if(still)return;
   setInterval(()=>{if($("welcome").style.display==="none")return;k=k>=STEPS.length+1?0:k+1;draw(Math.min(k,STEPS.length))},2100)})();
