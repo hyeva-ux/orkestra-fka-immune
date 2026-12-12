@@ -283,6 +283,23 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
 .onode .pips{margin-top:5px;gap:4px}.onode .pips i{width:8px;height:8px;border-width:1.5px}.onode.on .pips i{border-color:var(--play);animation:dotthink 1s ease-in-out infinite}.onode.on .pips i:nth-child(2){animation-delay:.15s}.onode.on .pips i:nth-child(3){animation-delay:.3s}.onode.on .pips i:nth-child(4){animation-delay:.45s}.onode.on .pips i:nth-child(5){animation-delay:.6s}
 .onode.done .pips i{background:var(--good);border-color:var(--good)}
 .ocap{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;gap:8px;padding:0 20px;border-top:1px solid var(--line);background:#fff;font-size:14.5px;color:var(--soft)}.ocap b{color:var(--ink);font-weight:500}
+.par{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(30,50,90,.07);padding:10px 14px 12px;font-size:13px}
+.parh,.prow{display:grid;grid-template-columns:1fr 58px 84px;gap:8px;align-items:center}.par.atk .parh,.par.atk .prow{grid-template-columns:1fr 92px}
+.parh{color:var(--soft);font-size:12px;padding-bottom:6px;border-bottom:1px solid var(--line)}.parh span:not(:first-child){text-align:right}.parh em{font-style:normal;color:var(--ink)}
+.prow{padding:6px 0;border-bottom:1px solid #F0EFEB;grid-template-columns:14px 1fr 58px 84px}.par.atk .prow{grid-template-columns:14px 1fr 92px}.prow:last-of-type{border-bottom:0}
+.prow i{width:9px;height:9px;border-radius:50%;background:var(--play);animation:pthink 9s infinite}.prow b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.prow .res{animation:pres 9s infinite}.prow.win5 .res{color:var(--good)}.prow.win5 i{animation:pwin 9s infinite}
+.par.atk .prow i{background:var(--bad)}.par.atk .ok{color:var(--good)}.par.atk .prow{position:relative}
+.par.atk .bad1{color:var(--bad);animation:pr1 9s infinite}.par.atk .ok2{color:var(--good);animation:pr2 9s infinite;position:absolute;right:0}
+.par.atk .r1{animation:pr1 9s infinite}.par.atk .r2{animation:pr2 9s infinite;margin-left:-52px}
+.fixline{margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--playbg);color:#2A4A8F;font-weight:500;animation:pfix 9s infinite}
+@keyframes pthink{0%,30%{opacity:.3;transform:scale(1)}8%,16%,24%{opacity:1;transform:scale(1.35)}12%,20%,28%{opacity:.3;transform:scale(1)}34%,100%{opacity:1;transform:none;background:#A3A29D}}
+@keyframes pwin{0%,30%{opacity:.3}8%,16%,24%{opacity:1;transform:scale(1.35)}12%,20%,28%{opacity:.3;transform:scale(1)}34%,100%{opacity:1;background:var(--good)}}
+@keyframes pres{0%,31%{opacity:0}36%,100%{opacity:1}}
+@keyframes pr1{0%,31%{opacity:0}36%,58%{opacity:1}64%,100%{opacity:0}}@keyframes pr2{0%,66%{opacity:0}72%,100%{opacity:1}}@keyframes pfix{0%,56%{opacity:0}62%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.par *{animation:none!important}.par.atk .bad1,.par.atk .r1{display:none}}
+.par.atk .rr{position:relative;display:block;height:1.3em}.par.atk .rr em{position:absolute;right:0;margin:0}
+.par.atk .prow span.res{animation:none;opacity:1}
 </style>
 
 <section id="welcome">
@@ -321,16 +338,26 @@ table.fit{width:100%}table.fit th.num{white-space:normal;min-width:90px}
           <div class="mini"><small>Is this the job?</small><div class="ls"><div class="an d1"><span>1</span>Open the claim</div><div class="an d2"><span>2</span>Check the decision is approved</div><div class="an d3"><span>3</span>Check the bank account</div><div class="an d4"><span>4</span>Issue the payment</div></div><div class="yn an d5"><b class="press">Yes, these steps are right</b></div></div>
         </div><div class="txt"><i>02</i><h3>Approve the steps</h3><p>The watcher agent writes down the steps and rules it saw. You correct anything it got wrong.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini"><small>Found in past payments</small><div class="nums"><div><strong>1,284</strong><span>paid during an open investigation</span></div><div><strong>$4.2m</strong><span>paid out</span></div></div></div>
-          <div class="mini line"><span>Detectives</span><span class="dots"><i></i><i></i><i class="g"></i><i></i><i></i></span></div>
+          <div class="par"><div class="parh"><span>Five detectives, guessing at the same time</span><span>caught</span><span>wrongly held</span></div>
+            <div class="prow win5"><i></i><span class="res">An investigation was open</span><b class="res">1,284</b><b class="res">0</b></div>
+            <div class="prow"><i></i><span class="res">A law firm was involved</span><b class="res">890</b><b class="res">9,400</b></div>
+            <div class="prow"><i></i><span class="res">Five people share the bank account</span><b class="res">310</b><b class="res">2,100</b></div>
+            <div class="prow"><i></i><span class="res">A complaint came first</span><b class="res">96</b><b class="res">700</b></div>
+            <div class="prow"><i></i><span class="res">Paid within a day of approval</span><b class="res">0</b><b class="res">0</b></div>
+          </div>
         </div><div class="txt"><i>03</i><h3>Agents search your history</h3><p>Five detective agents look through the company's past records for where this job went wrong before, and each proposes a rule.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="mini"><small>Rule tested on every past payment</small><div class="nums"><div><strong class="good">1,284 of 1,284</strong><span>bad payments stopped</span></div><div><strong>0</strong><span>of 312,650 normal ones held</span></div></div></div>
         </div><div class="txt"><i>04</i><h3>Backtest the rule</h3><p>Code, not an agent, runs each proposed rule against every past record and keeps the one that stops the most and blocks the least.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
-          <div class="mini an d1"><small>Attacker 3 tried</small>"Still open, but the end date is stored as blank text."</div>
-          <div class="mini line an d3"><span>Round 1</span><span style="color:var(--bad)">Beat the rule</span></div>
-          <div class="mini line an d5"><span>Round 2, after the fixer's repair</span><em>Rule held</em></div>
+          <div class="par atk"><div class="parh"><span>Five attackers, all at once</span><span class="rr"><em class="r1">Round 1</em><em class="r2">Round 2</em></span></div>
+            <div class="prow"><i></i><span class="res">Opened the same day as the payment</span><b class="res ok">Held</b></div>
+            <div class="prow"><i></i><span class="res">Closed the day before</span><b class="res ok">Held</b></div>
+            <div class="prow hit"><i></i><span class="res">End date saved as a blank</span><b class="res bad1">Got through</b><b class="res ok2">Held</b></div>
+            <div class="prow"><i></i><span class="res">Two investigations, one closed</span><b class="res ok">Held</b></div>
+            <div class="prow"><i></i><span class="res">Opened a day after the payment</span><b class="res ok">Held</b></div>
+            <div class="fixline">Fixer repaired the rule, and they all tried again</div>
+          </div>
         </div><div class="txt"><i>05</i><h3>Attack it</h3><p>Five attacker agents design cases to beat the rule, planted on a safe copy of the data. When one gets through, a fixer agent repairs the rule and they try again.</p></div></div>
       <div class="hc"><div class="art" aria-hidden="true">
           <div class="mini line" style="padding:8px 14px"><span>New check: hold payments under investigation</span><em>You approved</em></div>
@@ -449,11 +476,15 @@ const HERO=[["Watcher","Learns the job from your recording"],["Explorer","Opens 
     box.insertAdjacentHTML("beforeend",`<div class="onode" id="hn${i}" style="left:${x}%;top:${y}%"><b>${r[0]}</b>${r[2]?'<span class="pips">'+"<i></i>".repeat(r[2])+"</span>":""}</div>`)});
   wires.insertAdjacentHTML("beforeend",`<line x1="${50+37}" y1="50" x2="${50+37*Math.cos(Math.PI/4)}" y2="${50+35*Math.sin(Math.PI/4)}" id="hwx" vector-effect="non-scaling-stroke"/>`);
   const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  function draw(k){HERO.forEach((r,i)=>{$("hn"+i).className="onode"+(i<k?" done":i===k?" on":"");$("hw"+i).setAttribute("class",i===k?"hot":i<k?"did":"")});
-    $("hwx").setAttribute("class",k===3||k===4?"hot":"");$("heroCap").innerHTML=k<HERO.length?`<b>${HERO[k][0]}</b> ${HERO[k][1]}`:"<b>Done</b> Every step checked, and you approved the change";
-    $("heroChip").textContent=k>=HERO.length?"Done":k===6?"Waiting for you":"Running"}
+  const STEPS=[[[0],"<b>Watcher</b> learns the job from your recording"],[[1,5],"<b>Explorer and Reader</b> read the past records and the written rules, at the same time"],
+    [[2],"<b>Five detectives</b> on five different models guess at the same time"],[[3,4],"<b>Attackers and Fixer</b> play against each other until the rule holds"],
+    [[6],"<b>Questioner</b> asks you before anything changes"],[[7],"<b>Worker</b> does the job in your system, on screen"]];
+  function draw(k){const on=new Set(k<STEPS.length?STEPS[k][0]:[]),done=new Set(STEPS.slice(0,k).flatMap(x=>x[0]));
+    HERO.forEach((r,i)=>{$("hn"+i).className="onode"+(on.has(i)?" on":done.has(i)?" done":"");$("hw"+i).setAttribute("class",on.has(i)?"hot":done.has(i)?"did":"")});
+    $("hwx").setAttribute("class",on.has(3)?"hot":"");$("heroCap").innerHTML=k<STEPS.length?STEPS[k][1]:"<b>Done</b> Every step checked, and you approved the change";
+    $("heroChip").textContent=k>=STEPS.length?"Done":k===4?"Waiting for you":"Running"}
   let k=still?2:0;draw(k);if(still)return;
-  setInterval(()=>{if($("welcome").style.display==="none")return;k=k>=HERO.length+1?0:k+1;draw(Math.min(k,HERO.length))},1700)})();
+  setInterval(()=>{if($("welcome").style.display==="none")return;k=k>=STEPS.length+1?0:k+1;draw(Math.min(k,STEPS.length))},2100)})();
 $("tryBtn").onclick=()=>{go("teach");scrollTo(0,0)};
 function status(on,text){$("status").className="status"+(on?" on":"");$("statusText").textContent=text}
 async function post(path,body){return (await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})).json()}

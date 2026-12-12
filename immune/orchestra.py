@@ -16,7 +16,7 @@ from . import attack, redteam
 from .backtest import backtest, count_records
 from .board import Board
 from .db import Graph
-from .discover import Condition, date_fields, neighbours, plain, score_guess, to_rule
+from .discover import Condition, contrasts, date_fields, detail_fields, neighbours, plain, score_guess, to_rule
 from .model import Ensemble, LiveModel, ScriptedModel
 from .reproduce import reproduce
 
@@ -31,13 +31,22 @@ ROLES = {
         "Make ONE guess from your `angle`. Never repeat a guess that is already in scored_so_far. If a scored guess "
         "caught most flagged records but held too many normal ones, make it stricter (for count, raise min_count; "
         "if it caught too few, lower it). If all are poor, try a different path. Think briefly.\n"
+        "You also get `details`: ordinary fields on each kind of record (numbers, yes/no, lists), and "
+        "`leads_from_the_explorer`: details that look different on flagged records than on normal ones, with counts. "
+        "A lead is a clue, not a rule: test it as a value guess, or combine it with another condition.\n"
         "A guess is JSON with: path (one of the given paths), kind, why (one short sentence).\n"
         "kind is one of: exists (such a linked record exists); started (needs start: a date field of the last kind "
         "in the path; true when that date is on or before the record's date); open (needs start and end date "
         "fields; true when start is on or before the record's date and end is missing or later); count (needs "
         "min_count >= 2; true when that many different linked records exist).\n"
-        'Example shape only: {"path": ["Order", "Dispute"], "kind": "open", "start": "raised_date", '
-        '"end": "resolved_date", "why": "a dispute was unresolved when it shipped"}'),
+        "Two more kinds. value: a detail on the last kind in the path passes a test; needs field (from details), op "
+        "(at_least, at_most, is, contains) and value. For a list, at_least counts its items. all_of: two simple "
+        "guesses that must both hold; give them as parts: [guess, guess] (no path needed). Use all_of to make a guess "
+        "that catches everything but holds too many normal records stricter, by adding a second condition.\n"
+        'Example shapes only: {"path": ["Order", "Dispute"], "kind": "open", "start": "raised_date", '
+        '"end": "resolved_date", "why": "a dispute was unresolved when it shipped"} or {"kind": "all_of", "parts": '
+        '[{"path": ["Depot", "Driver"], "kind": "count", "min_count": 4}, {"path": ["Order"], "kind": "value", '
+        '"field": "warnings", "op": "at_least", "value": 2}], "why": "a busy depot and an order with warnings"}'),
     "conductor": (
         "You conduct a team of detectives. After each round you see every guess with its score: how many flagged "
         "records it caught, how many it missed, and how many normal records it wrongly held. Decide the next move.\n"
@@ -56,8 +65,10 @@ ANGLES = ["timing: was something linked still open, or already started, on the r
           "sharing: do unusually many different people or things link to the same place? (kind count; try a path "
           "that ends in a kind of person, and pick min_count with care)",
           "who was involved: is a particular kind of party linked at all? (kind exists)",
-          "where the money went: follow the path the money takes, then count or check what sits at the far end",
-          "anything the others have not tried: pick a path no scored guess has used"]
+          "details: is a number, yes/no or list on a linked record unusual? (kind value; lists of warnings or scores "
+          "are often telling)",
+          "combine: take the scored guess that catches the most and add a second condition to it (kind all_of), so it "
+          "keeps catching flagged records but holds fewer normal ones; if nothing is scored yet, make a value guess"]
 
 
 def balance(c: Condition) -> float:
@@ -65,6 +76,55 @@ def balance(c: Condition) -> float:
     caught = c.stopped / max(c.stopped + c.missed, 1)
     right = c.stopped / max(c.stopped + c.wrongly_blocked, 1)
     return 0.0 if caught + right == 0 else 2 * caught * right / (caught + right)
+
+
+def as_guess(c: Condition) -> dict:
+    """A scored condition written back as the JSON a detective would send, so another detective can build on it."""
+    if c.kind == "all_of":
+        return {"kind": "all_of", "parts": [as_guess(p) for p in c.parts]}
+    out = {"path": list(c.path), "kind": c.kind}
+    for k, v in (("start", c.start), ("end", c.end), ("min_count", c.min_count), ("field", c.field_name), ("op", c.op), ("value", c.value)):
+        if v is not None:
+            out[k] = v
+    return out
+
+
+def combine(g, record: str, date: str, flagged: set, scored: list) -> tuple[list, int]:
+    """Code, not an agent: take the ideas the detectives proposed, try nearby thresholds, and test every pair of
+    ideas together. Returns the best combinations and how many were tested. Nothing new is invented here: every
+    ingredient came from a detective's guess."""
+    from itertools import combinations
+    pool: dict = {}
+
+    def add(c):
+        if c.kind == "all_of":
+            for part in c.parts:
+                add(part)
+        elif c.stopped > 0:
+            pool.setdefault(json.dumps(as_guess(c), sort_keys=True, default=str), c)
+
+    for c in scored:
+        add(c)
+    for c in list(pool.values()):
+        base, variants = as_guess(c), []
+        if c.kind == "count":
+            variants = [{**base, "min_count": k} for k in (2, 3, 4, 5, 6, 8, 10) if k != c.min_count]
+        elif c.kind == "value" and c.op == "at_least" and isinstance(c.value, int) and not isinstance(c.value, bool):
+            variants = [{**base, "value": v} for v in (c.value - 1, c.value + 1, c.value + 2) if v >= 1]
+        for v in variants:
+            try:
+                add(score_guess(g, record, date, flagged, v))
+            except Exception:  # noqa: BLE001
+                pass
+    items = sorted((c for c in pool.values() if c.stopped >= len(flagged) / 2), key=lambda c: -c.stopped)[:30]
+    out = []
+    for a, b in combinations(items, 2):
+        ids = a.blocked_ids & b.blocked_ids
+        c = Condition(a.path, "all_of", parts=(a, b), stopped=len(ids & flagged), missed=len(flagged - ids),
+                      wrongly_blocked=len(ids - flagged), blocked_ids=ids)
+        out.append(c)
+    out.sort(key=lambda c: (-balance(c), c.wrongly_blocked))
+    return out[:3], len(out)
 
 
 def useful_now(scored: list) -> bool:
@@ -99,11 +159,19 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
     # -- detectives, in parallel, in rounds ----------------------------------------------------------
     paths = [list(p) for p in neighbours(g, record)]
     fields = {k: v for k, v in date_fields(g, {p[-1] for p in paths}).items() if v}
+    details = detail_fields(g, {p[-1] for p in paths})
+    leads = contrasts(g, record, flagged, paths, details)
+    if leads:
+        top_lead = leads[0]
+        say("explorer", "leads", f"Noticed {len(leads)} details that look different on the flagged records. The sharpest: "
+            f"{plain(top_lead['path'][-1])} {top_lead['field'].replace('_', ' ')} {top_lead['op'].replace('_', ' ')} {top_lead['value']} "
+            f"on {top_lead['flagged_with_it']} of {top_lead['flagged']} flagged and {top_lead['normal_with_it']:,} of {top_lead['normal']:,} normal ones.",
+            leads=leads)
     scored: list[Condition] = []
     tried, best_so_far, stale, asks, hint = set(), 0.0, 0, {}, ""
     for rnd in range(1, MAX_ROUNDS + 1):
         say("conductor", "decision", f"Round {rnd}: {SEATS} detectives, what do the flagged records have in common?")
-        seen = [{"guess": c.words(), "path": list(c.path), "kind": c.kind, "min_count": c.min_count,
+        seen = [{"guess": c.words(), "path": list(c.path), "kind": c.kind, "min_count": c.min_count, "as_json": as_guess(c),
                  "stopped": c.stopped, "missed": c.missed, "wrong": c.wrongly_blocked}
                 for c in sorted(scored, key=balance, reverse=True)[:10]]
         for i in range(SEATS):
@@ -111,6 +179,9 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
                 asks[i] = pool.submit(model.ask, "detective", ROLES["detective"],
                                       {"round": rnd, "seat": i, "angle": ANGLES[i % len(ANGLES)], "record": record,
                                        "paths": paths, "date_fields": fields, "flagged": len(flagged),
+                                       # only the two detail-minded seats see details and leads, so the other three keep
+                                       # thinking about links and timing instead of all chasing the same clue
+                                       "details": details if i % 5 >= 3 else {}, "leads_from_the_explorer": leads if i % 5 >= 3 else [],
                                        "total": total, "scored_so_far": seen, "conductor_says": hint})
         wait(list(asks.values()), timeout=ROUND_SECONDS)
         for i in range(SEATS):
@@ -121,7 +192,8 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
             del asks[i]
             try:
                 guess = fut.result()
-                key = json.dumps({k: guess.get(k) for k in ("path", "kind", "start", "end", "min_count")}, sort_keys=True)
+                key = json.dumps({k: guess.get(k) for k in ("path", "kind", "start", "end", "min_count", "field", "op", "value", "parts")},
+                                 sort_keys=True, default=str)
                 if key in tried:
                     say(who, "repeat", "Repeated a guess already on the board: turn skipped.")
                     continue
@@ -172,6 +244,21 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
     if not useful:
         say("conductor", "decision", "No guess caught a single flagged record. Ask the expert what they have in common.")
         return {"status": "no usable guess", "board": board.entries, "seconds": round(time.time() - t0, 1)}
+    if not any(c.clean for c in scored):     # no clean guess: let code combine the detectives' ideas
+        try:
+            combos, tested = combine(g, record, date, flagged, scored)
+            before = max(balance(c) for c in useful)
+            better = [c for c in combos if balance(c) > before + 1e-9]
+            if better:
+                say("code", "combine", f"Code tested {tested} pairs of the detectives' ideas together. Best pair: {better[0].spoken()}. "
+                    f"It stops {better[0].stopped} of {len(flagged)} and wrongly holds {better[0].wrongly_blocked}.",
+                    stopped=better[0].stopped, missed=better[0].missed, wrongly_blocked=better[0].wrongly_blocked, tested=tested)
+                scored += better
+                useful += better
+            else:
+                say("code", "combine", f"Code tested {tested} pairs of the detectives' ideas together. None beat the best single guess.", tested=tested)
+        except Exception as exc:  # noqa: BLE001
+            say("code", "combine", f"Could not combine guesses ({str(exc)[:80]}).")
     top = max(useful, key=lambda c: (balance(c), -c.wrongly_blocked))
     say("conductor", "decision", f"Best guess after {rnd} round(s): {top.words()}.")
 
@@ -225,12 +312,16 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
             calm = 0
             beaten = [{"story": c["story"], "linked": c["linked"], "rule_held_it": c["held"], "should_hold": c["should_hold"]}
                       for c in judged if c["won"]][:6]
-            try:
-                pick = model.ask("fixer", attack.REPAIR_ROLE, {"seat": 0, "rule": f"Hold the {plain(record)} when {top.spoken()}",
-                                                               "beaten_by": beaten, "menu": attack.REPAIRS})
-                fixed = attack.repair(rule, top, [str(x) for x in (pick.get("repairs") or [])])
-            except Exception:  # noqa: BLE001
-                pick, fixed = {}, None
+            pick, fixed = {}, None
+            for _ in range(2):          # the fixer gets a second try if its first answer cannot be used
+                try:
+                    pick = model.ask("fixer", attack.REPAIR_ROLE, {"seat": 0, "rule": f"Hold the {plain(record)} when {top.spoken()}",
+                                                                   "beaten_by": beaten, "menu": attack.REPAIRS})
+                    fixed = attack.repair(rule, top, [str(x) for x in (pick.get("repairs") or [])])
+                except Exception:  # noqa: BLE001
+                    fixed = None
+                if fixed is not None:
+                    break
             if fixed is None:
                 say("fixer", "rule", "An attack got through and no repair on the menu fits: send to a person.")
                 break

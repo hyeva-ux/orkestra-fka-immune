@@ -60,12 +60,26 @@ def test_question_carries_the_numbers(hold):
     assert "144 of the 144" in hold["question"] and "0 of the 15,452" in hold["question"]
 
 
-def test_hard_case_uses_all_three_rounds(shared):
-    assert shared["guesses"] == 15
+def test_hard_case_uses_all_three_rounds_then_code_combines_the_ideas(shared):
+    assert shared["guesses"] > 15
+    assert any(e["kind"] == "combine" for e in shared["board"])
 
 
-def test_hard_case_picks_a_rule_that_catches_something(shared):
-    assert "stopped 180 of 180" in shared["backtest"]
+def test_hard_case_picks_a_rule_that_catches_most_and_holds_few(shared):
+    import re
+    m = re.search(r"stopped (\d+) of 180.*wrongly blocked (\d+)", shared["backtest"])
+    assert int(m.group(1)) >= 100 and int(m.group(2)) < 100
+
+
+def test_answer_field_is_refused_and_details_can_be_guessed():
+    import pytest
+    from immune.db import Graph
+    from immune.discover import score_guess
+    g = Graph("insurance_claims")
+    with pytest.raises(ValueError):
+        score_guess(g, "ClaimPayment", "issued_date", set(), {"path": ["Claim"], "kind": "value", "field": "is_fraud", "op": "is", "value": 1})
+    c = score_guess(g, "ClaimPayment", "issued_date", set(), {"path": ["Claim"], "kind": "value", "field": "red_flags", "op": "at_least", "value": 3})
+    assert c.kind == "value" and len(c.blocked_ids) > 0
 
 
 def test_hard_case_goes_to_a_person_without_a_duel(shared):
