@@ -380,6 +380,13 @@ def api_work_screen(body: dict):
             status = next((c["status"] for c in desk("/api/queue") if c["claim"] == claim), "in queue")
             entry = next((e for e in reversed(desk("/api/log")) if e["claim"] == claim), {}) if status != "in queue" else {}
             run["result"] = {**out, "status": status, "reason": entry.get("reason", "")}
+            try:        # a second agent looks at the final picture, and code compares what it read with the payment system
+                from immune.watcher import look
+                last = next(f["img"] for f in reversed(run["frames"]) if f["img"])
+                seen = look(last, claim)
+                run["sight"] = {**seen, "agrees": seen["outcome"] == status}
+            except Exception as exc:  # noqa: BLE001
+                run["sight"] = {"error": str(exc)[:100]}
         except Exception as exc:  # noqa: BLE001
             run["error"] = str(exc)[:200]
         run["done"] = True
@@ -393,7 +400,7 @@ def api_work_screen_frames(rid: str, since: int = 0):
     run = screens.get(rid)
     if not run:
         return {"ok": False, "error": "No such run."}
-    return {"ok": True, "frames": run["frames"][since:], "done": run["done"], "result": run["result"], "error": run["error"], "claim": run["claim"]}
+    return {"ok": True, "frames": run["frames"][since:], "done": run["done"], "result": run["result"], "sight": run.get("sight"), "error": run["error"], "claim": run["claim"]}
 
 
 @web.post("/api/work/held")

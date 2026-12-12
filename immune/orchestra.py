@@ -57,7 +57,13 @@ ROLES = {
         "\"why\": one short plain sentence}."),
     "attacker": ("You try to get a bad record past the rule you are shown, or to make it hold a good one. "
                  "Reply as JSON: {attack: one sentence, seed: integer}."),
-    "questioner": "You phone the expert. Ask one clear question with the numbers. Never blame anyone.",
+    "questioner": (
+        "You ask the person who taught the job one question, in everyday words they would use at work. You get the "
+        "job, the proposed check in technical words, and the numbers. Rewrite it. No jargon, no field names, spell "
+        "out abbreviations the first time (for example SIU means the fraud investigation team). Never blame anyone.\n"
+        "Reply as JSON: {\"question\": one short question, at most 22 words, that starts with 'Should I'; "
+        "\"if_yes\": one short sentence on what will change in how the job is done; \"if_no\": one short sentence "
+        "on what stays the same and what the risk is}."),
 }
 SEATS, MAX_ROUNDS, CALM_ROUNDS, PATIENCE = 5, 6, 2, 2
 ROUND_SECONDS = 12                   # the conductor does not wait for a slow player: its guess joins the next round
@@ -394,7 +400,17 @@ def run(procedure: dict, finding: str, model=None, board: Board | None = None, d
                                       "rule": rule.code, "clean": bool(bt.passes)})
         say("questioner", "posted", f"Question posted to the desk at {desk}. The expert can call in to answer.")
     clean = bt.passes and duel["attacker_wins"] == 0
-    say("questioner", "question", question)
+    plain_q = {}
+    try:
+        got = pool.submit(model.ask, "questioner", ROLES["questioner"],
+                          {"seat": 0, "draft": question, "job": procedure["job"], "proposed_check": f"Hold the {plain(record)} when {top.spoken()}",
+                           "caught": bt.stopped, "flagged": len(flagged), "good_ones_held": bt.wrongly_blocked}).result(timeout=ROUND_SECONDS)
+        if str(got.get("question", "")).strip() and got.get("question") != question:
+            plain_q = {"plain": str(got["question"]).strip()[:200], "if_yes": str(got.get("if_yes", "")).strip()[:200],
+                       "if_no": str(got.get("if_no", "")).strip()[:200]}
+    except Exception:  # noqa: BLE001  no plain wording: the page shows the rule's own words
+        plain_q = {}
+    say("questioner", "question", question, **plain_q)
     say("conductor", "decision", "Waiting for the expert's answer." if clean else
         "No clean answer. Waiting for the expert, with the trade-off shown.")
     return {"status": "ready to ask" if clean else "ask, with the trade-off", "model": model.name,

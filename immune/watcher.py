@@ -53,6 +53,23 @@ def watch(frames_dir: str, model: str | None = None, narration: str | None = Non
     return learned
 
 
+def look(picture: str, claim: str, model: str | None = None) -> dict:
+    """A second pair of eyes: read one screenshot (a data: URL) and say what the screen shows happened to the claim."""
+    model = model or os.getenv("IMMUNE_WATCHER_MODEL", "MiniMaxAI/MiniMax-M3.1-Flash")
+    ask = (f"This is a screenshot of a company's payment system, taken after an agent handled claim {claim}. Read the "
+           "screen. Reply as JSON only: {\"outcome\": \"paid\" or \"held\" or \"sent back\" or \"not finished\", "
+           "\"read\": the exact message on the screen that tells you, at most 20 words}.")
+    key = os.getenv("FEATHERLESS_API_KEY") or _key_from_file()
+    body = json.dumps({"model": model, "max_tokens": 600, "temperature": 0,
+                       "messages": [{"role": "user", "content": [{"type": "text", "text": ask},
+                                                                  {"type": "image_url", "image_url": {"url": picture}}]}]}).encode()
+    req = urllib.request.Request(os.getenv("IMMUNE_MODEL_URL", "https://api.featherless.ai/v1") + "/chat/completions",
+                                 data=body, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        out = parse_json(json.load(resp)["choices"][0]["message"].get("content") or "")
+    return {"outcome": str(out.get("outcome", "")).lower().replace("_", " "), "read": str(out.get("read", ""))[:160], "by": model.split("/")[-1]}
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = argv or sys.argv[1:]
     if not argv:

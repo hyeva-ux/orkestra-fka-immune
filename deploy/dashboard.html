@@ -644,7 +644,7 @@ function apply(e){
   if(e.kind==="backtest"){const m=e.text.match(/stopped (\d+) of (\d+).*wrongly blocked ([\d,]+) of ([\d,]+)/)||[];S.bt={stopped:m[1],flagged:m[2],wrong:m[3],normal:m[4]};
     lit("scoring","Tested the final rule",true);wire("scoring","records");
     tell(`<strong>Scoring code</strong> tested the final rule on all of history: it would have held <strong>${m[1]} of ${m[2]}</strong> flagged records and <strong>${m[3]}</strong> of ${m[4]} normal ones.`)}
-  if(e.kind==="question"){S.question=e.text;lit("questioner","Waiting for your answer");wire("conductor","questioner");wire("questioner","expert");
+  if(e.kind==="question"){S.question=e.text;S.plain=e.plain;S.ifYes=e.if_yes;S.ifNo=e.if_no;lit("questioner","Waiting for your answer");wire("conductor","questioner");wire("questioner","expert");
     tell(`<strong>Questioner</strong> is asking you whether to switch the rule on.`);decision()}
 }
 function guesses(){const ok=S.rows.filter(g=>g.stopped>0).sort((x,y)=>(y.stopped-y.wrong/50)-(x.stopped-x.wrong/50))[0];
@@ -659,12 +659,23 @@ function decision(){const b=S.bt||{};
     ${S.written?`<p><span>What your written rules say${S.written.via?" (read with "+esc(S.written.via)+")":""}</span>${(S.written.same||[]).length?S.written.same.map(q=>`“${esc(q.quote)}”${q.heading?" <i>"+esc(q.heading)+"</i>":""}`).join("<br>")+"<br>So the rule already exists on paper. The past payments broke it, and the job as you taught it would too.":"Nothing in the staff handbook covers this."}
       ${(S.written.limits||[]).length?"<br>Keep in mind: "+S.written.limits.map(q=>`“${esc(q.quote)}”${q.why?" "+esc(q.why):""}`).join("<br>"):""}</p>`:""}
     <p><span>What I suggest</span>One extra check before paying. Everything else stays as you taught it.</p></div>`;
-  const ask=why+`<h2 style="margin-top:14px">${esc(S.rule&&/^Hold /.test(S.rule)?"Should I h"+S.rule.slice(1).replace(/\.$/,"")+"?":"Should I change how I do this job?")}</h2>
+  const ask=why+`<h2 style="margin-top:14px">${esc(S.plain||(S.rule&&/^Hold /.test(S.rule)?"Should I h"+S.rule.slice(1).replace(/\.$/,"")+"?":"Should I change how I do this job?"))}</h2>
+   ${S.ifYes||S.ifNo?`<p style="margin:8px 0 0;font-size:14.5px;color:var(--soft)">${S.ifYes?"<b style='color:var(--ink);font-weight:500'>If you say yes:</b> "+esc(S.ifYes)+"<br>":""}${S.ifNo?"<b style='color:var(--ink);font-weight:500'>If you say no:</b> "+esc(S.ifNo):""}</p>`:""}
    <div class="pair"><div><strong class="${b.stopped===b.flagged?"good":""}">${b.stopped??"?"} of ${b.flagged??"?"}</strong><span>flagged records it would have held</span></div>
    <div><strong class="${b.wrong==="0"?"good":"bad"}">${b.wrong??"?"}</strong><span>of ${b.normal??"?"} normal ones wrongly held</span></div></div>`;
   const state=answerState?`<div class="banner ${answerState==="yes"?"yes":"no"}">${answerState==="yes"?"Approved. The rule is on.":"Rejected. The job stays as you taught it."}</div>`:"";
   $("storyAsk").innerHTML=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:16px">${ask}${state}
-    <div class="actions" style="margin-top:8px">${answerState?'<button class="primary" onclick="toWork()">Put it to work</button>':`<button class="primary" onclick="answer('yes')">Approve the rule</button><button onclick="answer('no')">Keep the job as taught</button>`}</div></div>`}
+    <div class="actions" style="margin-top:8px">${answerState?'<button class="primary" onclick="toWork()">Put it to work</button>':`<button class="primary" onclick="answer('yes')">Approve the rule</button><button onclick="answer('no')">Keep the job as taught</button><button class="text" id="voiceBtn" onclick="askAloud()">Ask me out loud</button>`}</div></div>`}
+function askAloud(){const b=$("voiceBtn"),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!window.speechSynthesis||!SR){b.textContent="This browser cannot talk";return}
+  const h=document.querySelector("#storyAsk h2"),bt=S.bt||{};
+  const u=new SpeechSynthesisUtterance(`${h?h.textContent:"Should I change how I do this job?"} On your past records it would have held ${bt.stopped} of the ${bt.flagged} flagged ones, and ${bt.wrong} good ones. Say yes to approve, or no to keep the job as you taught it.`);
+  u.lang="en-GB";b.textContent="Speaking";b.disabled=true;
+  u.onend=()=>{const r=new SR();r.lang="en-GB";r.interimResults=false;b.textContent="Listening for yes or no";
+    r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase();if(/\b(yes|approve|yeah|do it)\b/.test(t))answer("yes");else if(/\b(no|keep|don't|do not)\b/.test(t))answer("no");else{b.disabled=false;b.textContent=`Heard “${t}”. Ask again`}};
+    r.onerror=()=>{b.disabled=false;b.textContent="Did not hear you. Ask again"};r.onend=()=>{if(b.textContent==="Listening for yes or no"){b.disabled=false;b.textContent="Did not hear you. Ask again"}};
+    try{r.start()}catch(x){b.disabled=false}};
+  speechSynthesis.cancel();speechSynthesis.speak(u)}
 async function answer(d){S.answered=true;status(false,"Agents finished");const r=await post("/api/answer",{decision:d,by:"expert, in the app"});
   if(!r.ok){tell(`<strong>Nothing was changed.</strong>`,esc(r.error));return}answerState=d;
   tell(`<strong>You</strong> ${d==="yes"?"approved the rule. Immune will hold these records and ask a person each time.":"rejected the rule. Immune keeps doing the job as you taught it."}`);decision();
@@ -689,6 +700,7 @@ async function watchScreen(){const b=$("screenBtn");b.disabled=true;
       $("scChip").textContent=f.error?"Stopped":st==="paid"?"Paid":st==="held"?"Held for you":st==="sent back"?"Sent back":"Left in the queue";$("scChip").className="chip"+(st==="held"?" hold":"");
       $("scResult").innerHTML=f.error?`<div class="note warn">The browser agent stopped: ${esc(f.error)}</div>`:
         `<div class="banner ${st==="paid"?"yes":"no"}">${r.claim}: ${st==="paid"?"paid by the agent, clicking through the same screens you used.":st==="held"?"the agent pressed Issue payment, and the rule you approved held it. "+esc(res.reason)+".":st==="sent back"?"sent back to the claims team. "+esc(res.reason)+".":"the agent stopped without finishing, so the claim is still in the queue."} ${res?res.actions.length+" actions in "+res.seconds+" seconds.":""}</div>`;
+      if(f.sight&&!f.sight.error)$("scResult").insertAdjacentHTML("beforeend",`<p style="color:var(--soft);font-size:14.5px;margin:6px 2px 0">A second agent looked at the final screen and read: “${esc(f.sight.read)}”. ${f.sight.agrees?"That matches what the payment system recorded.":"That does not match the payment system's record ("+esc(st||"in queue")+"), so a person should check this claim."}</p>`);
       lit("worker",`Handled ${r.claim} on screen`,true);status(false,"Browser agent finished");b.disabled=false;b.textContent="Watch it do the next claim";break}
     await new Promise(z=>setTimeout(z,400))}}
 async function work(){$("workBtn").disabled=true;appear("worker");lit("worker","Working the queue");status(true,"Worker handling claims");
