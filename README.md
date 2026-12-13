@@ -6,7 +6,7 @@ Orkestra lets regulated companies hand routine work to AI agents safely. It lear
 
 ## What's in this repo
 
-- **Prototype** (the root of this repo): the original idea and first working version, built before the event as Immune. The commit history shows how it was built.
+- **Prototype** (the root of this repo): the original idea and first working version, built as Immune. The commit history shows how it was built.
 - **Final version** (`final/`): the version presented at the hackathon, built on the day with my teammates 5hadowblaze and md01779.
 
 ---
