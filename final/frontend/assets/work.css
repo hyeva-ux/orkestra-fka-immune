@@ -1,0 +1,22 @@
+html[data-preview="1"] :is(#screenBtn, #voiceBtn) { display:none }
+#p-work #workTotals { font-variant-numeric:tabular-nums }
+#storyAsk .actions { flex-wrap:wrap }
+#workTotals strong { transform-origin:left center }
+#workResult, .auditScroll { overflow-x:auto }
+.auditScroll table { min-width:620px }
+.auditScroll:focus-visible { outline:2px solid var(--play); outline-offset:2px }
+@media (prefers-reduced-motion:no-preference) {
+  #workNote:not(:empty), #scResult:not(:empty), #screenBox:not(:empty) {
+    animation:arrive 200ms var(--glide);
+  }
+}
+
+#workPlan, #scLog { overflow-wrap:anywhere }
+#scLog.approvedLog li { grid-template-columns:minmax(0,1fr) }
+#scLog.approvedLog li.new { font-weight:550 }
+@media(max-width:540px){
+  #screenBox .bbar { flex-wrap:wrap; padding:10px }
+  #screenBox .bbar i { display:none }
+  #screenBox .bbar span { margin-left:0 }
+  #screenBox .bshot img { min-height:0 }
+}

@@ -1,4 +1,18 @@
-# Immune
+# Orkestra (formerly Immune)
+
+**2nd place at the Orchestra Hackathon, London, 12 December 2026.**
+
+Orkestra lets regulated companies hand routine work to AI agents safely. It learns a job from an expert doing it once, the company's guidelines and years of its own records, stress-tests every rule in a sandbox, and only then lets agents do the work, asking a person only when it has to.
+
+## What's in this repo
+
+- **Prototype** (the root of this repo): the original idea and first working version, built before the event as Immune. The commit history shows how it was built.
+- **Final version** (`final/`): the version presented at the hackathon, built on the day with my teammates 5hadowblaze and md01779.
+
+---
+
+The rest of this page describes the prototype.
+
 
 **Teach it once. Done right forever.**
 

@@ -1,0 +1,47 @@
+name: Team checks
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+  workflow_call:
+    inputs:
+      staging_sha:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.staging_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: python scripts/context.py --check
+      - run: python -m pip install -r requirements-preview.txt pandas playwright==1.63.0
+      - run: python -m pytest -q -rs
+      - run: |
+          for file in frontend/assets/*.js; do node --check "$file"; done
+          node --test tests/frontend/*.test.cjs
+      - name: Rehearse both decisions on the offline desk
+        run: |
+          python -m playwright install --with-deps --only-shell chromium
+          python scripts/ci_preview_journey.py
+      - name: Exercise private Modal entry points locally before deployment
+        if: github.event_name == 'workflow_dispatch' || hashFiles('backend/demo_auth.py') != ''
+        run: |
+          python -m pip install modal==1.7.0
+          python -m scripts.ci_staging_preflight
+          python -m scripts.ci_private_preflight
+          python -m scripts.ci_polyai_journey

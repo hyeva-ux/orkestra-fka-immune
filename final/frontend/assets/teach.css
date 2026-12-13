@@ -1,0 +1,58 @@
+#learnedBody.reviewOnly :is(.rulelink,.regulations) { display:none }
+.stepOrigin { font-size:14px; font-weight:500; color:var(--play); margin:0 0 10px }
+#editSummary:not(:empty) { font-weight:500; color:var(--play); margin-top:16px }
+.runScope { padding:12px 15px; margin:12px 0 18px; background:var(--playbg); border-radius:10px; font-size:14px; line-height:1.55 }
+.runScope strong { display:block; font-weight:600 }
+html[data-preview="1"] .micOption { display:none }
+.micOption { display:flex; align-items:center; gap:8px; margin-top:16px }
+.micOption input { width:17px; height:17px; margin:0; accent-color:var(--play) }
+#recbar { margin:0; flex-wrap:wrap }
+#doneBtn { margin-left:auto }
+#clipReview { scroll-margin-top:112px }
+#clipReview h2 { margin:0 0 14px }
+#clipPlayer { display:block; width:100%; max-height:clamp(160px, 100vh - 350px, 52vh); border-radius:10px; background:#111 }
+#clipInfo { line-height:1.5; margin:14px 0 0 }
+#clipReview .actions { margin-top:18px; gap:12px }
+@media (max-width:540px) {
+  #clipReview .actions button.primary, #doneBtn { width:100% }
+  #p-teach .panel { padding:18px; min-width:0 }
+}
+html[data-preview="1"] :is(#recBtn, #savedBtn, .rulelink) { display:none }
+#p-learned .transcript { margin-block: 12px; color: var(--soft) }
+#p-learned .transcript summary { cursor:pointer; font-weight:500; color:var(--ink) }
+.regulations { font-size:14px; overflow-wrap:anywhere }
+.regulations summary { font-weight:500; color:var(--ink) }
+.regulations p { line-height:1.5; margin:10px 0 }
+.regulations .actions { margin-top:12px; gap:10px }
+.regulations select { max-width:100%; font:inherit; padding:9px; border:1px solid var(--line); border-radius:8px; background:white }
+.regulations a { color:var(--play); text-decoration:underline }
+#regulationResults { margin-top:12px }
+.regulations .regulationCopy { color:var(--soft) }
+.regulations .regulationCopy a { font-weight:600 }
+
+#learnedBody { overflow-wrap:anywhere }
+.stepTools,.stepHead,.stepHead label { display:flex; align-items:center; gap:8px }
+.stepTools { flex-wrap:wrap; justify-content:space-between; margin-bottom:12px; font-size:14px; font-weight:500 }
+.stepTools button { padding:7px 14px }
+#stepList { grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); gap:14px }
+#stepList li.stepCard { padding:10px 12px 12px; background:white; border-color:#d7dce4; min-width:0 }
+#stepList li.stepCard::before { content:none }
+#stepList li.stepCard:focus-within { border-color:var(--play) }
+#stepList li.excluded { background:var(--canvas); border-style:dashed }
+.excluded .stepHead label::after { content:"Excluded"; font-weight:400; color:var(--soft) }
+.stepHead { font-size:14px; font-weight:550; margin-bottom:8px; min-height:32px; gap:4px }
+.stepHead label { margin-right:auto; min-height:34px; cursor:pointer; flex-wrap:wrap }
+.stepHead input { width:18px; height:18px; margin:0; accent-color:var(--play) }
+.stepHead button { padding:0; width:34px; height:34px; font-size:18px; line-height:1 }
+.stepCard textarea,.stepCard p { display:block; margin:0; width:100%; font:inherit; letter-spacing:inherit; color:inherit; white-space:pre-wrap }
+.stepCard textarea { border:1px solid var(--line); background:var(--paper); border-radius:8px; padding:9px; resize:vertical; field-sizing:content; min-height:5.6em; scroll-margin-block:160px }
+.stepCard textarea:focus { outline:2px solid var(--play); background:white }
+@media(max-width:540px){
+  .stepCard textarea { font-size:16px }
+  .stepHead button,.stepHead label { min-height:40px }
+  .stepHead button { width:40px }
+}
+.stepFrame { position:relative; display:grid; place-items:center; aspect-ratio:16/9; margin-bottom:10px; background:var(--canvas); border:1px solid var(--line); color:var(--soft); border-radius:8px; overflow:hidden; font-size:13px }
+.stepFrame img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+.stepFrame span { position:absolute; right:6px; bottom:6px; padding:2px 6px; color:white; background:rgba(0,0,0,.78); border-radius:5px; font-size:12px; font-variant-numeric:tabular-nums }
+.excluded .stepFrame img { opacity:.55 }

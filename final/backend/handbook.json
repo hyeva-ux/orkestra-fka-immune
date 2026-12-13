@@ -1,0 +1,554 @@
+{
+ "requirements": [
+  {
+   "name": "Accept or deny within 40 days of proof of claim",
+   "text": "Accept or deny within 40 days after receiving proof of claim, or give written reasons every 30 days.",
+   "source": "California Fair Claims Settlement Practices Regulations (10 CCR 2695)"
+  },
+  {
+   "name": "Acknowledge within 15 calendar days",
+   "text": "Acknowledge notice of claim, begin investigation and provide forms within 15 calendar days.",
+   "source": "California Fair Claims Settlement Practices Regulations (10 CCR 2695)"
+  },
+  {
+   "name": "Train claims staff annually",
+   "text": "Claims agents receive written standards and annual training on the regulations.",
+   "source": "California Fair Claims Settlement Practices Regulations (10 CCR 2695)"
+  },
+  {
+   "name": "File the anti-fraud plan",
+   "text": "File a detailed anti-fraud plan with the Division of Investigative and Forensic Services.",
+   "source": "Florida Statutes s. 626.9891 (Insurer anti-fraud investigative units)"
+  },
+  {
+   "name": "Keep an anti-fraud investigative unit",
+   "text": "Establish and maintain a unit to investigate suspected fraud.",
+   "source": "Florida Statutes s. 626.9891 (Insurer anti-fraud investigative units)"
+  },
+  {
+   "name": "Refer suspected fraud within 30 days",
+   "text": "Report suspected fraudulent claims to the Division within 30 days of the determination.",
+   "source": "Florida Statutes s. 626.9891 (Insurer anti-fraud investigative units)"
+  },
+  {
+   "name": "Report SIU activity annually",
+   "text": "Report the unit's activity and referrals each year.",
+   "source": "Florida Statutes s. 626.9891 (Insurer anti-fraud investigative units)"
+  },
+  {
+   "name": "Give a privacy notice",
+   "text": "Give customers a clear privacy notice at the start of the relationship.",
+   "source": "Gramm-Leach-Bliley Act, Title V (financial privacy)"
+  },
+  {
+   "name": "Honour opt-out before sharing",
+   "text": "Let consumers opt out before nonpublic personal information is shared with nonaffiliated third parties.",
+   "source": "Gramm-Leach-Bliley Act, Title V (financial privacy)"
+  },
+  {
+   "name": "Safeguard customer records",
+   "text": "Protect the security and confidentiality of customer records.",
+   "source": "Gramm-Leach-Bliley Act, Title V (financial privacy)"
+  },
+  {
+   "name": "Limit redisclosure",
+   "text": "Restrict onward disclosure of health information received from clinics.",
+   "source": "HIPAA Privacy Rule (45 CFR Parts 160 and 164)"
+  },
+  {
+   "name": "Obtain medical records only with a valid authorization",
+   "text": "Clinics release protected health information to the insurer only under a signed HIPAA authorization.",
+   "source": "HIPAA Privacy Rule (45 CFR Parts 160 and 164)"
+  },
+  {
+   "name": "Use the minimum necessary",
+   "text": "Request and use only the minimum necessary health information.",
+   "source": "HIPAA Privacy Rule (45 CFR Parts 160 and 164)"
+  },
+  {
+   "name": "Cancel and reinstate lawfully",
+   "text": "Statutory notice precedes a lapse for non-payment and reinstatement requires a no-loss statement.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "File MCAS on time and accurately",
+   "text": "Submit the NAIC Market Conduct Annual Statement for each state from validated claims and complaint data.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "Govern fraud models",
+   "text": "Fraud models are validated before use and monitored monthly for drift.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "Learn from complaints",
+   "text": "Justified complaints get a root-cause analysis and a remediation.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "No duplicate payments",
+   "text": "The same invoice or estimate is never paid twice.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "No payment on an open SIU referral",
+   "text": "Indemnity is not released while an SIU referral is open unless the SIU lead approves.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "Payments within delegated authority",
+   "text": "Every payment is approved by someone with enough authority.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "Report losses to reinsurers",
+   "text": "Large losses are notified under the treaty and bordereaux reconcile to the claims ledger.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "Underwrite within guidelines",
+   "text": "Identity and prior losses are checked, filed rates are used and the producer is licensed before binding.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "Verify payee bank details",
+   "text": "New or changed payee bank details are verified by callback, and an account shared by several claimants is alerted.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "Vet and monitor providers",
+   "text": "Providers are licensed, screened and reviewed if they carry a fraud history.",
+   "source": "Harbourline claims, payments and distribution standard"
+  },
+  {
+   "name": "Certify compliance each year",
+   "text": "Submit an annual written statement of compliance.",
+   "source": "NAIC Insurance Data Security Model Law (Model 668)"
+  },
+  {
+   "name": "Keep a written information security program",
+   "text": "Develop and maintain a written information security program based on a risk assessment.",
+   "source": "NAIC Insurance Data Security Model Law (Model 668)"
+  },
+  {
+   "name": "Notify the commissioner within 72 hours",
+   "text": "Notify the commissioner of a cybersecurity event within 72 hours of determining it occurred.",
+   "source": "NAIC Insurance Data Security Model Law (Model 668)"
+  },
+  {
+   "name": "Oversee third-party service providers",
+   "text": "Require third-party service providers to protect the information they hold.",
+   "source": "NAIC Insurance Data Security Model Law (Model 668)"
+  },
+  {
+   "name": "Protect nonpublic information in transit and at rest",
+   "text": "Protect nonpublic information by encryption or other appropriate means.",
+   "source": "NAIC Insurance Data Security Model Law (Model 668)"
+  },
+  {
+   "name": "Restrict access to nonpublic information",
+   "text": "Limit access to nonpublic information to authorised individuals and processes.",
+   "source": "NAIC Insurance Data Security Model Law (Model 668)"
+  },
+  {
+   "name": "Detect and investigate suspicious claims",
+   "text": "Use procedures that identify suspicious claims and refer them for investigation.",
+   "source": "NAIC Insurance Fraud Prevention Model Act (Model 680)"
+  },
+  {
+   "name": "Maintain an anti-fraud plan and SIU",
+   "text": "Maintain an anti-fraud initiative with a special investigations unit and procedures to detect fraud.",
+   "source": "NAIC Insurance Fraud Prevention Model Act (Model 680)"
+  },
+  {
+   "name": "Report suspected fraud to the fraud bureau",
+   "text": "An insurer that knows or believes a fraudulent act is being or has been committed reports it to the state fraud bureau.",
+   "source": "NAIC Insurance Fraud Prevention Model Act (Model 680)"
+  },
+  {
+   "name": "Share fraud information with authorised organisations",
+   "text": "Share information on suspected fraud with authorised agencies and organisations such as NICB.",
+   "source": "NAIC Insurance Fraud Prevention Model Act (Model 680)"
+  },
+  {
+   "name": "Train staff on fraud indicators",
+   "text": "Train claims and underwriting staff to recognise fraud indicators.",
+   "source": "NAIC Insurance Fraud Prevention Model Act (Model 680)"
+  },
+  {
+   "name": "Book IBNR with actuarial support",
+   "text": "Record incurred but not reported losses based on actuarial analysis.",
+   "source": "NAIC Statutory Accounting Principles, SSAP No. 55 (Unpaid claims and loss adjustment expenses)"
+  },
+  {
+   "name": "Hold case reserves for reported claims",
+   "text": "Record case reserves for reported claims at the best estimate.",
+   "source": "NAIC Statutory Accounting Principles, SSAP No. 55 (Unpaid claims and loss adjustment expenses)"
+  },
+  {
+   "name": "Acknowledge claim communications promptly",
+   "text": "Acknowledge and act reasonably promptly upon communications about claims.",
+   "source": "NAIC Unfair Claims Settlement Practices Act (Model 900)"
+  },
+  {
+   "name": "Affirm or deny coverage in reasonable time",
+   "text": "Affirm or deny coverage within a reasonable time after proof of loss statements are completed.",
+   "source": "NAIC Unfair Claims Settlement Practices Act (Model 900)"
+  },
+  {
+   "name": "Do not misrepresent policy provisions",
+   "text": "Do not misrepresent pertinent facts or policy provisions relating to coverage.",
+   "source": "NAIC Unfair Claims Settlement Practices Act (Model 900)"
+  },
+  {
+   "name": "Explain every denial",
+   "text": "Provide a reasonable written explanation of the basis for a denial or compromise offer.",
+   "source": "NAIC Unfair Claims Settlement Practices Act (Model 900)"
+  },
+  {
+   "name": "Investigate claims promptly",
+   "text": "Adopt and implement reasonable standards for the prompt investigation and settlement of claims.",
+   "source": "NAIC Unfair Claims Settlement Practices Act (Model 900)"
+  },
+  {
+   "name": "No lowball offers that compel litigation",
+   "text": "Do not compel insureds to sue by offering substantially less than amounts ultimately recovered.",
+   "source": "NAIC Unfair Claims Settlement Practices Act (Model 900)"
+  },
+  {
+   "name": "Acknowledge notice of claim within 15 days",
+   "text": "Acknowledge receipt of notice of claim within 15 calendar days unless payment is made in that time.",
+   "source": "NAIC Unfair Property/Casualty Claims Settlement Practices Model Regulation (Model 902)"
+  },
+  {
+   "name": "Answer regulator inquiries on time",
+   "text": "Respond to inquiries from the insurance department within the time it sets.",
+   "source": "NAIC Unfair Property/Casualty Claims Settlement Practices Model Regulation (Model 902)"
+  },
+  {
+   "name": "Decide within 21 days of proof of loss or explain the delay",
+   "text": "Accept or deny within 21 days after proof of loss, or tell the claimant in writing why more time is needed and repeat that notice every 30 days.",
+   "source": "NAIC Unfair Property/Casualty Claims Settlement Practices Model Regulation (Model 902)"
+  },
+  {
+   "name": "Keep complete claim files",
+   "text": "Keep claim files with all notes and work papers dated so events can be reconstructed.",
+   "source": "NAIC Unfair Property/Casualty Claims Settlement Practices Model Regulation (Model 902)"
+  },
+  {
+   "name": "Pay within 30 days of acceptance",
+   "text": "Tender payment within 30 days after acceptance of the claim.",
+   "source": "NAIC Unfair Property/Casualty Claims Settlement Practices Model Regulation (Model 902)"
+  },
+  {
+   "name": "Share subrogation recoveries with the insured",
+   "text": "Include the insured's deductible in subrogation demands and share recoveries on a proportionate basis.",
+   "source": "NAIC Unfair Property/Casualty Claims Settlement Practices Model Regulation (Model 902)"
+  },
+  {
+   "name": "Block and report",
+   "text": "Block property of a sanctioned person and report it to OFAC within 10 business days.",
+   "source": "OFAC sanctions regulations (31 CFR Chapter V)"
+  },
+  {
+   "name": "Do not pay blocked persons",
+   "text": "Screen payees against the SDN list and do not pay a blocked person.",
+   "source": "OFAC sanctions regulations (31 CFR Chapter V)"
+  },
+  {
+   "name": "Keep screening records",
+   "text": "Keep records of screening and blocked transactions for the required period.",
+   "source": "OFAC sanctions regulations (31 CFR Chapter V)"
+  },
+  {
+   "name": "Accept or reject within 15 business days of all items",
+   "text": "Notify the claimant in writing of acceptance or rejection within 15 business days after receiving all items; up to 45 days more with written notice of the reasons.",
+   "source": "Texas Insurance Code Chapter 542, Subchapter B (Prompt Payment of Claims)"
+  },
+  {
+   "name": "Acknowledge and start investigating within 15 days",
+   "text": "Within 15 days of notice: acknowledge the claim, begin investigation and request all needed items.",
+   "source": "Texas Insurance Code Chapter 542, Subchapter B (Prompt Payment of Claims)"
+  },
+  {
+   "name": "Pay statutory interest when late",
+   "text": "A late payment carries statutory interest and reasonable attorney's fees.",
+   "source": "Texas Insurance Code Chapter 542, Subchapter B (Prompt Payment of Claims)"
+  },
+  {
+   "name": "Pay within 5 business days of acceptance",
+   "text": "Pay the claim not later than the fifth business day after notifying acceptance.",
+   "source": "Texas Insurance Code Chapter 542, Subchapter B (Prompt Payment of Claims)"
+  }
+ ],
+ "procedures": [
+  {
+   "name": "Access to sensitive datasets",
+   "summary": "PII and PHI access for staff.",
+   "steps": [
+    "Grant the least access the task needs and record the purpose.",
+    "Review every grant to restricted datasets each quarter."
+   ]
+  },
+  {
+   "name": "Answering a DOI complaint",
+   "summary": "Responding to the regulator.",
+   "steps": [
+    "Log the complaint the day it arrives and note the regulator's response deadline.",
+    "Review the full claim file and timeline before writing.",
+    "Answer every point the regulator raised and attach the documents."
+   ]
+  },
+  {
+   "name": "Cancellation and reinstatement",
+   "summary": "Lapses for non-payment.",
+   "steps": [
+    "Send the statutory notice of cancellation at least 10 days before the cancel date.",
+    "Reinstatement within 30 days needs payment and a signed no-loss statement."
+   ]
+  },
+  {
+   "name": "Closing a claim",
+   "summary": "File checks before closure.",
+   "steps": [
+    "All payments issued and reconciled, reserves at zero, documents filed.",
+    "Denial or compromise letters state the policy provision relied on."
+   ]
+  },
+  {
+   "name": "Complaint root cause",
+   "summary": "Learning from justified complaints.",
+   "steps": [
+    "Classify the cause: delay, communication, valuation, coverage, payment.",
+    "Link the complaint to the control that failed and raise a finding if needed."
+   ]
+  },
+  {
+   "name": "Coverage verification",
+   "summary": "Check the policy was in force and which coverage responds.",
+   "steps": [
+    "Confirm the policy term covers the date of loss and that no lapse was in effect.",
+    "Check the vehicle is listed on the policy and the driver is not excluded.",
+    "Pick the coverage: collision, comprehensive or liability; apply the deductible.",
+    "If coverage is in doubt, send a reservation of rights letter within the state acknowledgement days."
+   ]
+  },
+  {
+   "name": "Damage appraisal",
+   "summary": "Write or review the repair estimate.",
+   "steps": [
+    "Inspect the vehicle or review photos within 3 business days.",
+    "Estimates over $7,500 or from a watchlisted shop go to desk review.",
+    "Total loss when repair cost exceeds 75% of market value; hand off to the total loss specialist."
+   ]
+  },
+  {
+   "name": "Examination under oath",
+   "summary": "Using the policy's EUO condition.",
+   "steps": [
+    "Give written notice with date, place and documents requested.",
+    "Counsel attends; the claimant may bring an attorney."
+   ]
+  },
+  {
+   "name": "External fraud referrals",
+   "summary": "Reporting to NICB and state fraud bureaus.",
+   "steps": [
+    "Report suspected fraud to the state fraud bureau within its deadline (Florida: 30 days).",
+    "Submit the NICB questionable claim referral at the same time."
+   ]
+  },
+  {
+   "name": "Fraud model lifecycle",
+   "summary": "From development to monitoring.",
+   "steps": [
+    "Back-test on confirmed SIU outcomes; validation is independent of development.",
+    "Monitor monthly: capture rate of confirmed fraud and score drift by ring and region."
+   ]
+  },
+  {
+   "name": "IBNR and booking",
+   "summary": "Quarterly reserve estimate.",
+   "steps": [
+    "Run the chain-ladder and Bornhuetter-Ferguson methods per coverage.",
+    "The appointed actuary signs off before booking."
+   ]
+  },
+  {
+   "name": "Liability decision",
+   "summary": "Decide fault and document it.",
+   "steps": [
+    "Read the police report and statements; inspect photos and scene diagram.",
+    "Apply the loss state's negligence rule and record the insured's percentage at fault.",
+    "If a decision cannot be made within the state day count, send the written delay notice and diary 30 days."
+   ]
+  },
+  {
+   "name": "Link analysis",
+   "summary": "Finding rings through shared identities and providers.",
+   "steps": [
+    "Expand from the claimant to shared addresses, phones and bank accounts.",
+    "Expand from the claim to the body shop, clinic and attorney and their other claims.",
+    "Three or more claims sharing two of those is a ring candidate."
+   ]
+  },
+  {
+   "name": "Making an SIU referral",
+   "summary": "How and when an adjuster refers a claim to SIU.",
+   "steps": [
+    "Refer through the SIU case manager with the score, flags and a short narrative.",
+    "An override of a mandatory referral needs a written reason and supervisor approval within 5 days.",
+    "Do not release indemnity on a referred claim until the SIU lead clears it."
+   ]
+  },
+  {
+   "name": "OFAC screening",
+   "summary": "Screening payees against the SDN list.",
+   "steps": [
+    "Every payee is screened before payment and providers at onboarding.",
+    "Potential matches are held and cleared or escalated within 2 business days.",
+    "Confirmed matches are blocked and reported to OFAC within 10 business days."
+   ]
+  },
+  {
+   "name": "Premium billing",
+   "summary": "Invoicing and collecting installments.",
+   "steps": [
+    "Invoice 20 days before the due date.",
+    "Send a reminder 5 days after a missed payment."
+   ]
+  },
+  {
+   "name": "Provider vetting",
+   "summary": "Who Harbourline pays.",
+   "steps": [
+    "Verify state license and sanctions status before the first payment.",
+    "Providers with a fraud history are reviewed each quarter and may be watchlisted."
+   ]
+  },
+  {
+   "name": "Reading the fraud score",
+   "summary": "What the fraud score means and what to do.",
+   "steps": [
+    "Scores are produced at FNOL and refreshed when documents arrive.",
+    "0.70 or above, or any red flag, is a mandatory SIU referral.",
+    "Red flags: attorney letter before first treatment, shared bank account or phone, provider on watchlist, loss soon after inception or reinstatement."
+   ]
+  },
+  {
+   "name": "Regulatory filings",
+   "summary": "Preparing and submitting filings.",
+   "steps": [
+    "Track every filing on the calendar with the owner and the due date.",
+    "Validate figures to the source system and get a second sign-off."
+   ]
+  },
+  {
+   "name": "Reinsurance accounting",
+   "summary": "Cessions, notices and bordereaux.",
+   "steps": [
+    "Notify the excess of loss reinsurers of any claim reserved above $15,000 within 30 days.",
+    "Send the quota share bordereau within 45 days of quarter end."
+   ]
+  },
+  {
+   "name": "Requesting and issuing claim payments",
+   "summary": "How money leaves Harbourline.",
+   "steps": [
+    "Payments go to the payee on the settlement: repair shop, clinic, attorney trust account or the claimant.",
+    "The engine checks authority, SIU holds, OFAC and duplicates before release.",
+    "Issue within the state prompt-pay days; late payments add statutory interest."
+   ]
+  },
+  {
+   "name": "Requesting records",
+   "summary": "Getting police, medical and repair records lawfully.",
+   "steps": [
+    "Medical records need a signed HIPAA authorization from the claimant.",
+    "Request only the dates of service and records relevant to the loss.",
+    "Store medical records only in the medical records dataset."
+   ]
+  },
+  {
+   "name": "SIU intake and case management",
+   "summary": "Opening and running an SIU case.",
+   "steps": [
+    "Open the case within 5 business days of the referral.",
+    "Assign by region and workload; ring-linked claims go to one investigator.",
+    "Close with a recommendation: pay, compromise, deny, or refer for prosecution."
+   ]
+  },
+  {
+   "name": "Security incidents",
+   "summary": "Cybersecurity events.",
+   "steps": [
+    "Triage within 4 hours; decide within 72 hours whether the commissioner must be notified."
+   ]
+  },
+  {
+   "name": "Setting and reviewing reserves",
+   "summary": "Case reserve rules.",
+   "steps": [
+    "Set the initial reserve within 14 days of FNOL at the expected ultimate cost.",
+    "Review at 30 days and on every new document; record the reason for every change.",
+    "Changes over $10,000 go to the supervisor."
+   ]
+  },
+  {
+   "name": "Settlement offers",
+   "summary": "Making a fair offer within authority.",
+   "steps": [
+    "Base the offer on the estimate, the medical review and the liability percentage.",
+    "Stay within your settlement authority; above it, get supervisor approval.",
+    "Explain every reduction in writing."
+   ]
+  },
+  {
+   "name": "Subrogation",
+   "summary": "Recovering from the at-fault party's carrier.",
+   "steps": [
+    "Open a recovery file on every paid claim where the insured is 20% or less at fault.",
+    "Send the demand, including the insured's deductible, within 60 days of payment.",
+    "Unresolved after 90 days: file for inter-company arbitration.",
+    "Reimburse the deductible pro rata from every recovery."
+   ]
+  },
+  {
+   "name": "Taking a first notice of loss",
+   "summary": "How to record a new auto claim in one call.",
+   "steps": [
+    "Verify the caller and find the policy by policy number, name and garaging address.",
+    "Record date, time and place of loss, the vehicles, drivers, passengers and injuries.",
+    "Ask whether police attended and record the report number.",
+    "Record repair shop, clinic and attorney if already chosen; never steer the claimant to a shop.",
+    "Send the acknowledgement letter the same day; the state clock starts at notice."
+   ]
+  },
+  {
+   "name": "Triage and assignment",
+   "summary": "Route each claim to the right desk.",
+   "steps": [
+    "Injury reported: route to the injury desk; otherwise to APD.",
+    "Assign to an adjuster licensed in the loss state with the lowest open caseload.",
+    "Mark complexity: simple (no injury, one vehicle), standard, complex (injury, attorney, or 3+ vehicles)."
+   ]
+  },
+  {
+   "name": "Underwriting personal auto",
+   "summary": "New business and renewal rules.",
+   "steps": [
+    "Verify identity, driving record and prior losses for every driver.",
+    "Rate only with the filed rates for the garaging state.",
+    "Bind only through a licensed and appointed producer; send the privacy notice with the policy."
+   ]
+  },
+  {
+   "name": "Verifying payee bank details",
+   "summary": "Stop payment diversion.",
+   "steps": [
+    "Call back the payee on a number from the policy file, never one from the request.",
+    "Alert SIU when an account is already on file for another claimant."
+   ]
+  }
+ ]
+}

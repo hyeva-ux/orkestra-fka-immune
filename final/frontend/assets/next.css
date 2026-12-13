@@ -1,0 +1,11 @@
+/* The next-step bar: the current step's action stays on screen, so nobody scrolls to find the button. */
+#nextBar{position:fixed;left:232px;right:0;bottom:0;z-index:900;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(20,30,50,.07);
+  padding:12px clamp(24px,4vw,56px)}
+#nextBar[hidden]{display:none}
+#nextBar .nb-step{font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}
+#nextBar .nb-hint{flex:1;min-width:12ch;letter-spacing:-.01em}
+#nextBar .nb-acts{display:flex;gap:10px;flex-wrap:wrap}
+body.has-next main{padding-bottom:120px}
+#tryBtn{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media (max-width:760px){#nextBar{padding:10px 16px}#nextBar .nb-hint{flex-basis:100%}}

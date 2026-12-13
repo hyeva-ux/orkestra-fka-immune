@@ -1,0 +1,80 @@
+#p-check .story { overflow-wrap:anywhere }
+#p-check #logRows { font-variant-numeric:tabular-nums }
+
+/* Scale about the wire endpoint, including while a new agent takes focus. */
+#map .node { z-index:1; translate:-50% -50%; transform:none; border-width:1px }
+#map .node.active { z-index:2; outline:1px solid var(--play) }
+@media (prefers-reduced-motion:no-preference) {
+  #map .node {
+    transition: opacity 210ms, scale 270ms var(--glide), border-color 180ms,
+                background-color 180ms, box-shadow 220ms;
+  }
+  #map .node.hid { scale:.94 }
+  #map .node.active { scale:1.035 }
+  #map .node.active::before {
+    content:"";
+    position:absolute;
+    inset:-3px;
+    border:2px solid var(--play);
+    border-radius:inherit;
+    pointer-events:none;
+    animation:signal 480ms var(--glide) both;
+  }
+  @keyframes signal { from { opacity:.5 } to { opacity:0; transform:scale(1.16) } }
+  .nowline > *, .drow:is(.lost,.held) b { animation:arrive 200ms var(--glide) }
+  .pips i:is(.best,.won) { animation:settle 220ms var(--glide) }
+  .story li .n { transition:background-color 160ms, color 160ms, border-color 160ms }
+}
+
+/* Reserve each agent's place on narrow maps so incoming events don't move
+   existing cards or squeeze the animated paths behind the evidence panel. */
+#p-check { container-type:inline-size }
+@container (max-width:1040px) {
+  #p-check .two { grid-template-columns:minmax(0,1fr) }
+}
+@container (max-width:640px) {
+  #map {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:144px;
+    place-items:center;
+    height:auto;
+    padding:10px;
+    gap:6px 14px;
+  }
+  #map .node {
+    position:static;
+    translate:none;
+    width:100%;
+    max-width:200px;
+    padding:8px;
+    overflow-wrap:anywhere;
+  }
+  #map .node.active, #map .node:has(.orbit) { position:relative; inset:auto !important; scale:1 }
+  #map .node .orbit { inset:-5px }
+  #map .node .orbit i { width:7px; height:7px; margin:-3.5px }
+  #map .pips { gap:2px; flex-wrap:wrap }
+  #map .pips i { width:18px; height:18px }
+  #p-check .panel { padding:18px; overflow-x:auto }
+  #n-expert, #n-watcher { order:-4 }
+  #n-questioner { order:-3 }
+  #n-conductor { order:-2 }
+  #n-reader { order:-2 }
+  #n-explorer { order:-1 }
+  #n-detectives { order:-1 }
+}
+
+/* A team node shows its members: small agents circle the box, faster while the team is working. */
+.node .orbit { position:absolute; inset:-13px; pointer-events:none }
+.node .orbit i { position:absolute; left:0; top:0; width:9px; height:9px; margin:-4.5px; border-radius:50%; background:var(--play);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--play) 18%,transparent); offset-path:inset(0 round 20px); offset-rotate:0deg;
+  offset-distance:calc(var(--k) * 20%); animation:orbit 14s linear infinite }
+.node .orbit.attackers i { background:var(--bad); box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent) }
+.node.active .orbit i { animation-duration:5s }
+.node.hid .orbit { display:none }
+@keyframes orbit { to { offset-distance:calc(var(--k) * 20% + 100%) } }
+@media (prefers-reduced-motion:reduce) { .node .orbit i { animation:none } }
+
+#approvedPlan { margin:0 0 18px; padding:12px 16px; border:1px solid var(--line); border-radius:12px; background:white; overflow-wrap:anywhere }
+#approvedPlan summary { cursor:pointer; font-weight:500 }
+#approvedPlan ol { margin-top:14px }

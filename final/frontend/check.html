@@ -1,0 +1,13 @@
+    <section class="page" id="p-check">
+      <h1 class="t">Harbourline claims check</h1>
+      <p class="lede">This demo starts with a fixed finding in fictional claims data — payments made during open investigations.</p>
+      <details id="approvedPlan" hidden></details>
+      <div class="two">
+        <div><div class="nowline" id="nowLine"><b>Starting</b><span>The conductor is about to pick who works first</span></div><div class="map" id="map"><svg id="wires" aria-hidden="true"></svg></div></div>
+        <div class="panel"><h2>What has happened so far</h2><ol class="story" id="story"></ol><div id="storyAsk"></div></div>
+      </div>
+      <details><summary>What each detective guessed, and how it scored</summary><div class="panel" style="margin-top:10px"><p style="margin:0 0 14px;color:var(--soft)">Five detectives look for patterns in the flagged payments. Code checks each usable guess against past payments.</p><table class="fit"><thead><tr><th>Detective</th><th>Its guess</th><th class="num">Bad payments caught</th><th class="num">Good ones held by mistake</th><th>Verdict</th></tr></thead><tbody id="guessRows"></tbody></table></div></details>
+      <details><summary>Technical log</summary><div class="panel" style="margin-top:10px">
+        <p class="sublabel">These event summaries describe the fictional Harbourline demo. It assumes every flagged payment would repeat without the hold. It never replays your steps on these records.</p>
+        <table class="fit"><thead><tr><th>Time</th><th>Agent</th><th>Message</th></tr></thead><tbody id="logRows"></tbody></table></div></details>
+    </section>

@@ -1,0 +1,41 @@
+    <section class="page" id="p-teach">
+      <h1 class="t">Show Orkestra a job</h1>
+      <p class="lede">Record a walkthrough, review it here, then choose whether to send it for analysis.</p>
+      <div class="panel narrow">
+        <div id="captureSetup">
+          <ol class="steps">
+            <li>Have the system you work in open in another tab.</li>
+            <li>Press Record screen and choose that tab.</li>
+            <li>Do the job once. With the microphone on, explain what you do and why.</li>
+            <li>Press Stop recording or stop sharing to review your clip.</li>
+          </ol>
+          <label class="micOption"><input type="checkbox" id="recordMic"> Include microphone narration</label>
+          <div class="actions" id="teachActions">
+            <button class="rec" id="recBtn">Record screen</button>
+            <input type="file" id="upFile" accept="video/*,.mov,.mp4,.webm" hidden>
+            <button class="text" id="savedBtn">Upload a video</button>
+            <button id="sampleBtn" onclick="sample()">Use sample walkthrough</button>
+          </div>
+          <p class="sublabel" id="upHint" style="margin-top:14px">Use fictional data only. Your clip stays here. Analysis sends selected frames to a vision model and any audio for transcription, which may use fal. The sample uses prewritten claims steps.</p>
+        </div>
+        <div class="recbar" id="recbar"><span class="dot"></span><span id="recText">Recording</span><button class="primary" id="doneBtn">Stop recording</button></div>
+        <div id="clipReview" hidden>
+          <h2>Review your recording</h2>
+          <video id="clipPlayer" controls playsinline preload="auto" aria-label="Recorded walkthrough"></video>
+          <p id="clipInfo" class="sublabel"></p>
+          <p class="sublabel">Recognising Harbourline starts the saved claims check and resets the fictional queue. You start work separately.</p>
+          <div class="actions">
+            <button id="analyseClip" class="primary">Analyse recording</button>
+            <button id="retakeClip">Record again</button>
+            <button id="discardClip" class="text">Discard</button>
+          </div>
+        </div>
+        <div id="teachNote" role="status"></div>
+      </div>
+    </section>
+
+    <section class="page" id="p-learned">
+      <h1 class="t">Is this the job?</h1>
+      <p class="lede" id="reviewInstructions">Edit or reorder the steps. Uncheck any you want to leave out.</p>
+      <div class="panel" id="learnedBody" style="max-width:1100px"></div>
+    </section>

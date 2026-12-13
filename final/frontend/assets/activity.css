@@ -1,0 +1,102 @@
+/* Reported operations use their own graph. They never drive the board replay. */
+.activity {
+  background:var(--sheet);
+  border:1px solid #dce1e8;
+  border-radius:16px;
+  padding:14px 18px;
+  margin:16px 0;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+.activity header { display:flex; align-items:baseline; gap:5px 16px; flex-wrap:wrap }
+.activity h2 { margin:0; font-size:16px }
+.activity header span { color:var(--soft); font-size:13px }
+.activity ol { padding:0; list-style:none; margin:0 }
+.activity .branches {
+  display:flex;
+  overflow-x:auto;
+  gap:10px;
+  padding:18px 0 4px;
+  scrollbar-width:thin;
+}
+.activity li { position:relative; --signal:var(--soft) }
+.activity li[data-state="running"] { --signal:var(--play) }
+.activity li[data-state="succeeded"] { --signal:var(--good) }
+.activity li[data-state="fallback"] { --signal:#946000 }
+.activity li[data-state="failed"] { --signal:var(--bad) }
+.activity .branches li {
+  flex:1 0 134px;
+  min-width:0;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:#fbfbfa;
+  padding:9px 12px;
+}
+/* One branch per operation, without implying that concurrent calls ran in sequence. */
+.activity .branches li::before {
+  content:"";
+  position:absolute;
+  top:-10px; left:18px; right:-30px;
+  height:9px;
+  border-left:1px solid #b9c6d8;
+  border-top:1px solid #b9c6d8;
+}
+.activity .branches li:last-child::before { right:auto; border-top:0 }
+.activity .branches li:first-child::after {
+  content:"";
+  position:absolute;
+  top:-16px; left:18px;
+  height:7px;
+  border-left:1px solid #b9c6d8;
+}
+.activity strong { display:block; font-size:14px; font-weight:550 }
+.activity small { display:block; color:var(--soft); font-size:12px; margin-top:2px }
+.activity .state {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--signal);
+  font-weight:550;
+  font-size:13px;
+}
+.activity .state::before {
+  content:"";
+  background:currentColor;
+  width:7px; height:7px; border-radius:50%; flex:none;
+}
+.activity [data-state="running"] .state::before { box-shadow:0 0 0 3px var(--playbg) }
+.activity details { margin-top:6px }
+.activity summary { color:var(--play); font-size:13px; font-weight:500 }
+.activity .history { max-height:245px; overflow:auto; margin-top:8px }
+.activity .history li {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:baseline;
+  gap:2px 12px;
+  border-top:1px solid var(--line);
+  padding:8px 0;
+}
+.activity .history small { grid-column:1/-1 }
+.activity .history strong { font-weight:500 }
+.activity :focus-visible { outline:2px solid var(--play); outline-offset:2px }
+.activity ol:focus-visible { outline-offset:-2px }
+.activity ol[hidden], .activity[hidden] { display:none }
+@media (prefers-reduced-motion:no-preference) {
+  .activity [data-state="running"] .state::before { animation:pulse 1.2s ease-in-out infinite }
+}
+@media (max-width:760px) {
+  .activity { padding:12px }
+  .activity .branches {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(123px,100%),1fr));
+    row-gap:16px;
+  }
+  .activity .branches li { padding:8px }
+  .activity .branches li::before { right:auto; border-top:0 }
+  .activity .branches li:nth-child(odd):not(:last-child)::before { right:-30px; border-top:1px solid #b9c6d8 }
+  /* Keep the outcome visible above a call. Provider and timing remain in All attempts. */
+  #p-check .activity { margin:10px 0; padding:9px 12px }
+  #p-check .activity .branches { grid-template-columns:repeat(2,minmax(0,1fr)); padding-bottom:0 }
+  #p-check .activity .branches li { padding:4px 8px }
+  #p-check .activity .branches small { display:none }
+}
