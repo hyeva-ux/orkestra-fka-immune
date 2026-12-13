@@ -1,8 +1,24 @@
 # Orkestra (formerly Immune)
 
-**2nd place at the Orchestra Hackathon, London, 12 December 2026.**
+**Show it once. Put it to work. And it always works.**
 
-Orkestra lets regulated companies hand routine work to AI agents safely. It learns a job from an expert doing it once, the company's guidelines and years of its own records, stress-tests every rule in a sandbox, and only then lets agents do the work, asking a person only when it has to.
+2nd place at the Orchestra Hackathon, London, 12 December 2026.
+
+Orkestra is the compliance layer for AI agents in regulated companies. It learns a job the way a new hire would, by watching your best people do it once, then studies your guidelines and years of your own records to understand the rules behind every step. It stress-tests every rule in a sandbox before a single agent touches live work, and asks a person only when a decision needs one.
+
+Your people do less grind and take no blame. Your company spends less, loses less and can prove every decision.
+
+## How it works
+
+1. **Teach.** An expert records their screen doing the job once and talks it through. Orkestra turns the screens and the voice into steps and rules, and the expert confirms them.
+2. **Investigate.** Agents read the company's guidelines and search years of its records for the places where the work breaks the rules.
+3. **Stress-test.** Attacker agents try to sneak bad cases past each rule on a sandbox copy of the records. A fixer repairs the rule until nothing gets through, and the fix is replayed on the company's history to prove it stops the bad cases without blocking good ones.
+4. **Decide.** Inside the limits a manager sets, Orkestra switches the fix on by itself. Outside them, it asks a person.
+5. **Work.** Agents then work the live queue, and every action is logged with its reason.
+
+The same approach applies to any regulated workflow: insurance claims, customer onboarding, supplier payments, energy networks and shipping.
+
+**Built with** TuringDB, Gemini, Firecrawl, PolyAI, Modal, fal and PANO.
 
 ## What's in this repo
 
@@ -19,9 +35,6 @@ The rest of this page describes the prototype.
 Show Immune a job once, on your screen, saying why as you go. Its agents work out the steps, test what they
 learned against the company's own history, attack the fix, ask you before anything changes, and then do the
 work in the real system.
-
-- App: https://a-elifkara--immune.us-east.modal.run/app
-- The payment system the demo job runs in (a separate site): https://a-elifkara--harbourline-payments.us-east.modal.run
 
 ## How it works
 
