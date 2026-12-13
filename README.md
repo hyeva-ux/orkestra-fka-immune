@@ -4,7 +4,7 @@
 
 2nd place at the Orchestra Hackathon, London, 12 December 2026.
 
-Show Orkestra a job once and its AI agents take over the grind, with workflows that stay accurate as regulation changes. It learns a job the way a new hire would, by watching your best people do it once, then studies your guidelines and years of your own records to understand the rules behind every step. It stress-tests every rule in a sandbox before a single agent touches live work, and asks a person only when a decision needs one.
+Show Orkestra a job once and its AI agents take over the grind, with workflows that stay accurate as regulation changes. Like a new hire, it learns by watching your best people, then studies your guidelines and years of your own records to understand the rules behind every step. It stress-tests every rule in a sandbox before a single agent touches live work, and asks a person only when a decision needs one.
 
 Your people do less grind and take no blame. Your company spends less, loses less and can prove every decision.
 
