@@ -23,7 +23,7 @@ The same approach applies to any regulated workflow: insurance claims, customer 
 ## What's in this repo
 
 - **Prototype** (the root of this repo): the original idea and first working version, built as Immune. The commit history shows how it was built.
-- **Final version** (`final/`): the version presented at the hackathon, built on the day with my teammates 5hadowblaze and md01779.
+- **Final version** (`final/`): the version presented at the hackathon, built on the day with my teammates Dzak Dzulzalani and Tristan Von Schrenk. The code we submitted on the day is in the team repo: [github.com/5hadowblaze/Orkestra](https://github.com/5hadowblaze/Orkestra).
 
 ---
 
